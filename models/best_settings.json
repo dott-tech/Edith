@@ -1,0 +1,7 @@
+{
+  "classifier__C": 30,
+  "features__chars__ngram_range": [
+    2,
+    4
+  ]
+}

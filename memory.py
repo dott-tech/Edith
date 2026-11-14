@@ -13,38 +13,18 @@ Everything is stored in data/memory.json, one entry per person, e.g.:
     }
 The file is saved after every change, so nothing is lost if the program stops.
 """
-import json
-import os
 from datetime import date
+
+from storage import load_json, save_json
 
 
 class Memory:
     def __init__(self, path):
         self.path = path
-        self.people = self._load()
-
-    def _load(self):
-        if not self.path.exists():
-            return {}
-        try:
-            with open(self.path, encoding="utf-8") as f:
-                return json.load(f)
-        except (json.JSONDecodeError, OSError):
-            # Never crash during a demo because of a broken file:
-            # keep a copy of it and start with an empty memory.
-            backup = self.path.with_suffix(".broken.json")
-            os.replace(self.path, backup)
-            print(f"[memory] memory file was damaged, moved it to {backup.name}")
-            return {}
+        self.people = load_json(path, {})
 
     def save(self):
-        """Write to a temporary file first, then swap it in.
-        That way a crash mid-save can't leave a half-written memory file."""
-        self.path.parent.mkdir(exist_ok=True)
-        temp = self.path.with_suffix(".tmp")
-        with open(temp, "w", encoding="utf-8") as f:
-            json.dump(self.people, f, indent=2, ensure_ascii=False)
-        os.replace(temp, self.path)
+        save_json(self.path, self.people)
 
     def knows(self, name):
         return name.lower() in self.people

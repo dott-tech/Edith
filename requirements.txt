@@ -1,6 +1,7 @@
 # Phase 1: brain (intent classifier)
 scikit-learn>=1.5
 joblib>=1.4
+matplotlib>=3.8     # optional: confusion matrix chart in train.py
 
 # Added in later phases:
 # piper-tts        (phase 2: voice)

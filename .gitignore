@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Built by train.py - rebuild on each machine (laptop and Pi)
+models/*.joblib
+
+# Personal data about real people - never commit
+data/memory.json
+data/memory.*.json
+data/*.tmp
+data/unknown.txt
+faces/

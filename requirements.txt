@@ -1,0 +1,10 @@
+# Phase 1: brain (intent classifier)
+scikit-learn>=1.5
+joblib>=1.4
+
+# Added in later phases:
+# piper-tts        (phase 2: voice)
+# faster-whisper   (phase 3: listening)
+# sounddevice      (phase 3: microphone)
+# pygame           (phase 4: face)
+# opencv-contrib-python, mediapipe   (phase 6: camera)

@@ -40,6 +40,8 @@ class KnowledgeBase:
     def _build_index(self):
         """Flatten every question phrasing and turn them all into vectors."""
         self.questions, self.answers, self.teachers = [], [], []
+        # replies people taught her ("when I say whats up, say not much"): said as her own words
+        self.replies = {entry["answer"] for entry in self.taught if entry.get("kind") == "reply"}
         for entry in self.built_in + self.taught:
             for question in entry["questions"]:
                 self.questions.append(question)
@@ -67,16 +69,32 @@ class KnowledgeBase:
         new_words = [w for w in words if w not in self.words.vocabulary_]
         return self.answers[best], float(scores[best]), self.teachers[best], new_words
 
-    def add_fact(self, question, answer, taught_by):
-        """Learn a new fact, save it, and rebuild the search index (takes milliseconds).
-        Teaching the same question again replaces the old answer."""
+    def is_reply(self, answer):
+        return answer in self.replies
+
+    def forget(self, question):
+        """Remove a taught fact ("no, I'm not talking about that" right after teaching it)."""
+        question = question.lower().strip(" ?!.")
+        before = len(self.taught)
+        self.taught = [fact for fact in self.taught if question not in fact["questions"]]
+        if len(self.taught) != before:
+            save_json(self.taught_path, self.taught)
+            self._build_index()
+        return len(self.taught) != before
+
+    def add_fact(self, question, answer, taught_by, kind="fact"):
+        """Learn a new fact (or a reply: kind="reply"), save it, and rebuild the search
+        index (takes milliseconds). Teaching the same question again replaces the old answer."""
         question = question.lower().strip(" ?!.")
         self.taught = [fact for fact in self.taught if question not in fact["questions"]]
-        self.taught.append({
+        entry = {
             "questions": [question],
             "answer": answer,
             "taught_by": taught_by,
             "date": date.today().isoformat(),
-        })
+        }
+        if kind != "fact":
+            entry["kind"] = kind
+        self.taught.append(entry)
         save_json(self.taught_path, self.taught)
         self._build_index()

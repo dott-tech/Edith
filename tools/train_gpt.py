@@ -3,6 +3,9 @@ train_gpt.py - train Eidith's tiny GPT on your laptop (CPU).
 
     python tools/train_gpt.py                 # default: up to 75 minutes
     python tools/train_gpt.py --minutes 20    # shorter
+    python tools/train_gpt.py --size medium   # ~6.3 million numbers, ~5 hours (overnight)
+                                              # -> saved as models/tiny_gpt_medium.pt, so the
+                                              #    small one stays in use until you compare them
 
 Training text: ~300,000 real conversation turns (DailyDialog, PersonaChat,
 EmpatheticDialogues; ALL of them, not only the robot-safe ones, because
@@ -43,6 +46,9 @@ VOCAB_SIZE = 6000         # measured: 8,000 words made each step ~3x slower on a
 MAX_LENGTH = 64           # tokens per example: <msg> message <rep> reply <end>
 BATCH = 64
 LEARNING_RATE = 1e-3
+# Model sizes: (numbers per word, layers, attention heads, learning rate)
+# Bigger models learn more slowly per step, so they get a smaller learning rate.
+SIZES = {"small": (128, 4, 4, 1e-3), "medium": (256, 6, 8, 6e-4)}
 
 
 def load_pairs():
@@ -106,7 +112,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--minutes", type=float, default=75)
     parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--size", choices=SIZES, default="small")
+    parser.add_argument("--out", default=None, help="where to save (default: depends on --size)")
     args = parser.parse_args()
+    size, layers, heads, top_rate = SIZES[args.size]
+    out = Path(args.out) if args.out else (config.GPT_FILE if args.size == "small"
+                                           else config.GPT_FILE.with_name(f"tiny_gpt_{args.size}.pt"))
     torch.manual_seed(config.RANDOM_SEED)
     torch.set_num_threads(os.cpu_count() // 2 or 1)     # real cores only
 
@@ -118,17 +129,17 @@ def main():
     train, valid = data[:split], data[split:split + 4000]
     print(f"{len(train):,} training examples, {len(valid):,} for validation")
 
-    model = TinyGPT(len(vocab), max_length=MAX_LENGTH)
+    model = TinyGPT(len(vocab), size=size, layers=layers, heads=heads, max_length=MAX_LENGTH)
     print(f"Model: {sum(p.numel() for p in model.parameters()):,} parameters")
-    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=top_rate, weight_decay=0.1)
     total_steps = args.epochs * (len(train) // BATCH)
     warmup = 300
 
     def learning_rate(step):          # warm up, then slowly lower the learning rate (cosine)
         if step < warmup:
-            return LEARNING_RATE * (step + 1) / warmup
+            return top_rate * (step + 1) / warmup
         progress = min(1.0, (step - warmup) / max(1, total_steps - warmup))
-        return LEARNING_RATE * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * progress)))
+        return top_rate * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * progress)))
 
     def validate():
         model.eval()
@@ -157,9 +168,10 @@ def main():
                       f"valid loss {valid_loss:.2f}  ({minutes:.1f} min)", flush=True)
                 if valid_loss < best:     # keep the best version, saved safely
                     best = valid_loss
-                    temp = config.GPT_FILE.with_suffix(".tmp")
-                    torch.save({"vocab": vocab, "settings": model.settings, "weights": model.state_dict()}, temp)
-                    os.replace(temp, config.GPT_FILE)
+                    temp = out.with_suffix(".tmp")
+                    torch.save({"vocab": vocab, "settings": model.settings, "weights": model.state_dict(),
+                                "valid_loss": best}, temp)
+                    os.replace(temp, out)
                 if minutes > args.minutes:
                     done = True
                     break
@@ -167,7 +179,7 @@ def main():
             break
     print(f"Best validation loss: {best:.2f} (perplexity {math.exp(best):.0f}) after {(time.time() - start) / 60:.0f} min")
 
-    gpt = Eidith_GPT()
+    gpt = Eidith_GPT(out)
     print("\nSample replies it writes:")
     for message in ["hi, how are you?", "i lost my wallet", "i got a new puppy!", "my exam was hard", "what do you do for fun?"]:
         print(f"  {message!r} -> {gpt.write(message)!r}")

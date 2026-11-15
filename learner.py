@@ -40,9 +40,11 @@ class Learner:
         return not teachers or user["name"].lower() in teachers
 
     def learn_example(self, text, tag, user):
-        """Remember that `text` means `tag`, then retrain in the background."""
-        if any(e["text"].lower() == text.lower() for e in self.examples):
+        """Remember that `text` means `tag`, then retrain in the background.
+        (Correcting a lesson replaces it: "i like the vibe" can't mean two things.)"""
+        if any(e["text"].lower() == text.lower() and e["tag"] == tag for e in self.examples):
             return
+        self.examples = [e for e in self.examples if e["text"].lower() != text.lower()]
         self.examples.append({
             "text": text,
             "tag": tag,
@@ -51,6 +53,15 @@ class Learner:
         })
         save_json(config.LEARNED_FILE, self.examples)
         self.retrain_in_background()
+
+    def unlearn(self, text):
+        """Forget a lesson ("no, that's wrong" right after she learned it)."""
+        before = len(self.examples)
+        self.examples = [e for e in self.examples if e["text"].lower() != text.lower()]
+        if len(self.examples) != before:
+            save_json(config.LEARNED_FILE, self.examples)
+            self.retrain_in_background()
+        return len(self.examples) != before
 
     def retrain_in_background(self):
         with self._lock:

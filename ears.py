@@ -56,6 +56,7 @@ class Ears:
         self.problem = None          # why she can't listen (shown once)
         self.threshold = 0.02        # loudness that counts as speech (set by calibrate)
         self._level = 0.0            # how loud the mic is right now (for the face, phase 4)
+        self.last_peak = 0.0         # the loudest moment of the last recording (0 = the mic sends nothing)
         if not config.LISTENING_ENABLED:
             self.problem = "listening is turned off in config.py"
             return
@@ -80,12 +81,9 @@ class Ears:
                 self.rate = int(sd.query_devices(self.device if self.device is not None
                                                  else sd.default.device[0])["default_samplerate"])
             self.block = int(self.rate * 0.03)
-            noise = self.calibrate()
-            if noise < 1e-4:
-                # A real mic always hears a little hiss. Exactly nothing = muted or blocked.
-                self.warning = ("the microphone sends complete silence: it may be muted, or Windows may be "
-                                "blocking it (Settings > Privacy & security > Microphone > 'Let desktop apps "
-                                "access your microphone')")
+            # (A quiet room can measure exactly 0: many laptop mics filter out noise.
+            #  So "the mic sends nothing" is only reported when you TALK and nothing arrives.)
+            self.calibrate()
             self.ready = True
         except Exception as error:   # no mic, driver problem...: typing still works
             self.problem = f"{type(error).__name__}: {error}"
@@ -117,6 +115,7 @@ class Ears:
         blocks, kept, before = queue.Queue(), [], []
         started, quiet, loud = None, 0.0, 0
         begin = time.monotonic()
+        self.last_peak = 0.0
         block_seconds = self.block / self.rate
         with self._stream(blocks):
             while True:
@@ -126,6 +125,7 @@ class Ears:
                     raise RuntimeError("the microphone stopped sending sound")
                 level = float(np.sqrt(np.mean(block ** 2)))
                 self._level = min(1.0, level * 10)
+                self.last_peak = max(self.last_peak, float(np.abs(block).max()))
                 if started is None:
                     before = (before + [block])[-10:]          # keep 0.3 s from just before you start
                     loud = loud + 1 if level > self.threshold else 0

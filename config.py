@@ -23,7 +23,10 @@ EXTERNAL_DIR = DATA_DIR / "external"              # downloaded datasets (tools/d
 WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vectors.py
 LEARNED_REPLIES_FILE = MODELS_DIR / "learned_replies.joblib"   # made by tools/build_replies.py
 EMOTION_MODEL_FILE = MODELS_DIR / "emotion_model.joblib"       # made by tools/train_emotions.py
-GPT_FILE = MODELS_DIR / "tiny_gpt.pt"                          # made by tools/train_gpt.py
+# made by tools/train_gpt.py: the medium GPT (6.3M parameters, valid loss 3.51) if it's
+# there, else the small one (1.6M parameters, valid loss 3.73)
+GPT_FILE = next((f for f in (MODELS_DIR / "tiny_gpt_medium.pt", MODELS_DIR / "tiny_gpt.pt") if f.exists()),
+                MODELS_DIR / "tiny_gpt.pt")
 ENCYCLOPEDIA_FILE = MODELS_DIR / "encyclopedia.db"               # made by tools/build_encyclopedia.py
 # Big files that shouldn't sync to OneDrive live outside the project folder.
 # On the Raspberry Pi, set the EIDITH_DATA environment variable or change this line.
@@ -164,7 +167,8 @@ WHISPER_MODEL = "base.en"    # tiny.en / base.en / small.en (tools/download_whis
 WHISPER_DIR = MODELS_DIR / "whisper"
 MIC_NAME = None              # part of the microphone's name, e.g. "USB"; None = system default
 LISTEN_MODE = "push"         # "push": press Enter to talk / "auto": she listens all the time
-SILENCE_SECONDS = 1.0        # this much quiet after you speak = you're done
+SILENCE_SECONDS = 2.0        # this much quiet after you speak = you're done (1.0 cut people off between
+                             # sentences; press Enter to finish sooner)
 MAX_LISTEN_SECONDS = 15      # longest she records at once
 NO_SPEECH_SECONDS = 6        # push mode: if you say nothing for this long, she stops listening
 # Words Whisper might hear instead of her name

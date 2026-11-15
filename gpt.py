@@ -107,12 +107,13 @@ if torch is not None:
 class Eidith_GPT:
     """Loads the trained model and offers judge() and write()."""
 
-    def __init__(self):
-        self.ready = torch is not None and config.GPT_FILE.exists()
+    def __init__(self, path=None):
+        path = path or config.GPT_FILE           # (any size loads: the file says how big it is)
+        self.ready = torch is not None and path.exists()
         if not self.ready:
             return
         torch.set_num_threads(max(1, torch.get_num_threads()))
-        saved = torch.load(config.GPT_FILE, map_location="cpu", weights_only=False)
+        saved = torch.load(path, map_location="cpu", weights_only=False)
         self.vocab = saved["vocab"]
         self.index = {word: i for i, word in enumerate(self.vocab)}
         self.model = TinyGPT(**saved["settings"])

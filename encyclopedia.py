@@ -96,7 +96,15 @@ ALIASES = {"ww2": "world war ii", "wwii": "world war ii", "world war 2": "world 
            "wwi": "world war i", "world war 1": "world war i", "usa": "united states", "the us": "united states",
            "us": "united states", "america": "united states", "uk": "united kingdom", "the uk": "united kingdom",
            "python": "python (programming language)", "the sun": "sun", "the moon": "moon",
-           "earth": "earth", "the earth": "earth", "ai": "artificial intelligence", "nyc": "new york city"}
+           "earth": "earth", "the earth": "earth", "ai": "artificial intelligence", "nyc": "new york city",
+           # Simple Wikipedia calls these differently (its redirects aren't in the dataset)
+           "car": "automobile", "cars": "automobile", "tv": "television", "pc": "personal computer",
+           "phones": "telephone", "phone": "telephone"}
+# Movies, songs, bands...: only when you ask about one ("cars" is not "Cars (movie)")
+MEDIA = re.compile(r"\((?:\d{4} )?(?:movie|film|album|song|band|tv series|television series|video game|book|novel|"
+                   r"play|musical|magazine|newspaper|single|ep|comics?|manga|anime|show)\)$", re.IGNORECASE)
+ASKS_FOR_MEDIA = re.compile(r"\b(?:movie|film|song|album|band|music|game|book|novel|show|series|musical)\b",
+                            re.IGNORECASE)
 ABBREVIATION = re.compile(r"\b(?:[A-Z]|Mr|Mrs|Ms|Dr|St|Jr|Sr|No|vs|etc|e\.g|i\.e|U\.S|U\.K|c|ca|approx|Mt)\.$")
 
 
@@ -116,6 +124,10 @@ def split_sentences(text):
         line = line.strip()
         if not line or not re.search(r"[.!?]\"?$", line):
             continue
+        # a lost measurement leaves a double space: "a city about  south of Baghdad" ->
+        # "a city south of Baghdad" (the rest of the sentence is still good)
+        line = re.sub(r"\b(?:about|over|around|some|nearly|approximately|roughly|up to|almost)\s{2,}", "", line)
+        line = re.sub(r"\s{2,}", " ", line)
         merged = []
         for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"(])", line):
             if merged and ABBREVIATION.search(merged[-1]):     # "Dr. Smith" / "J. K. Rowling": not an end
@@ -127,7 +139,11 @@ def split_sentences(text):
     return [s for s in sentences if 4 <= len(s.split()) <= 60 and s.count("(") == s.count(")") and "=" not in s
             and not s.startswith(("This article", "This page", "For other uses"))
             and not re.match(r"For (?:the|other|more)\b.*\bsee\b", s)
-            and not re.search(r"\b(?:is|are|was|of|about|by|than)\s*\.$", s)]   # a number was lost: "diameter is ."
+            # a number was lost ("diameter is .", "weigh over .", "between and ,")
+            and not re.search(r"\b(?:is|are|was|were|of|about|by|than|over|under|around|weighs?|weighed|"
+                              r"measures?|reach(?:es)?|to|from|between|and|up to|nearly|almost|approximately|"
+                              r"roughly|at|in|per|some)\s+[.,;]", s)
+            and not re.search(r"\b(?:is|are|was|of|about|by|than)\s*\.$", s)]
 
 
 def speakable(sentence, keep_brackets=False):
@@ -176,7 +192,10 @@ class Encyclopedia:
         if path.exists():
             # read-only: Eidith never changes the encyclopedia
             self.db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, check_same_thread=False)
-            tables = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master")}
+            try:
+                tables = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master")}
+            except sqlite3.Error:                    # still being built (locked) or damaged: skip it
+                return
             self.ready = "titles" in tables          # the search index is built last: the file is complete
             self.has_words = "words" in tables       # WordNet is only in the Simple Wikipedia file
 
@@ -206,13 +225,20 @@ class Encyclopedia:
         key = re.sub(r"[?.!,\"]+", "", subject.lower()).strip()
         key = re.sub(r"^(?:the|a|an|some|about)\s+", "", ALIASES.get(key, key))
         key = ALIASES.get(key, key)
+        # "cars the movie" -> "cars", looking for a movie
+        media = re.search(r"\s+(?:the\s+)?(movie|film|song|album|band|book|novel|game|show|series)$", key)
+        if media:
+            key, hint = key[:media.start()], f"{hint} {media.group(1)}"
         if not key or len(key.split()) > 6 or PERSONAL.search(key) or key in NOT_SUBJECTS:
             return None
         hint = f"{hint} {subject}"
         names = list(dict.fromkeys([key, " ".join(key.split()[:-1] + [singular(key.split()[-1])])]))
         exact = [self._rows("SELECT id, title, length, disambiguation FROM articles WHERE key=?", n) for n in names]
-        if not exact[0] and len(exact) > 1 and exact[1] and not exact[1][0][3]:
-            names = names[1:]                  # "cats" -> "Cat", not "Cats (musical)"
+        if len(exact) > 1 and exact[1] and not exact[1][0][3] and \
+                (not exact[0] or exact[0][0][3] or exact[1][0][2] > exact[0][0][2]):
+            # "cats" -> "Cat", not "Cats (musical)"; "cars" -> "Car", not "Cars" (the Pixar movie):
+            # the singular wins if it's the bigger (more important) article
+            names = names[1:]
         for name in names:
             exact = self._rows("SELECT id, title, length, disambiguation FROM articles WHERE key=?", name)
             same_name = self._rows("SELECT id, title, length, disambiguation FROM articles "
@@ -223,6 +249,8 @@ class Encyclopedia:
                 if not big_rival:
                     return self._article(exact[0][0])
                 same_name = exact + same_name
+            if same_name and not ASKS_FOR_MEDIA.search(hint):
+                same_name = [row for row in same_name if not MEDIA.search(row[1])]
             if same_name:
                 picked = self._choose(same_name, hint)
                 if picked:
@@ -283,7 +311,13 @@ class Encyclopedia:
         (article, sentence, score) with the best answer among the subjects in it.
         Longer names win ties ("world war ii" beats "end")."""
         best = (None, None, 0.0)
+        # a word she has never seen ("who invented the ZORBLAX machine") means the question is
+        # about something she doesn't know: the "Machine" article doesn't answer it
+        from language import VOCAB
+        unknown = [w for w in content_words(question) if w.isalpha() and w not in VOCAB]
         for article in self.find_in_question(question):
+            if any(w not in article.title.lower() for w in unknown):
+                continue
             only_title = not content_words(re.sub(re.escape(article.title.lower()), " ", question.lower()))
             if only_title and article.sentences and not any(kind.search(question) for kind, _ in CLUES):
                 # the question is only the title ("what is the capital of japan" -> the article

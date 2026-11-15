@@ -123,6 +123,9 @@ def hear(give_up_after=None, announce=True):
     if announce:
         if seconds:
             say(brain_lines("didnt_hear"))        # there was sound, but no words she could understand
+        elif ears.last_peak < 1e-4:
+            print("(didn't hear anything: the microphone sends complete silence. Is it muted? Windows: "
+                  "Settings > Privacy & security > Microphone > 'Let desktop apps access your microphone')")
         else:
             print("(didn't hear anything)")
     return None
@@ -196,8 +199,7 @@ def run():
     else:
         how = "Type to talk"
         print(f"[ears off] {ears.problem}")
-    if ears.ready and ears.warning:
-        print(f"[ears] warning: {ears.warning}")
+    brain.can_hear = ears.ready              # so "can you hear me?" gets the true answer
     print(f"--- {config.ROBOT_NAME} is online. {how}. Type 'quit' to exit. ---\n")
 
     while True:                       # one loop = one person

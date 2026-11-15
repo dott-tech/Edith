@@ -22,6 +22,7 @@ EXTERNAL_DIR = DATA_DIR / "external"              # downloaded datasets (tools/d
 WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vectors.py
 LEARNED_REPLIES_FILE = MODELS_DIR / "learned_replies.joblib"   # made by tools/build_replies.py
 EMOTION_MODEL_FILE = MODELS_DIR / "emotion_model.joblib"       # made by tools/train_emotions.py
+GPT_FILE = MODELS_DIR / "tiny_gpt.pt"                          # made by tools/train_gpt.py
 LEARNED_FILE = DATA_DIR / "learned.json"          # sentences learned while talking
 TAUGHT_KNOWLEDGE_FILE = DATA_DIR / "taught_knowledge.json"   # trivia people taught her
 MODEL_FILE = MODELS_DIR / "intent_model.joblib"   # created by train.py
@@ -82,6 +83,14 @@ ENDING_CONFIDENCE = 0.85
 # classifier is at least this sure; otherwise a mood-matching reaction (measured:
 # wrong topic replies were 0.61-0.85 sure, right ones mostly 0.93+)
 PERSONAL_TOPIC_CONFIDENCE = 0.90
+
+# ---------- Eidith's tiny GPT (gpt.py) ----------
+USE_GPT = True              # needs PyTorch + tools/train_gpt.py; Eidith works without it
+# How well a reply must fit the message to pass the GPT judge. Measured on 12 good
+# and 10 bad replies: 0.3 rescues 5/12 good replies the strict rule rejected and
+# lets through none of the topic jumps (only 1 made-up claim, not a topic jump)
+GPT_FIT_MIN = 0.3
+GPT_CREATIVE_TRIES = 8      # creative mode: sentences written, the best one that passes the filter is said
 
 # ---------- Learning from conversations ----------
 LEARNING_ENABLED = True

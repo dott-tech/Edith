@@ -19,7 +19,8 @@ How the best reply is chosen:
      find it?", "Oh no! Not again.").
      We tested smarter checks (meaning similarity, the classifier's topic):
      they couldn't reliably tell good from bad, so we chose the strict,
-     reliable rule. Session C's own language model is meant to relax it.
+     reliable rule. Eidith's own GPT (gpt.py) relaxes it: a reply with a new subject
+     is allowed if the GPT judge says it really fits (config.GPT_FIT_MIN).
    - NO MADE-UP DETAILS: replies naming things you didn't mention
      ("Wow, Brazil?") are dropped.
    - RIGHT MOOD: if your message is negative, sympathetic replies win.
@@ -37,6 +38,59 @@ from sklearn.metrics.pairwise import linear_kernel
 
 import config
 from features import MeaningFeatures, MeaningVectors, tokenize
+
+# ---------- The robot-safe filter (used by tools/build_replies.py and creative mode) ----------
+
+# Things a robot CAN honestly say about itself. Removed before the "claims" check.
+SAFE_FIRST_PERSON = re.compile(
+    r"\b(?:i'?m (?:so )?sorry|i'?m (?:so )?glad|i'?m happy for you|i'?m proud of you|i'?m sure|i hope|i think|"
+    r"i bet|i know|i understand|i see|i agree|i love that|i like that|i can imagine|i can'?t imagine|"
+    r"i'?d love to|i wish you|i believe|i guess|i mean|i would|i'?d say|i'?d be|i'?m not sure|i don'?t know|"
+    r"let me know|tell me)\b", re.IGNORECASE)
+# Claims about the speaker's life: if any of these remain, the reply is dropped
+CLAIMS = re.compile(r"\b(?:i|me|my|mine|myself|we|us|our|ours|i'm|im|i've|ive|i'll|i'd|we're|we've)\b", re.IGNORECASE)
+# Topics a family-friendly robot shouldn't bring up
+BLOCKED = re.compile(r"\b(?:sex\w*|fuck\w*|shit\w*|damn|hell|bitch\w*|ass|crap|drunk|beer|wine|vodka|alcohol|"
+                     r"weed|drugs?|smok\w*|cigarette\w*|kill\w*|gun\w*|die|died|dead|death|suicide|church|god|"
+                     r"jesus|bible|pray\w*|politic\w*|trump|obama|vote|girlfriend|boyfriend|wife|husband|date|dating|"
+                     r"kiss\w*|naked|hot|sexy|marry|married)\b", re.IGNORECASE)
+ANSWERS_A_QUESTION = re.compile(r"^(?:yes|yeah|yep|yup|no|nope|nah|sure|ok|okay|of course|not really|definitely)\b",
+                                re.IGNORECASE)
+# DailyDialog has role-plays (hotel desk, shop clerk...): "Please go upstairs, sir."
+ROLE_PLAY = re.compile(r"\b(?:sir|madam|ma'am|mr|mrs|miss|ms|room|hotel|brochure|ticket\w*|passport|reservation\w*|"
+                       r"receipt|cash|credit|card|order|menu|bill|deposit|account|form|sign|signature|guest\w*|"
+                       r"customer\w*|bottoms up|cheers|excuse)\b", re.IGNORECASE)
+
+
+def robot_safe(reply):
+    """Can Eidith say this without lying about having a life, or being inappropriate?"""
+    words = reply.split()
+    if not 3 <= len(words) <= 25 or re.search(r"\d", reply) or BLOCKED.search(reply) or ROLE_PLAY.search(reply):
+        return False
+    if ANSWERS_A_QUESTION.match(reply):
+        return False      # Eidith uses these replies for statements, so "Yes, ..." answers nobody
+    without_safe = SAFE_FIRST_PERSON.sub(" ", reply)
+    return not CLAIMS.search(without_safe)
+
+
+# Things Eidith may say about HERSELF (in creative mode): her mood, being a robot, likes
+ROBOT_OK = re.compile(r"\bi'?m (?:a robot|so happy|good|great|fine|okay|ok|happy|excited|ready|doing (?:good|great|well|fine))\b"
+                      r"|\bi am (?:a robot|good|great|fine|okay|happy|excited|doing \w+)\b|\bi (?:love|like) (?:to )?\w+",
+                      re.IGNORECASE)
+
+
+def creative_safe(sentence):
+    """The filter for sentences Eidith's GPT wrote itself: same safety rules as
+    robot_safe (no blocked topics, no made-up life details), but she may talk
+    about her own mood and likes ("I'm good, how about you?")."""
+    if not 3 <= len(sentence.split()) <= 20 or re.search(r"\d", sentence):
+        return False
+    if BLOCKED.search(sentence) or ROLE_PLAY.search(sentence):
+        return False
+    return not CLAIMS.search(SAFE_FIRST_PERSON.sub(" ", ROBOT_OK.sub(" ", sentence)))
+
+
+# ---------- Choosing a reply ----------
 
 GOOD_LISTENER = re.compile(r"\b(?:you|your|you're|that's|that|sounds|wow|oh|aw|nice|great|sorry|glad|hope)\b",
                            re.IGNORECASE)
@@ -74,8 +128,11 @@ class LearnedReplies:
         self.mood = MeaningFeatures().fit([])
         self.last = None
 
-    def find(self, text):
-        """Return (reply, score) for the best human reply to `text`, or (None, 0)."""
+    def find(self, text, judge=None):
+        """Return (reply, score) for the best human reply to `text`, or (None, 0).
+        judge(message, reply) -> fit: Eidith's own tiny GPT (gpt.py). With it, a reply
+        that adds a new subject ("Did you go shopping?" for the market) can still be
+        used if the GPT says it really fits the message."""
         if not self.ready:
             return None, 0.0
         words = linear_kernel(self.vectorizer.transform([text.lower()]), self.matrix)[0]
@@ -92,9 +149,14 @@ class LearnedReplies:
                 continue                                   # made-up details ("Wow, Brazil?")
             if negative and DISMISSIVE.search(reply):
                 continue                                   # "Oh, is that all?" to a sad message
-            if new_subject_words(reply, text):
-                continue                                   # the human changed the subject ("Let's go swimming.")
             bonus = 0.05 * bool(GOOD_LISTENER.search(reply)) + 0.05 * reply.endswith("?")
+            if new_subject_words(reply, text):
+                # the human may have changed the subject ("Let's go swimming."):
+                # only allowed if the GPT judge says the reply really fits
+                fit = judge(text, reply) if judge else None
+                if fit is None or fit < config.GPT_FIT_MIN:
+                    continue
+                bonus -= 0.02                              # slightly prefer replies that needed no judge
             if negative and SYMPATHY.search(reply):
                 bonus += 0.1
             scored.append((sim + bonus, sim, reply))

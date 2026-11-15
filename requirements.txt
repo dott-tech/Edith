@@ -13,6 +13,10 @@ numpy>=1.26
 # Eidith doesn't need it while running.
 gensim>=4.4
 
+# Eidith's tiny GPT (optional). CPU-only build, much smaller download:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+
 # Added in later phases:
 # faster-whisper   (phase 3: listening)
 # pygame           (phase 4: face)

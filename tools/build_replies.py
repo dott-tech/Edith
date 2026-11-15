@@ -38,28 +38,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 import config
 from features import MeaningVectors
+from replies import robot_safe      # the filter lives in replies.py: creative mode uses it too
 
 EXT = config.EXTERNAL_DIR
-
-# Things a robot CAN honestly say about itself. Removed before the "claims" check.
-SAFE_FIRST_PERSON = re.compile(
-    r"\b(?:i'?m (?:so )?sorry|i'?m (?:so )?glad|i'?m happy for you|i'?m proud of you|i'?m sure|i hope|i think|"
-    r"i bet|i know|i understand|i see|i agree|i love that|i like that|i can imagine|i can'?t imagine|"
-    r"i'?d love to|i wish you|i believe|i guess|i mean|i would|i'?d say|i'?d be|i'?m not sure|i don'?t know|"
-    r"let me know|tell me)\b", re.IGNORECASE)
-# Claims about the speaker's life: if any of these remain, the reply is dropped
-CLAIMS = re.compile(r"\b(?:i|me|my|mine|myself|we|us|our|ours|i'm|im|i've|ive|i'll|i'd|we're|we've)\b", re.IGNORECASE)
-# Topics a family-friendly robot shouldn't bring up
-BLOCKED = re.compile(r"\b(?:sex\w*|fuck\w*|shit\w*|damn|hell|bitch\w*|ass|crap|drunk|beer|wine|vodka|alcohol|"
-                     r"weed|drugs?|smok\w*|cigarette\w*|kill\w*|gun\w*|die|died|dead|death|suicide|church|god|"
-                     r"jesus|bible|pray\w*|politic\w*|trump|obama|vote|girlfriend|boyfriend|wife|husband|date|dating|"
-                     r"kiss\w*|naked|hot|sexy|marry|married)\b", re.IGNORECASE)
-ANSWERS_A_QUESTION = re.compile(r"^(?:yes|yeah|yep|yup|no|nope|nah|sure|ok|okay|of course|not really|definitely)\b",
-                                re.IGNORECASE)
-# DailyDialog has role-plays (hotel desk, shop clerk...): "Please go upstairs, sir."
-ROLE_PLAY = re.compile(r"\b(?:sir|madam|ma'am|mr|mrs|miss|ms|room|hotel|brochure|ticket\w*|passport|reservation\w*|"
-                       r"receipt|cash|credit|card|order|menu|bill|deposit|account|form|sign|signature|guest\w*|"
-                       r"customer\w*|bottoms up|cheers|excuse)\b", re.IGNORECASE)
 
 
 def tidy(text):
@@ -71,17 +52,6 @@ def tidy(text):
     text = re.sub(r"\bi\b", "I", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:1].upper() + text[1:]
-
-
-def robot_safe(reply):
-    """Can Eidith say this without lying about having a life, or being inappropriate?"""
-    words = reply.split()
-    if not 3 <= len(words) <= 25 or re.search(r"\d", reply) or BLOCKED.search(reply) or ROLE_PLAY.search(reply):
-        return False
-    if ANSWERS_A_QUESTION.match(reply):
-        return False      # Eidith uses these replies for statements, so "Yes, ..." answers nobody
-    without_safe = SAFE_FIRST_PERSON.sub(" ", reply)
-    return not CLAIMS.search(without_safe)
 
 
 def pairs_dailydialog():

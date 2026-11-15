@@ -4034,6 +4034,21 @@
         "Nope, not going there! I'm a family-friendly robot. Ask me something else?",
         "I'm going to pass on that one. Let's talk about something fun instead!"
       ]
+    },
+    {
+      "tag": "creative",
+      "description": "asking me to say something in my own words, with my tiny GPT",
+      "patterns": [
+        "say something in your own words", "write your own sentence", "make up a sentence", "make something up",
+        "say something original", "show me your gpt", "use your gpt", "creative mode", "be creative",
+        "say something you wrote yourself", "can you write your own reply", "reply with your own words",
+        "talk with your own words", "write me a sentence", "show me what your gpt can do", "generate a sentence",
+        "can you make your own sentences", "say something new", "improvise", "what would your gpt say",
+        "answer me with your gpt", "try your own words", "write something yourself", "can your gpt talk",
+        "let your gpt answer", "do the gpt thing", "make up a reply", "surprise me with your own words",
+        "create a sentence", "use your language model"
+      ],
+      "replies": []
     }
   ],
   "lines": {
@@ -4300,6 +4315,18 @@
     ],
     "callback_team": [
       "Is {value} still your team?", "How's {value} doing these days?"
+    ],
+    "creative_intro": [
+      "Okay, creative mode! Here's a sentence I wrote myself, word by word: \"{sentence}\" My GPT is tiny, so no promises!",
+      "Ooh, my own words! To \"{prompt}\", my tiny GPT says: \"{sentence}\" Not bad for 1.5 million numbers, right?",
+      "Let me think, one word at a time... \"{sentence}\" Hand-made by my own little GPT!"
+    ],
+    "creative_failed": [
+      "Hmm, my sentences came out weird this time. My GPT is still tiny! Ask me again?",
+      "Okay, I tried, but everything I wrote sounded like a robot sneezing. My GPT needs more training!"
+    ],
+    "creative_missing": [
+      "My GPT isn't installed on this computer yet, so I'm sticking to the words I know!"
     ]
   }
 }

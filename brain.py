@@ -42,7 +42,8 @@ from composer import Composer
 from context import Conversation
 from knowledge import KnowledgeBase
 from learner import Learner
-from replies import LearnedReplies
+from gpt import Eidith_GPT
+from replies import LearnedReplies, creative_safe
 
 # Regex for "a word made of letters" (works for any alphabet, so Arabic later too)
 WORD = r"[^\W\d_]+"
@@ -202,6 +203,8 @@ class Brain:
         self.context = Conversation()   # what's happening in THIS conversation (context.py)
         self.composer = Composer(self.lines, self.intents)          # builds sentences (composer.py)
         self.learned = LearnedReplies() if config.USE_LEARNED_REPLIES else None   # replies.py
+        self.gpt = Eidith_GPT() if config.USE_GPT else None                        # gpt.py (optional)
+        self.special_handlers["creative"] = self._handle_creative
 
     # ---------- Understanding ----------
 
@@ -332,7 +335,7 @@ class Brain:
         if sure:
             statement = not looks_like_question(text) and len(text.split()) >= 3
             if intent in LIFE_TOPICS and statement and self.learned:
-                human_reply, similarity = self.learned.find(text)
+                human_reply, similarity = self.learned.find(text, judge=self._gpt_judge)
                 if human_reply and similarity >= config.LEARNED_REPLY_STRONG:
                     return Reply(human_reply, intent, similarity, "learned-reply")
             # A statement about your life ("i'm going to the gym") that only loosely
@@ -363,7 +366,7 @@ class Brain:
         # not a question): reply like a human did in a real conversation (replies.py)
         statement = not looks_like_question(text) and len(text.split()) >= 3
         if statement and self.learned:
-            human_reply, similarity = self.learned.find(text)
+            human_reply, similarity = self.learned.find(text, judge=self._gpt_judge)
             if human_reply and similarity >= config.LEARNED_REPLY_MIN:
                 return Reply(human_reply, intent, similarity, "learned-reply")
 
@@ -714,6 +717,29 @@ class Brain:
         if event:
             return self.say_line("good_news_event", event=event)
         return self._pick("intent:" + tag, self.intents[tag]["replies"])
+
+    def _gpt_judge(self, message, reply):
+        """How well a human reply fits the message, says Eidith's own GPT (None = no GPT)."""
+        return self.gpt.judge(message, reply)[0] if self.gpt and self.gpt.ready else None
+
+    def _handle_creative(self, text, tag):
+        """Creative mode: her own GPT writes a reply, word by word, to what you said
+        just before ("i got a new puppy" -> "That sounds like a lot of fun.").
+        Only said if it passes the safety filter and matches your mood."""
+        if not (self.gpt and self.gpt.ready):
+            return self.say_line("creative_missing")
+        earlier = [said for said, intent, _ in self.context.turns if intent != "creative"]
+        prompt = earlier[-1] if earlier else "hi, how are you?"
+        mood = self.composer.feeling(prompt)
+
+        def accept(sentence):
+            clash = {mood, self.composer.feeling(sentence)} == {"positive", "negative"}
+            return creative_safe(sentence) and not clash      # no happy words for sad news
+
+        sentence = self.gpt.write_best(prompt, accept)
+        if not sentence:
+            return self.say_line("creative_failed")
+        return self.say_line("creative_intro", sentence=sentence, prompt=prompt)
 
     def _handle_goodbye(self, text, tag):
         """Say bye, and bring back something from this conversation."""

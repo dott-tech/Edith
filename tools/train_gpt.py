@@ -1,0 +1,177 @@
+"""
+train_gpt.py - train Eidith's tiny GPT on your laptop (CPU).
+
+    python tools/train_gpt.py                 # default: up to 75 minutes
+    python tools/train_gpt.py --minutes 20    # shorter
+
+Training text: ~300,000 real conversation turns (DailyDialog, PersonaChat,
+EmpatheticDialogues; ALL of them, not only the robot-safe ones, because
+here the model learns how language flows, and Eidith never says these
+sentences directly) + Eidith's own sentences paired with her replies, so it
+also learns her style.
+
+How training works:
+1. Words -> numbers, using the 6,000 most common words (others become <unk>).
+2. The model reads a conversation turn and, at every position, guesses the
+   next word. The "loss" measures how wrong the guesses were.
+3. Backpropagation nudges all ~1.6 million numbers to make the guesses better.
+4. Repeat for thousands of small batches. 2% of the data is held out to
+   check the model on text it never trained on (the "validation loss").
+
+Output: models/tiny_gpt.pt (the best version by validation loss).
+"""
+import argparse
+import json
+import math
+import os
+import random
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torch
+import torch.nn.functional as F
+
+import config
+from build_replies import pairs_dailydialog, pairs_empathetic, pairs_personachat, tidy
+from gpt import END, MSG, PAD, REP, SPECIAL, UNK, Eidith_GPT, TinyGPT, tokenize
+
+VOCAB_SIZE = 6000         # measured: 8,000 words made each step ~3x slower on a laptop CPU
+MAX_LENGTH = 64           # tokens per example: <msg> message <rep> reply <end>
+BATCH = 64
+LEARNING_RATE = 1e-3
+
+
+def load_pairs():
+    pairs = []
+    for source in (pairs_dailydialog, pairs_personachat, pairs_empathetic):
+        for message, reply, _ in source():
+            pairs.append((tidy(message), tidy(reply)))
+    # Eidith's own style: each training sentence paired with replies of its intent
+    data = json.loads(config.INTENTS_FILE.read_text(encoding="utf-8"))
+    rng = random.Random(config.RANDOM_SEED)
+    own = 0
+    for intent in data["intents"]:
+        replies = [r for r in intent.get("replies", []) if "{" not in r]
+        for pattern in intent["patterns"]:
+            for reply in rng.sample(replies, min(2, len(replies))):
+                pairs.append((pattern, reply))
+                own += 1
+    print(f"{len(pairs):,} pairs ({own:,} from Eidith's own intents)")
+    return pairs
+
+
+def build_vocab(pairs):
+    counts = Counter()
+    for message, reply in pairs:
+        counts.update(tokenize(message))
+        counts.update(tokenize(reply))
+    return SPECIAL + [w for w, _ in counts.most_common(VOCAB_SIZE - len(SPECIAL))]
+
+
+def encode(pairs, vocab):
+    index = {w: i for i, w in enumerate(vocab)}
+    rows = []
+    for message, reply in pairs:
+        m = [index.get(t, UNK) for t in tokenize(message)][-24:]
+        r = [index.get(t, UNK) for t in tokenize(reply)][:MAX_LENGTH - len(m) - 3]
+        if not m or not r:
+            continue
+        row = [MSG] + m + [REP] + r + [END]
+        rows.append(row + [PAD] * (MAX_LENGTH - len(row)))
+    return torch.tensor(rows, dtype=torch.int32)
+
+
+def batches_by_length(data):
+    """Group examples of similar length, so a batch isn't mostly <pad>.
+    Each batch is cut to its longest real example: ~2-3x faster training."""
+    lengths = (data != PAD).sum(dim=1)
+    order = torch.argsort(lengths.float() + torch.rand(len(data)) * 3)   # similar lengths together, a bit shuffled
+    batches = [order[i:i + BATCH] for i in range(0, len(order) - BATCH, BATCH)]
+    random.shuffle(batches)
+    return batches
+
+
+def loss_on(model, batch):
+    longest = int((batch != PAD).sum(dim=1).max())
+    batch = batch[:, :longest].long()
+    logits = model(batch[:, :-1])
+    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), batch[:, 1:].reshape(-1), ignore_index=PAD)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--minutes", type=float, default=75)
+    parser.add_argument("--epochs", type=int, default=3)
+    args = parser.parse_args()
+    torch.manual_seed(config.RANDOM_SEED)
+    torch.set_num_threads(os.cpu_count() // 2 or 1)     # real cores only
+
+    pairs = load_pairs()
+    vocab = build_vocab(pairs)
+    data = encode(pairs, vocab)
+    data = data[torch.randperm(len(data))]
+    split = int(len(data) * 0.98)
+    train, valid = data[:split], data[split:split + 4000]
+    print(f"{len(train):,} training examples, {len(valid):,} for validation")
+
+    model = TinyGPT(len(vocab), max_length=MAX_LENGTH)
+    print(f"Model: {sum(p.numel() for p in model.parameters()):,} parameters")
+    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=0.1)
+    total_steps = args.epochs * (len(train) // BATCH)
+    warmup = 300
+
+    def learning_rate(step):          # warm up, then slowly lower the learning rate (cosine)
+        if step < warmup:
+            return LEARNING_RATE * (step + 1) / warmup
+        progress = min(1.0, (step - warmup) / max(1, total_steps - warmup))
+        return LEARNING_RATE * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * progress)))
+
+    def validate():
+        model.eval()
+        with torch.no_grad():
+            losses = [loss_on(model, valid[i:i + 256]).item() for i in range(0, len(valid), 256)]
+        model.train()
+        return sum(losses) / len(losses)
+
+    start, step, best = time.time(), 0, float("inf")
+    print(f"Training for up to {args.epochs} epochs / {args.minutes:.0f} minutes...")
+    done = False
+    for epoch in range(args.epochs):
+        for indices in batches_by_length(train):
+            for group in optimizer.param_groups:
+                group["lr"] = learning_rate(step)
+            loss = loss_on(model, train[indices])
+            optimizer.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+            step += 1
+            if step % 500 == 0:
+                minutes = (time.time() - start) / 60
+                valid_loss = validate()
+                print(f"  epoch {epoch + 1} step {step:,}  train loss {loss.item():.2f}  "
+                      f"valid loss {valid_loss:.2f}  ({minutes:.1f} min)", flush=True)
+                if valid_loss < best:     # keep the best version, saved safely
+                    best = valid_loss
+                    temp = config.GPT_FILE.with_suffix(".tmp")
+                    torch.save({"vocab": vocab, "settings": model.settings, "weights": model.state_dict()}, temp)
+                    os.replace(temp, config.GPT_FILE)
+                if minutes > args.minutes:
+                    done = True
+                    break
+        if done:
+            break
+    print(f"Best validation loss: {best:.2f} (perplexity {math.exp(best):.0f}) after {(time.time() - start) / 60:.0f} min")
+
+    gpt = Eidith_GPT()
+    print("\nSample replies it writes:")
+    for message in ["hi, how are you?", "i lost my wallet", "i got a new puppy!", "my exam was hard", "what do you do for fun?"]:
+        print(f"  {message!r} -> {gpt.write(message)!r}")
+
+
+if __name__ == "__main__":
+    main()

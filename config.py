@@ -17,6 +17,9 @@ MEMORY_FILE = DATA_DIR / "memory.json"            # what Eidith remembers about 
 UNKNOWN_LOG = DATA_DIR / "unknown.txt"            # sentences Eidith didn't understand
 KNOWLEDGE_FILE = DATA_DIR / "knowledge.json"      # trivia questions and answers
 WORD_MEANINGS_FILE = DATA_DIR / "word_meanings.json"   # synonyms + positive/negative words
+CLINC_FILE = DATA_DIR / "clinc_examples.json"     # made by tools/import_clinc.py
+EXTERNAL_DIR = DATA_DIR / "external"              # downloaded datasets (tools/download_datasets.py)
+WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vectors.py
 LEARNED_FILE = DATA_DIR / "learned.json"          # sentences learned while talking
 TAUGHT_KNOWLEDGE_FILE = DATA_DIR / "taught_knowledge.json"   # trivia people taught her
 MODEL_FILE = MODELS_DIR / "intent_model.joblib"   # created by train.py
@@ -67,15 +70,16 @@ ASK_THRESHOLD = 0.30
 ASK_COOLDOWN = 3
 # "no, I mean ..." corrections: the original sentence is learned only if the
 # correction is a rewording of it (at least this similar, 0..1).
-# Measured: rewordings sharing words score 0.46-0.71, new requests mostly <= 0.12.
-# (Rewordings with totally different words, like "whats ur age" vs "how old are
-# you", score ~0 and aren't learned: she just answers them.)
-CORRECTION_SIMILARITY = 0.4
+# Measured with word vectors on: rewordings score 0.48-0.78, new requests 0.28-0.35.
+# (Very different wordings, like "whats ur age" vs "how old are you", score ~0.25
+# and aren't learned: she just answers them.)
+CORRECTION_SIMILARITY = 0.45
 
 # Training settings (used by train.py)
 TEST_SIZE = 0.2       # 20% of examples are hidden from training and used as a final test
 CV_FOLDS = 5          # cross-validation folds used by the grid search
 AUGMENT = True        # also train on typo variants ("i'm" -> "im", "you" -> "u")
+USE_WORD_VECTORS = True   # add learned word meanings (needs tools/train_word_vectors.py first)
 RANDOM_SEED = 42      # makes results repeatable
 
 # ---------- Voice (phase 2) ----------

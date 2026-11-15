@@ -51,7 +51,7 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 
 import config
-from features import MeaningFeatures
+from features import MeaningFeatures, MeaningVectors
 from storage import load_json, save_json
 
 # Intents whose replies are built in code, so they may have an empty "replies" list
@@ -65,7 +65,9 @@ CANDIDATE_MODELS = {
     # Support vector machine: finds the dividing lines with the widest gaps.
     # "Calibrated" wraps it so it can also give probabilities.
     "svm": (CalibratedClassifierCV(LinearSVC(), cv=3), {"estimator__C": [0.3, 1.0]}),
-    # Naive Bayes: counts how often each word appears in each intent
+    # Naive Bayes: counts how often each word appears in each intent.
+    # (It only works with counts, which can't be negative, so it's skipped when
+    # word vectors are on: their numbers can be negative.)
     "naive_bayes": (ComplementNB(), {"alpha": [0.1, 0.3]}),
     # k-nearest neighbors: finds the k most similar training sentences and lets them vote
     "nearest_neighbors": (KNeighborsClassifier(metric="cosine", weights="distance"), {"n_neighbors": [3, 7]}),
@@ -153,7 +155,10 @@ def get_examples(data):
                 sentences.append(question)
                 tags.append("trivia")
                 already.add(question.lower())
-    for example in load_json(config.LEARNED_FILE, []):
+    # Human-written sentences from the CLINC150 dataset (tools/import_clinc.py),
+    # then sentences learned in conversation (learned.json)
+    clinc = load_json(config.CLINC_FILE, {}).get("examples", [])
+    for example in clinc + load_json(config.LEARNED_FILE, []):
         text, tag = example["text"], example["tag"]
         if tag in known_tags and text.lower() not in already:   # skip removed intents / duplicates
             sentences.append(text)
@@ -220,11 +225,18 @@ def build_model(model_name="logistic_regression", params=None):
     words = TfidfVectorizer(analyzer="word", ngram_range=(1, 2),
                             token_pattern=r"(?u)\b\w+\b", sublinear_tf=True)
     chars = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True)
+    parts = [("words", words), ("chars", chars), ("meaning", MeaningFeatures())]
+    if config.USE_WORD_VECTORS:
+        parts.append(("vectors", MeaningVectors()))   # learned word meanings (FastText)
     classifier = clone(CANDIDATE_MODELS[model_name][0]).set_params(**(params or {}))
-    return Pipeline([
-        ("features", FeatureUnion([("words", words), ("chars", chars), ("meaning", MeaningFeatures())])),
-        ("classifier", classifier),
-    ])
+    return Pipeline([("features", FeatureUnion(parts)), ("classifier", classifier)])
+
+
+def candidate_models():
+    """The models to compare (Naive Bayes can't use word vectors: negative numbers)."""
+    if config.USE_WORD_VECTORS:
+        return {k: v for k, v in CANDIDATE_MODELS.items() if k != "naive_bayes"}
+    return CANDIDATE_MODELS
 
 
 def save_model(model):
@@ -262,10 +274,11 @@ def compare_models(sentences, tags, groups):
     "tested" on near-copies of sentences it trained on.
     """
     grid = []
-    for name, (model, settings) in CANDIDATE_MODELS.items():
+    for name, (model, settings) in candidate_models().items():
         grid.append({"classifier": [model], **{f"classifier__{k}": v for k, v in settings.items()}})
     folds = StratifiedGroupKFold(n_splits=config.CV_FOLDS, shuffle=True, random_state=config.RANDOM_SEED)
-    search = GridSearchCV(build_model(), grid, cv=folds, n_jobs=-1)
+    # Half the CPU threads = the real cores on most laptops; more just fight for the same cores
+    search = GridSearchCV(build_model(), grid, cv=folds, n_jobs=max(1, (os.cpu_count() or 2) // 2))
     search.fit(sentences, tags, groups=groups)
     return search
 
@@ -279,9 +292,17 @@ def model_name_of(classifier):
 
 # ---------- 4. Second-opinion check ----------
 
+def closeness_features(model):
+    """The part of the model's features used for the second opinion: words and
+    letter chunks only. Meaning vectors make EVERY sentence look a bit similar
+    to something, which let more off-topic messages through (measured: 3% -> 5%)."""
+    parts = model.named_steps["features"].transformer_list
+    return FeatureUnion([(name, part) for name, part in parts if name in ("words", "chars")])
+
+
 def closeness(model, examples, sentences):
     """For each sentence: similarity to the MOST similar training example (0..1)."""
-    features = model.named_steps["features"]
+    features = closeness_features(model)
     return cosine_similarity(features.transform(sentences), features.transform(examples)).max(axis=1)
 
 
@@ -325,7 +346,7 @@ def main():
     aug_x, aug_y, groups = augment(train_x, train_y)
     print(f"Training on {len(aug_x)} sentences (with typo + synonym versions), testing on {len(test_x)}.")
 
-    print("Comparing 5 kinds of model (this takes a few minutes)...")
+    print(f"Comparing {len(candidate_models())} kinds of model (this takes several minutes)...")
     search = compare_models(aug_x, aug_y, groups)
     best = search.best_estimator_
     predictions = best.predict(test_x)
@@ -344,12 +365,15 @@ def main():
 
     # Second opinion: with the brain's rule, how many real (test) sentences get
     # answered right / wrong, and how many off-topic ones slip through?
+    # Off-topic test set: our 25 + CLINC's held-out out-of-scope sentences (never trained on)
+    off_topic = OFF_TOPIC_CHECK + load_json(config.CLINC_FILE, {}).get("off_topic_test", [])
     real = closeness(best, train_x, test_x)
-    off = closeness(best, train_x, OFF_TOPIC_CHECK)
+    off = closeness(best, train_x, off_topic)
     real_conf = best.predict_proba(test_x).max(axis=1)
-    off_conf = best.predict_proba(OFF_TOPIC_CHECK).max(axis=1)
-    # A "trivia" guess can't give a wrong answer: the knowledge base double-checks it
-    off_not_trivia = best.predict(OFF_TOPIC_CHECK) != "trivia"
+    off_conf = best.predict_proba(off_topic).max(axis=1)
+    # A "trivia" guess can't give a wrong answer (the knowledge base double-checks it),
+    # and "out_of_scope" is exactly the right answer for an off-topic message
+    off_not_trivia = ~np.isin(best.predict(off_topic), ["trivia", "out_of_scope"])
     correct = predictions == np.array(test_y)
 
     def trusted(conf, close, min_closeness):
@@ -374,7 +398,8 @@ def main():
         f"  Rule: trust if confidence >= {config.TRUST_CONFIDENCE}, or confidence >= "
         f"{config.CONFIDENCE_THRESHOLD} AND closeness >= MIN_CLOSENESS",
         "  MIN_CLOSENESS -> real: answered right / answered wrong / not answered"
-        " | off-topic answered with a wrong intent (trivia guesses don't count)",
+        f" | off-topic answered with a wrong intent ({len(off_topic)} sentences;"
+        " 'trivia' and 'out_of_scope' answers count as correct)",
     ]
     for threshold in (0.0, 0.45, 0.50, 0.55, 0.60, 0.65):
         ok = trusted(real_conf, real, threshold)

@@ -9,6 +9,10 @@ piper-tts>=1.3      # backup voice (fast, good for the Pi)
 sounddevice>=0.4    # plays audio (needs PortAudio: on the Pi, sudo apt install libportaudio2)
 numpy>=1.26
 
+# Word meanings: only needed to TRAIN the vectors (tools/train_word_vectors.py).
+# Eidith doesn't need it while running.
+gensim>=4.4
+
 # Added in later phases:
 # faster-whisper   (phase 3: listening)
 # pygame           (phase 4: face)

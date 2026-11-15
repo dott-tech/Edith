@@ -21,3 +21,7 @@ data/taught_knowledge.json
 
 # Voice models (downloaded, large)
 models/voices/
+
+# Downloaded datasets (large, re-download with tools/download_datasets.py)
+data/external/
+models/word_vectors*

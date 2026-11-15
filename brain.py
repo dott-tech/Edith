@@ -80,7 +80,7 @@ SKIP_WORDS = {"skip", "i don't know", "i dont know", "idk", "no idea", "dunno", 
               "never mind", "nevermind", "pass", "no"}
 # Intents Eidith never asks "did you mean...?" about
 # (for trivia she offers to learn the answer instead)
-NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia"}
+NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia", "out_of_scope"}
 
 # Where a message can be cut into separate parts:
 # "im good what should we talk about" -> "im good" + "what should we talk about"
@@ -146,6 +146,7 @@ class Brain:
             "robot_favorites": self._handle_robot_favorites,
             "likes_question": self._handle_likes,
             "trivia": self._handle_trivia,
+            "out_of_scope": self._handle_out_of_scope,
         }
 
     # ---------- Understanding ----------
@@ -248,6 +249,11 @@ class Brain:
 
         # 6. Learning: ask the human instead of giving up, but not too often
         #    (being asked "did you mean...?" every message gets annoying fast)
+        # An unsure "out_of_scope" guess is still safe to act on: the reply is
+        # just an honest "that's not something I can do"
+        if intent == "out_of_scope" and confidence >= config.ASK_THRESHOLD:
+            return self._run_intent(intent, text, confidence)
+
         self._log_unknown(text, intent, confidence)
         rested = self.turn - self.last_asked_turn > config.ASK_COOLDOWN
         if rested and self.learner.can_teach(self.user):
@@ -363,7 +369,8 @@ class Brain:
         """
         reply = self._decide(correction)
         understood = reply.source in ("intent", "one part") and reply.intent not in NEVER_CONFIRM
-        features, _ = self._index
+        # All features, including meaning vectors: rewordings often use different words
+        features = self.model.named_steps["features"]
         similarity = float(cosine_similarity(features.transform([original]), features.transform([correction]))[0, 0])
         if understood and similarity >= config.CORRECTION_SIMILARITY:
             self.learner.learn_example(original, reply.intent, self.user)
@@ -390,7 +397,7 @@ class Brain:
         For the second opinion we keep every training example as numbers
         ("vectors"), made with this model's own feature step."""
         examples, _ = train.get_examples(train.load_intents())
-        features = model.named_steps["features"]
+        features = train.closeness_features(model)     # words + letter chunks only
         index = (features, features.transform(examples))
         # Swap both at once, so the conversation never sees a half-updated brain
         self.model, self._index = model, index
@@ -494,6 +501,13 @@ class Brain:
             self.pending = {"type": "teach", "question": text}
             return self.say_line("teach_ask")
         return self._pick("intent:trivia", self.intents[tag]["replies"])
+
+    def _handle_out_of_scope(self, text, tag):
+        """She recognized the message is outside what she does (banking, errands,
+        car repair...). Say so honestly. (Teaching answers only happens for
+        trivia questions: "what's my bank balance" isn't a fact to teach.)"""
+        self._log_unknown(text, tag, 1.0)
+        return self._pick("intent:" + tag, self.intents[tag]["replies"])
 
     def _handle_likes(self, text, tag):
         """'Do you like cats?' -> reply about cats."""

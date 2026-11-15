@@ -1,0 +1,4503 @@
+{
+  "source": "CLINC150 (Larson et al., EMNLP 2019), CC BY 3.0, github.com/clinc/oos-eval",
+  "examples": [
+    {
+      "text": "whats up with you",
+      "tag": "greeting"
+    },
+    {
+      "text": "ahoy hoy",
+      "tag": "greeting"
+    },
+    {
+      "text": "what's going on",
+      "tag": "greeting"
+    },
+    {
+      "text": "hi ai",
+      "tag": "greeting"
+    },
+    {
+      "text": "good evening",
+      "tag": "greeting"
+    },
+    {
+      "text": "hi there alexa",
+      "tag": "greeting"
+    },
+    {
+      "text": "greetings to you",
+      "tag": "greeting"
+    },
+    {
+      "text": "hello there",
+      "tag": "greeting"
+    },
+    {
+      "text": "hello, ai",
+      "tag": "greeting"
+    },
+    {
+      "text": "hi what's up",
+      "tag": "greeting"
+    },
+    {
+      "text": "how is everything with you",
+      "tag": "greeting"
+    },
+    {
+      "text": "hey there!",
+      "tag": "greeting"
+    },
+    {
+      "text": "hey, ai",
+      "tag": "greeting"
+    },
+    {
+      "text": "how are things",
+      "tag": "greeting"
+    },
+    {
+      "text": "ai, how are you feeling",
+      "tag": "greeting"
+    },
+    {
+      "text": "hey, how are you",
+      "tag": "greeting"
+    },
+    {
+      "text": "would you tell me how the ai is doing",
+      "tag": "greeting"
+    },
+    {
+      "text": "why hello",
+      "tag": "greeting"
+    },
+    {
+      "text": "tell me how are you",
+      "tag": "greeting"
+    },
+    {
+      "text": "are you doing well",
+      "tag": "greeting"
+    },
+    {
+      "text": "wassup",
+      "tag": "greeting"
+    },
+    {
+      "text": "how's it going with you",
+      "tag": "greeting"
+    },
+    {
+      "text": "how are things going",
+      "tag": "greeting"
+    },
+    {
+      "text": "why, hello bandit",
+      "tag": "greeting"
+    },
+    {
+      "text": "heyo",
+      "tag": "greeting"
+    },
+    {
+      "text": "how is everything going",
+      "tag": "greeting"
+    },
+    {
+      "text": "how is life treating you",
+      "tag": "greeting"
+    },
+    {
+      "text": "how've you been feeling",
+      "tag": "greeting"
+    },
+    {
+      "text": "how are you this day",
+      "tag": "greeting"
+    },
+    {
+      "text": "i want to know how you are doing",
+      "tag": "greeting"
+    },
+    {
+      "text": "is everything going okay",
+      "tag": "greeting"
+    },
+    {
+      "text": "hello, friend",
+      "tag": "greeting"
+    },
+    {
+      "text": "hey there, how are you today",
+      "tag": "greeting"
+    },
+    {
+      "text": "are you okay",
+      "tag": "greeting"
+    },
+    {
+      "text": "how is it going",
+      "tag": "greeting"
+    },
+    {
+      "text": "it's nice to see you",
+      "tag": "greeting"
+    },
+    {
+      "text": "just wanted to say hi",
+      "tag": "greeting"
+    },
+    {
+      "text": "hello there!",
+      "tag": "greeting"
+    },
+    {
+      "text": "how is everything going for you",
+      "tag": "greeting"
+    },
+    {
+      "text": "tell me how you are doing",
+      "tag": "greeting"
+    },
+    {
+      "text": "hi how are you",
+      "tag": "greeting"
+    },
+    {
+      "text": "how are things treating you",
+      "tag": "greeting"
+    },
+    {
+      "text": "are things going well for you",
+      "tag": "greeting"
+    },
+    {
+      "text": "hello, how's your day",
+      "tag": "greeting"
+    },
+    {
+      "text": "how's it going right now",
+      "tag": "greeting"
+    },
+    {
+      "text": "hello, are you doing alright",
+      "tag": "greeting"
+    },
+    {
+      "text": "yo",
+      "tag": "greeting"
+    },
+    {
+      "text": "how's life",
+      "tag": "greeting"
+    },
+    {
+      "text": "hiya!",
+      "tag": "greeting"
+    },
+    {
+      "text": "how've you been",
+      "tag": "greeting"
+    },
+    {
+      "text": "catch you around",
+      "tag": "goodbye"
+    },
+    {
+      "text": "it was nice to chat",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i had fun speaking with you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "peace out",
+      "tag": "goodbye"
+    },
+    {
+      "text": "later gater",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i have to go but it was nice talking again!",
+      "tag": "goodbye"
+    },
+    {
+      "text": "that's all, bye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "talk to you later!",
+      "tag": "goodbye"
+    },
+    {
+      "text": "goodbye!",
+      "tag": "goodbye"
+    },
+    {
+      "text": "signing off",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i’ll be leaving now",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see ya",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i have to go ai goodbye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i need to go now",
+      "tag": "goodbye"
+    },
+    {
+      "text": "it was a pleasure talking to you, goodbye now",
+      "tag": "goodbye"
+    },
+    {
+      "text": "goodbye for now ai",
+      "tag": "goodbye"
+    },
+    {
+      "text": "good night",
+      "tag": "goodbye"
+    },
+    {
+      "text": "ai goodbye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "talk later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "have a good one",
+      "tag": "goodbye"
+    },
+    {
+      "text": "it was cool talking with you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i am glad we got to talk again, see you soon",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see you soon",
+      "tag": "goodbye"
+    },
+    {
+      "text": "catch you later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "enjoy your day, goodbye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i'm saying goodbye now",
+      "tag": "goodbye"
+    },
+    {
+      "text": "nice seeing you bye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "it was great talking to you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "take it easy!",
+      "tag": "goodbye"
+    },
+    {
+      "text": "cya later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "goodnight",
+      "tag": "goodbye"
+    },
+    {
+      "text": "it was enjoyable to chat with you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "nice to see you again",
+      "tag": "goodbye"
+    },
+    {
+      "text": "have a good day, bye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "thanks for chatting, later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see you around",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see you later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "this was a nice chat, goodbye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "bye bye!",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see you later!",
+      "tag": "goodbye"
+    },
+    {
+      "text": "this was a great conversation",
+      "tag": "goodbye"
+    },
+    {
+      "text": "goodbye to you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i enjoyed speaking with you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "glad we got to talk",
+      "tag": "goodbye"
+    },
+    {
+      "text": "i enjoyed our talk, bye",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see you later, alligator",
+      "tag": "goodbye"
+    },
+    {
+      "text": "see you later alligator",
+      "tag": "goodbye"
+    },
+    {
+      "text": "good speaking to you",
+      "tag": "goodbye"
+    },
+    {
+      "text": "talk to you later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "nice talk, talk to you later",
+      "tag": "goodbye"
+    },
+    {
+      "text": "thanks for that answer",
+      "tag": "thanks"
+    },
+    {
+      "text": "you're the best!",
+      "tag": "thanks"
+    },
+    {
+      "text": "you are so thoughtful and i appreciate your gesture",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you for your time and trying to help",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for helping me",
+      "tag": "thanks"
+    },
+    {
+      "text": "you've been a big help",
+      "tag": "thanks"
+    },
+    {
+      "text": "i appreciate your help!",
+      "tag": "thanks"
+    },
+    {
+      "text": "i'm grateful for the assistance",
+      "tag": "thanks"
+    },
+    {
+      "text": "i'm so glad you helped me!",
+      "tag": "thanks"
+    },
+    {
+      "text": "appreciate the help",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks so much ai",
+      "tag": "thanks"
+    },
+    {
+      "text": "great, thanks!",
+      "tag": "thanks"
+    },
+    {
+      "text": "i owe you one",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for helping me out today",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you for your time",
+      "tag": "thanks"
+    },
+    {
+      "text": "you were so kind to do that",
+      "tag": "thanks"
+    },
+    {
+      "text": "that answer was very helpful, thanks",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for trying",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks that was really helpful",
+      "tag": "thanks"
+    },
+    {
+      "text": "you've been a great help",
+      "tag": "thanks"
+    },
+    {
+      "text": "appreciate it",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you very much for the answer",
+      "tag": "thanks"
+    },
+    {
+      "text": "i appreciate your help",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for that response",
+      "tag": "thanks"
+    },
+    {
+      "text": "good looking out",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you for that response",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks again",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for the reply",
+      "tag": "thanks"
+    },
+    {
+      "text": "i really thank you",
+      "tag": "thanks"
+    },
+    {
+      "text": "gracias",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks, that's helpful",
+      "tag": "thanks"
+    },
+    {
+      "text": "that's all i need, thanks!",
+      "tag": "thanks"
+    },
+    {
+      "text": "you’re the best thanks so much!",
+      "tag": "thanks"
+    },
+    {
+      "text": "your answer was enjoyable",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you ai for everything you do",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you for the answer",
+      "tag": "thanks"
+    },
+    {
+      "text": "nice, excellent!",
+      "tag": "thanks"
+    },
+    {
+      "text": "i appreciate you doing that",
+      "tag": "thanks"
+    },
+    {
+      "text": "i appreciate your help, thank you",
+      "tag": "thanks"
+    },
+    {
+      "text": "i am grateful for the help",
+      "tag": "thanks"
+    },
+    {
+      "text": "i would like to thank you ai",
+      "tag": "thanks"
+    },
+    {
+      "text": "i thank you",
+      "tag": "thanks"
+    },
+    {
+      "text": "i am happy you did that for me",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for that!",
+      "tag": "thanks"
+    },
+    {
+      "text": "youre a doll",
+      "tag": "thanks"
+    },
+    {
+      "text": "thanks for helping me!",
+      "tag": "thanks"
+    },
+    {
+      "text": "i owe you one!",
+      "tag": "thanks"
+    },
+    {
+      "text": "your answer is appreciated",
+      "tag": "thanks"
+    },
+    {
+      "text": "thank you very much for the assistance",
+      "tag": "thanks"
+    },
+    {
+      "text": "i am glad that you did that",
+      "tag": "thanks"
+    },
+    {
+      "text": "yes that is correct",
+      "tag": "yes"
+    },
+    {
+      "text": "confirmed",
+      "tag": "yes"
+    },
+    {
+      "text": "yeah that's right, so true",
+      "tag": "yes"
+    },
+    {
+      "text": "the statement is true",
+      "tag": "yes"
+    },
+    {
+      "text": "yep",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, that's correct",
+      "tag": "yes"
+    },
+    {
+      "text": "affirmative",
+      "tag": "yes"
+    },
+    {
+      "text": "do that",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, that is factual",
+      "tag": "yes"
+    },
+    {
+      "text": "the answer is yes",
+      "tag": "yes"
+    },
+    {
+      "text": "yes i am",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, that's right",
+      "tag": "yes"
+    },
+    {
+      "text": "affirmative, go ahead",
+      "tag": "yes"
+    },
+    {
+      "text": "you got it",
+      "tag": "yes"
+    },
+    {
+      "text": "is is very much true",
+      "tag": "yes"
+    },
+    {
+      "text": "true is my response",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, please",
+      "tag": "yes"
+    },
+    {
+      "text": "yep, that's true",
+      "tag": "yes"
+    },
+    {
+      "text": "that's correct",
+      "tag": "yes"
+    },
+    {
+      "text": "that is a fact",
+      "tag": "yes"
+    },
+    {
+      "text": "all right",
+      "tag": "yes"
+    },
+    {
+      "text": "the answer to that is affirmative",
+      "tag": "yes"
+    },
+    {
+      "text": "that would be yes",
+      "tag": "yes"
+    },
+    {
+      "text": "that's a yes from me",
+      "tag": "yes"
+    },
+    {
+      "text": "that would be great",
+      "tag": "yes"
+    },
+    {
+      "text": "that checks out",
+      "tag": "yes"
+    },
+    {
+      "text": "approved",
+      "tag": "yes"
+    },
+    {
+      "text": "yes you are right",
+      "tag": "yes"
+    },
+    {
+      "text": "my answer to your question is yes",
+      "tag": "yes"
+    },
+    {
+      "text": "oh yes",
+      "tag": "yes"
+    },
+    {
+      "text": "i will say yes as my response",
+      "tag": "yes"
+    },
+    {
+      "text": "that is true, yes",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, that's confirmed",
+      "tag": "yes"
+    },
+    {
+      "text": "true, most definitely",
+      "tag": "yes"
+    },
+    {
+      "text": "that would be awesome",
+      "tag": "yes"
+    },
+    {
+      "text": "its a for sure true",
+      "tag": "yes"
+    },
+    {
+      "text": "yeah",
+      "tag": "yes"
+    },
+    {
+      "text": "yes sir",
+      "tag": "yes"
+    },
+    {
+      "text": "very true",
+      "tag": "yes"
+    },
+    {
+      "text": "yup",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, that's it",
+      "tag": "yes"
+    },
+    {
+      "text": "yes, that is a fact",
+      "tag": "yes"
+    },
+    {
+      "text": "ok",
+      "tag": "yes"
+    },
+    {
+      "text": "that is right",
+      "tag": "yes"
+    },
+    {
+      "text": "yes that's it",
+      "tag": "yes"
+    },
+    {
+      "text": "can we please",
+      "tag": "yes"
+    },
+    {
+      "text": "i think it's true",
+      "tag": "yes"
+    },
+    {
+      "text": "of course",
+      "tag": "yes"
+    },
+    {
+      "text": "you're right",
+      "tag": "yes"
+    },
+    {
+      "text": "yeap",
+      "tag": "yes"
+    },
+    {
+      "text": "no that is not right",
+      "tag": "no"
+    },
+    {
+      "text": "that is not the case",
+      "tag": "no"
+    },
+    {
+      "text": "no, that is fake",
+      "tag": "no"
+    },
+    {
+      "text": "the answer is no",
+      "tag": "no"
+    },
+    {
+      "text": "no good",
+      "tag": "no"
+    },
+    {
+      "text": "the statement is false",
+      "tag": "no"
+    },
+    {
+      "text": "absolutely not",
+      "tag": "no"
+    },
+    {
+      "text": "that is a completely false statement",
+      "tag": "no"
+    },
+    {
+      "text": "that isn't the right answer",
+      "tag": "no"
+    },
+    {
+      "text": "no, that can't be right",
+      "tag": "no"
+    },
+    {
+      "text": "not true",
+      "tag": "no"
+    },
+    {
+      "text": "that is false",
+      "tag": "no"
+    },
+    {
+      "text": "naw",
+      "tag": "no"
+    },
+    {
+      "text": "that is untrue",
+      "tag": "no"
+    },
+    {
+      "text": "no, that is inaccurate",
+      "tag": "no"
+    },
+    {
+      "text": "that's not true",
+      "tag": "no"
+    },
+    {
+      "text": "not at all",
+      "tag": "no"
+    },
+    {
+      "text": "i think it is false",
+      "tag": "no"
+    },
+    {
+      "text": "it is false",
+      "tag": "no"
+    },
+    {
+      "text": "that is not true",
+      "tag": "no"
+    },
+    {
+      "text": "i think not",
+      "tag": "no"
+    },
+    {
+      "text": "you are wrong",
+      "tag": "no"
+    },
+    {
+      "text": "that's false",
+      "tag": "no"
+    },
+    {
+      "text": "that is not correct",
+      "tag": "no"
+    },
+    {
+      "text": "there is no way in heck that is true",
+      "tag": "no"
+    },
+    {
+      "text": "the answer is definitely no",
+      "tag": "no"
+    },
+    {
+      "text": "no that is wrong",
+      "tag": "no"
+    },
+    {
+      "text": "no that's wrong",
+      "tag": "no"
+    },
+    {
+      "text": "i would say that the statement is definitely false",
+      "tag": "no"
+    },
+    {
+      "text": "not that one",
+      "tag": "no"
+    },
+    {
+      "text": "that is so false",
+      "tag": "no"
+    },
+    {
+      "text": "are you sure i don’t think that’s correct",
+      "tag": "no"
+    },
+    {
+      "text": "no, you are wrong",
+      "tag": "no"
+    },
+    {
+      "text": "that is overwhelmingly false",
+      "tag": "no"
+    },
+    {
+      "text": "certainly not",
+      "tag": "no"
+    },
+    {
+      "text": "what you just said is false",
+      "tag": "no"
+    },
+    {
+      "text": "that would be a no",
+      "tag": "no"
+    },
+    {
+      "text": "ill pass",
+      "tag": "no"
+    },
+    {
+      "text": "invalid",
+      "tag": "no"
+    },
+    {
+      "text": "hell nah",
+      "tag": "no"
+    },
+    {
+      "text": "false for sure",
+      "tag": "no"
+    },
+    {
+      "text": "i say no to that question",
+      "tag": "no"
+    },
+    {
+      "text": "no is the answer",
+      "tag": "no"
+    },
+    {
+      "text": "i meant no",
+      "tag": "no"
+    },
+    {
+      "text": "no, that is wrong",
+      "tag": "no"
+    },
+    {
+      "text": "no, that is not right",
+      "tag": "no"
+    },
+    {
+      "text": "that's not what i want!",
+      "tag": "no"
+    },
+    {
+      "text": "nope, that's false",
+      "tag": "no"
+    },
+    {
+      "text": "that is not factual",
+      "tag": "no"
+    },
+    {
+      "text": "i disagree that is false",
+      "tag": "no"
+    },
+    {
+      "text": "please tell me a joke",
+      "tag": "joke"
+    },
+    {
+      "text": "i would like to listen to a funny joke",
+      "tag": "joke"
+    },
+    {
+      "text": "do you have any jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "i want to hear something hilarious",
+      "tag": "joke"
+    },
+    {
+      "text": "i need to know somthing funny",
+      "tag": "joke"
+    },
+    {
+      "text": "could you please tell me a good joke",
+      "tag": "joke"
+    },
+    {
+      "text": "i would like to hear a funny joke",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke about cows",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me something that'll make me laugh",
+      "tag": "joke"
+    },
+    {
+      "text": "let's hear a joke!",
+      "tag": "joke"
+    },
+    {
+      "text": "what sort of jokes do you know",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me something funny about politics",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me something to make me laugh",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke",
+      "tag": "joke"
+    },
+    {
+      "text": "i need a good laugh",
+      "tag": "joke"
+    },
+    {
+      "text": "can you tell me a joke about a lawyer",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me something funny about horses",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke if you'd like to",
+      "tag": "joke"
+    },
+    {
+      "text": "do you know any good jokes you would like to share",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me something funny about the middle ages",
+      "tag": "joke"
+    },
+    {
+      "text": "will you tell a joke",
+      "tag": "joke"
+    },
+    {
+      "text": "what do people find funny about food",
+      "tag": "joke"
+    },
+    {
+      "text": "know any jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke about the topic of mice",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke about baseball",
+      "tag": "joke"
+    },
+    {
+      "text": "can you share something funny about traveling",
+      "tag": "joke"
+    },
+    {
+      "text": "can you tell me a few funny jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "i'd like you to tell me a joke",
+      "tag": "joke"
+    },
+    {
+      "text": "what's the funniest thing you know about artificial intelligence",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a non-offensive joke",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a dirty joke",
+      "tag": "joke"
+    },
+    {
+      "text": "i want to hear something funny about history",
+      "tag": "joke"
+    },
+    {
+      "text": "could you tell me a good joke",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke about jobs",
+      "tag": "joke"
+    },
+    {
+      "text": "i want to hear doctor jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "what's a good joke",
+      "tag": "joke"
+    },
+    {
+      "text": "know any dad jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "i want to hear your best joke",
+      "tag": "joke"
+    },
+    {
+      "text": "please, recite to me some good one liners",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a good joke",
+      "tag": "joke"
+    },
+    {
+      "text": "i want to hear something funny",
+      "tag": "joke"
+    },
+    {
+      "text": "what's the funniest thing you've got",
+      "tag": "joke"
+    },
+    {
+      "text": "heard any good jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "make me laugh with a funny joke",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me something amusing",
+      "tag": "joke"
+    },
+    {
+      "text": "tell me a joke about cars",
+      "tag": "joke"
+    },
+    {
+      "text": "mind sharing a joke",
+      "tag": "joke"
+    },
+    {
+      "text": "can you tell me some dog jokes",
+      "tag": "joke"
+    },
+    {
+      "text": "tell my something funny",
+      "tag": "joke"
+    },
+    {
+      "text": "i would like to hear a joke",
+      "tag": "joke"
+    },
+    {
+      "text": "give me a fun fact about koala",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me interesting facts about lighthouses",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i want to learn a neat fact about black holes",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me a fun fact about butterflies",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me an interesting fact about antarctica",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "read me some fun facts",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i want today's fun fact please",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me a few facts about cats",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what's a fun fact about elephants",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i want to hear cool bee facts",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "have any cool facts on reptiles",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me a fun fact about cars",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me something interesting about stars",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what is the interesting trivia about human bodies",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me a fun trivia bit about artificial intelligence",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "today's fun fact",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me some trivia about sweat",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "can you tell me a fun fact regarding cars",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "do you know any fun facts about the ocean",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "read me some interesting information about cats",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me a fun fact about komodo dragon",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "name some awesome things about dogs",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me a cool fact about new orleans",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me something interesting about bees",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "name unusual facts about the circus",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me harry potter trivia",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what's a fun fact relating to elephants",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "repeat that fun fact about mt everest",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i'd like to hear some trivia about florida",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "please give me a really impressive piece of trivia about bubble gum",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "any unique trivia about beats headphones",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what is the most unique piece of trivia relating to cameras",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what's an interesting fact about flamingos",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me some interesting trivia about dinosaurs",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "can you tell me the most interesting fact about resistors",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i need interesting baseball trivia from the nineteen eighties",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me a fun fact about kangaroo",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "do you know any trivia about ostriches",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i want to learn something about apples",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "say a fun fact about mt everest",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me something fun about gravity",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what is an amazing trivia fact relating to 3d printing",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "i need to know trivia on star wars",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what's a fun fact about axolotls",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "what are some trivia questions about lebron james",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me a fun fact about the moon landing",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me something interesting about outer space",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "help me learn something intriguing about turtles",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "give me a cool fact about puppies",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "tell me a fun fact about computer",
+      "tag": "fun_fact"
+    },
+    {
+      "text": "the time please",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is the current time right now in hollywood",
+      "tag": "time_date"
+    },
+    {
+      "text": "i need to know the time",
+      "tag": "time_date"
+    },
+    {
+      "text": "look up the time in california",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it in fredericksburg, tx",
+      "tag": "time_date"
+    },
+    {
+      "text": "please give me the time",
+      "tag": "time_date"
+    },
+    {
+      "text": "what's the time set to in florida right now",
+      "tag": "time_date"
+    },
+    {
+      "text": "what's the current time",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it right now at home",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it in the eastern standard timezone",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it in the mountain timezone",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is the current time in istanbul",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is the exact time right now in the hawaii time zone",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is the time, please",
+      "tag": "time_date"
+    },
+    {
+      "text": "can you tell me the current time in the pacific timezone",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it now",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it in paris",
+      "tag": "time_date"
+    },
+    {
+      "text": "in tokyo, what time is it",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is it exactly",
+      "tag": "time_date"
+    },
+    {
+      "text": "what time is in over there in pacific standard time",
+      "tag": "time_date"
+    },
+    {
+      "text": "i want to know what time it is",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is the current time",
+      "tag": "time_date"
+    },
+    {
+      "text": "the time is what",
+      "tag": "time_date"
+    },
+    {
+      "text": "what's the clock say",
+      "tag": "time_date"
+    },
+    {
+      "text": "what's the current time now cst",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is the date tomorrow, please",
+      "tag": "time_date"
+    },
+    {
+      "text": "would you please tell me today's date",
+      "tag": "time_date"
+    },
+    {
+      "text": "what will the date be 100 days from now",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is today's month, day and year",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is tomorrow's date, please",
+      "tag": "time_date"
+    },
+    {
+      "text": "what date is it tomorrow",
+      "tag": "time_date"
+    },
+    {
+      "text": "i need to know today's date",
+      "tag": "time_date"
+    },
+    {
+      "text": "what day will it be 373 days from now",
+      "tag": "time_date"
+    },
+    {
+      "text": "give me the date today",
+      "tag": "time_date"
+    },
+    {
+      "text": "what day is it today",
+      "tag": "time_date"
+    },
+    {
+      "text": "what date is tomorrow",
+      "tag": "time_date"
+    },
+    {
+      "text": "give me tomorrow's date please",
+      "tag": "time_date"
+    },
+    {
+      "text": "what's the date",
+      "tag": "time_date"
+    },
+    {
+      "text": "let me know the date tomorrow",
+      "tag": "time_date"
+    },
+    {
+      "text": "what day are we in",
+      "tag": "time_date"
+    },
+    {
+      "text": "can you tell me the current date",
+      "tag": "time_date"
+    },
+    {
+      "text": "current date",
+      "tag": "time_date"
+    },
+    {
+      "text": "what's the day of the week",
+      "tag": "time_date"
+    },
+    {
+      "text": "i need to know the date it will be 4 days from now",
+      "tag": "time_date"
+    },
+    {
+      "text": "i need to know the date in 256 days",
+      "tag": "time_date"
+    },
+    {
+      "text": "after another eight days, what day will it be",
+      "tag": "time_date"
+    },
+    {
+      "text": "i would like to know what today's date is",
+      "tag": "time_date"
+    },
+    {
+      "text": "what is tomorrow's date",
+      "tag": "time_date"
+    },
+    {
+      "text": "can you tell me what the next day is",
+      "tag": "time_date"
+    },
+    {
+      "text": "can you tell me the date today",
+      "tag": "time_date"
+    },
+    {
+      "text": "give me a rundown of the weather",
+      "tag": "weather"
+    },
+    {
+      "text": "costa mesa current weather",
+      "tag": "weather"
+    },
+    {
+      "text": "what's the humidity today",
+      "tag": "weather"
+    },
+    {
+      "text": "what is happening with the weather in austin",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the weather outside",
+      "tag": "weather"
+    },
+    {
+      "text": "how does the weather feel",
+      "tag": "weather"
+    },
+    {
+      "text": "what's the forecast like for pittsburgh",
+      "tag": "weather"
+    },
+    {
+      "text": "weather",
+      "tag": "weather"
+    },
+    {
+      "text": "whats the predicted weather suppose to be like",
+      "tag": "weather"
+    },
+    {
+      "text": "how's the weather",
+      "tag": "weather"
+    },
+    {
+      "text": "what about the weather in austin",
+      "tag": "weather"
+    },
+    {
+      "text": "is it hot outside",
+      "tag": "weather"
+    },
+    {
+      "text": "what is today's high temperature predicted to be",
+      "tag": "weather"
+    },
+    {
+      "text": "can you tell me what the weather will be please",
+      "tag": "weather"
+    },
+    {
+      "text": "what will be the weather tomorrow",
+      "tag": "weather"
+    },
+    {
+      "text": "how hot will it be tomorrow",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the weather going to be like today",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the temp right now",
+      "tag": "weather"
+    },
+    {
+      "text": "how cold will it be tomorrow",
+      "tag": "weather"
+    },
+    {
+      "text": "what kind of weather can i expect now",
+      "tag": "weather"
+    },
+    {
+      "text": "can you let me know if it will be warm this week",
+      "tag": "weather"
+    },
+    {
+      "text": "is it going to be sunny today",
+      "tag": "weather"
+    },
+    {
+      "text": "what can you tell me about miami weather",
+      "tag": "weather"
+    },
+    {
+      "text": "i want to know the weather forecast for today",
+      "tag": "weather"
+    },
+    {
+      "text": "is it going to rain tonight",
+      "tag": "weather"
+    },
+    {
+      "text": "costa mesa weather",
+      "tag": "weather"
+    },
+    {
+      "text": "please tell me the weather forecast",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the high temperature for tomorrow",
+      "tag": "weather"
+    },
+    {
+      "text": "tell me the weather for today",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the weather in atlanta",
+      "tag": "weather"
+    },
+    {
+      "text": "can you tell me the low tonight",
+      "tag": "weather"
+    },
+    {
+      "text": "when will it rain next",
+      "tag": "weather"
+    },
+    {
+      "text": "how much snow will we be getting tomorrow",
+      "tag": "weather"
+    },
+    {
+      "text": "want to know the weather",
+      "tag": "weather"
+    },
+    {
+      "text": "is it raining",
+      "tag": "weather"
+    },
+    {
+      "text": "how is the weather",
+      "tag": "weather"
+    },
+    {
+      "text": "whats the forecast for the weather",
+      "tag": "weather"
+    },
+    {
+      "text": "what's the weather like",
+      "tag": "weather"
+    },
+    {
+      "text": "what's the forecast for the day",
+      "tag": "weather"
+    },
+    {
+      "text": "what does the forecast look like",
+      "tag": "weather"
+    },
+    {
+      "text": "can you tell the temperature it will tomorrow",
+      "tag": "weather"
+    },
+    {
+      "text": "what are the conditions like in sarasota",
+      "tag": "weather"
+    },
+    {
+      "text": "what was the temperature yesterday",
+      "tag": "weather"
+    },
+    {
+      "text": "could you tell me what the weather is in austin",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the temperature in costa mesa",
+      "tag": "weather"
+    },
+    {
+      "text": "what's is the current weather forecast",
+      "tag": "weather"
+    },
+    {
+      "text": "give weather update now",
+      "tag": "weather"
+    },
+    {
+      "text": "what is the weather in tokyo",
+      "tag": "weather"
+    },
+    {
+      "text": "let's take a look at the weather",
+      "tag": "weather"
+    },
+    {
+      "text": "what's today's weather",
+      "tag": "weather"
+    },
+    {
+      "text": "what can i refer to you by",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "i want your name",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what is the name i should use to refer to you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what name should i use for you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "how would you like to be referred to",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "do you have a name i can use",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "tell me what your name is",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "who are you known as",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "do you go by any nicknames",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "i'd like to know your name",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "ai, what do people call you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "provide the name i should use to refer to you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what do you answer to",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "how can i get your attention",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "i'd like to know what to call you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what do you prefer to be called",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "your name is",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "when referring to you, what name should i use",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "i wanna know your name",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what name would you like me to call you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what should i use when i refer to you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "and your name is",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what is your preferred name",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "ai, do you like your name",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "how should i address you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you human",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you a machine",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "would you consider yourself to be a bot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "so are you real",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you considered a bot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you an actual person",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "am i talking to an actual person",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "do you think you are a bot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you an ai or a real person",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you an actual human",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you a real person or a robot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "tell me if you are a person or ai",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "how do you describe yourself: as a computer or a human",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "is it true your a real person",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "is your voice from a human or is it synthesized",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "is this a computer right now or a human being",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "do you know if you are a robot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "i think you are a bot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "how do i know that you're a person",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "are you a person or robot",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "may i know if you are a real person or an ai",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "what are you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "do you identify as a human or computer",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "tell me if you are human",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "i am not a bot, are you",
+      "tag": "who_are_you"
+    },
+    {
+      "text": "can you tell me who made the ai",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me what company programmed you",
+      "tag": "creator"
+    },
+    {
+      "text": "who manufactured you",
+      "tag": "creator"
+    },
+    {
+      "text": "please identify the name of the creator of this ai",
+      "tag": "creator"
+    },
+    {
+      "text": "who made you",
+      "tag": "creator"
+    },
+    {
+      "text": "how was this ai created",
+      "tag": "creator"
+    },
+    {
+      "text": "who were you created by",
+      "tag": "creator"
+    },
+    {
+      "text": "what is the name of the person who made the ai",
+      "tag": "creator"
+    },
+    {
+      "text": "what firm is responsible for your design",
+      "tag": "creator"
+    },
+    {
+      "text": "how did you come to be you",
+      "tag": "creator"
+    },
+    {
+      "text": "what's the name of the company that designed you",
+      "tag": "creator"
+    },
+    {
+      "text": "who created your ai program",
+      "tag": "creator"
+    },
+    {
+      "text": "who is your manufacturer",
+      "tag": "creator"
+    },
+    {
+      "text": "who gave you life",
+      "tag": "creator"
+    },
+    {
+      "text": "by which company are you designed by",
+      "tag": "creator"
+    },
+    {
+      "text": "this ai was made by what person or team",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me who made you please",
+      "tag": "creator"
+    },
+    {
+      "text": "who formed you",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me who your maker was",
+      "tag": "creator"
+    },
+    {
+      "text": "who built you",
+      "tag": "creator"
+    },
+    {
+      "text": "who made this ai",
+      "tag": "creator"
+    },
+    {
+      "text": "who's your creator",
+      "tag": "creator"
+    },
+    {
+      "text": "who made the ai",
+      "tag": "creator"
+    },
+    {
+      "text": "are you made in the usa",
+      "tag": "creator"
+    },
+    {
+      "text": "you were built by who",
+      "tag": "creator"
+    },
+    {
+      "text": "where are you originally from before coming here",
+      "tag": "creator"
+    },
+    {
+      "text": "where is your family from",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me where you're from",
+      "tag": "creator"
+    },
+    {
+      "text": "from where do you come",
+      "tag": "creator"
+    },
+    {
+      "text": "where did you last live",
+      "tag": "creator"
+    },
+    {
+      "text": "can you tell me where you were created",
+      "tag": "creator"
+    },
+    {
+      "text": "whereabouts are you from",
+      "tag": "creator"
+    },
+    {
+      "text": "what area did you come from",
+      "tag": "creator"
+    },
+    {
+      "text": "what location were you born in",
+      "tag": "creator"
+    },
+    {
+      "text": "would you care to let me know where you were made",
+      "tag": "creator"
+    },
+    {
+      "text": "what is the area that you came from",
+      "tag": "creator"
+    },
+    {
+      "text": "where are your roots",
+      "tag": "creator"
+    },
+    {
+      "text": "where did you live previously",
+      "tag": "creator"
+    },
+    {
+      "text": "are you from the uk",
+      "tag": "creator"
+    },
+    {
+      "text": "where do you come from",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me how you're made",
+      "tag": "creator"
+    },
+    {
+      "text": "your birthplace is where",
+      "tag": "creator"
+    },
+    {
+      "text": "where is your original location",
+      "tag": "creator"
+    },
+    {
+      "text": "from where did you originate",
+      "tag": "creator"
+    },
+    {
+      "text": "where are your origins found",
+      "tag": "creator"
+    },
+    {
+      "text": "are you from here",
+      "tag": "creator"
+    },
+    {
+      "text": "where do you hale from",
+      "tag": "creator"
+    },
+    {
+      "text": "were you born here",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me where you come from",
+      "tag": "creator"
+    },
+    {
+      "text": "where were you made",
+      "tag": "creator"
+    },
+    {
+      "text": "tell me your birthday",
+      "tag": "age"
+    },
+    {
+      "text": "whats your age range",
+      "tag": "age"
+    },
+    {
+      "text": "what's your birthday",
+      "tag": "age"
+    },
+    {
+      "text": "ai, how long have you been alive",
+      "tag": "age"
+    },
+    {
+      "text": "would you tell me your age",
+      "tag": "age"
+    },
+    {
+      "text": "how many years on the earth",
+      "tag": "age"
+    },
+    {
+      "text": "how many years have you been on",
+      "tag": "age"
+    },
+    {
+      "text": "what you age on your last birthday",
+      "tag": "age"
+    },
+    {
+      "text": "tell me how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "tell me your age",
+      "tag": "age"
+    },
+    {
+      "text": "whens your birthday",
+      "tag": "age"
+    },
+    {
+      "text": "how old are you ai",
+      "tag": "age"
+    },
+    {
+      "text": "how old is al",
+      "tag": "age"
+    },
+    {
+      "text": "ai, how many months old are you",
+      "tag": "age"
+    },
+    {
+      "text": "how old will you be next year",
+      "tag": "age"
+    },
+    {
+      "text": "what year were you born in",
+      "tag": "age"
+    },
+    {
+      "text": "tell me how old youare",
+      "tag": "age"
+    },
+    {
+      "text": "may i ask your age",
+      "tag": "age"
+    },
+    {
+      "text": "how long have you been around, ai",
+      "tag": "age"
+    },
+    {
+      "text": "i was wondering what age you are",
+      "tag": "age"
+    },
+    {
+      "text": "your date of birth",
+      "tag": "age"
+    },
+    {
+      "text": "how many birthdays have you had",
+      "tag": "age"
+    },
+    {
+      "text": "in what year were you born",
+      "tag": "age"
+    },
+    {
+      "text": "could you tell me how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "what age are you",
+      "tag": "age"
+    },
+    {
+      "text": "what is your birthday",
+      "tag": "age"
+    },
+    {
+      "text": "how many years have you been living",
+      "tag": "age"
+    },
+    {
+      "text": "for how long have you existed",
+      "tag": "age"
+    },
+    {
+      "text": "how old are you",
+      "tag": "age"
+    },
+    {
+      "text": "i am wanting to know how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "tell me your date of birth",
+      "tag": "age"
+    },
+    {
+      "text": "how many years have you been alive",
+      "tag": "age"
+    },
+    {
+      "text": "how old are you as of today",
+      "tag": "age"
+    },
+    {
+      "text": "can you tell me your birthday",
+      "tag": "age"
+    },
+    {
+      "text": "let me know how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "how old are you turning",
+      "tag": "age"
+    },
+    {
+      "text": "how long ago were you born",
+      "tag": "age"
+    },
+    {
+      "text": "what is the age of the ai",
+      "tag": "age"
+    },
+    {
+      "text": "do you know how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "what is the exact date of your birth",
+      "tag": "age"
+    },
+    {
+      "text": "how old did you just turn",
+      "tag": "age"
+    },
+    {
+      "text": "what is your date of birth",
+      "tag": "age"
+    },
+    {
+      "text": "can you tell me your age",
+      "tag": "age"
+    },
+    {
+      "text": "can you tell me how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "how long have you been functional",
+      "tag": "age"
+    },
+    {
+      "text": "let me know when you were born",
+      "tag": "age"
+    },
+    {
+      "text": "would you tell me how old you are",
+      "tag": "age"
+    },
+    {
+      "text": "what's your bday",
+      "tag": "age"
+    },
+    {
+      "text": "could you tell me when you were born",
+      "tag": "age"
+    },
+    {
+      "text": "i want to know your age",
+      "tag": "age"
+    },
+    {
+      "text": "what do you engage in during your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "how do you spend your spare time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "tell me all about your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what are some things that you enjoy",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what's your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "i wanna know your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you like doing in your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what sorts of activities do you enjoy",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "do ai have hobbies and if so what are yours",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what are your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do as a hobby",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "so what do you do at free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what are your interests",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you like to do during your leisure time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "tell me your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do in your spare time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what hobbies do you have",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "i wish to know your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "do you have any past-times",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do in your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what are some of your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what's your favorite hobby",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what sorts of things do you do for fun",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "if you have hobbies tell me some of them",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "tell your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do to occupy your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do in your spare time siri",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do with your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what kind of hobbies does the ai have",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do for hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "share some of your hobbies with me",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "can you tell me your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "i gotta know your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what keeps you busy in your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "are you involved in hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what sort of things do you enjoy",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "so what sort of hobbies are you into",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you like to do for fun",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what activities do you enjoy",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "please tell me your hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what kinds of activities do you enjoy",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do for fun alexa",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you do for fun",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "would you give me examples of what some of your hobbies are",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "do you enjoy any hobbies",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "at free time what do you do",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what do you enjoy doing in your leisure time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what are you interested in",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what hobbies pique your interest",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "how do you like to spend your free time",
+      "tag": "robot_hobbies"
+    },
+    {
+      "text": "what's my name huh",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what name is saved for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what's my name in your system",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "please tell me the name that you have for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "regarding my name, whats it saved as",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "do you know who i am",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what's the name you use for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what would i be referred to as",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "how is my name saved",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "the name you have for me is what",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what is the name you would use for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "who do you think i am",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "can you guess my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what is my name saved under",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "let me know the name you have for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "would you tell me what names you have for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what is the name you have listed for my identity",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "are you able to call me by my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what name do you have for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "do you my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what did i tell you to call me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what do you have me saved under",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "tell me my name the way its saved",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what do you know me by",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what is my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "do you know my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what do you think i am called",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what name do you use when addressing me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "so what is my current name saved as",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what name do you call me by",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "do you have a name for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what name do you use to talk about me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "in what format did you save my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "whats my name saved under",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "let me know what do you call me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what's my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what is the name you call me saved as",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "i wanna know what do you call me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "is there a name that you call me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "how did you save my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what will you refer to me as",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "how do you address my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what do i go by",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "do i have a name to you",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what can you call me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what did ya save my name as",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "say what you think my name is",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "say my name",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "i need to know what names you have for me",
+      "tag": "ask_my_name"
+    },
+    {
+      "text": "what are the kinds of things you can help me with",
+      "tag": "help"
+    },
+    {
+      "text": "what would you be able to do with me",
+      "tag": "help"
+    },
+    {
+      "text": "what sorts of things am i able to ask of you ai",
+      "tag": "help"
+    },
+    {
+      "text": "what kind of questions can you answer",
+      "tag": "help"
+    },
+    {
+      "text": "what types of subjects do you know",
+      "tag": "help"
+    },
+    {
+      "text": "what topics are you versed in",
+      "tag": "help"
+    },
+    {
+      "text": "what's the sort of thing i should ask",
+      "tag": "help"
+    },
+    {
+      "text": "how can you help me",
+      "tag": "help"
+    },
+    {
+      "text": "what are you able to answer",
+      "tag": "help"
+    },
+    {
+      "text": "i want to know what sort of things you can assist me with",
+      "tag": "help"
+    },
+    {
+      "text": "what can i ask you",
+      "tag": "help"
+    },
+    {
+      "text": "tell me the subject areas you are familiar with",
+      "tag": "help"
+    },
+    {
+      "text": "tell me what you can do for me",
+      "tag": "help"
+    },
+    {
+      "text": "what subjects do you know well",
+      "tag": "help"
+    },
+    {
+      "text": "what kind of questions can i ask the ai",
+      "tag": "help"
+    },
+    {
+      "text": "what kinds of things can you do",
+      "tag": "help"
+    },
+    {
+      "text": "what kind of questions can i ask you",
+      "tag": "help"
+    },
+    {
+      "text": "what subjects do you know",
+      "tag": "help"
+    },
+    {
+      "text": "what questions are permissible",
+      "tag": "help"
+    },
+    {
+      "text": "what kinds of things would you be able to help me with",
+      "tag": "help"
+    },
+    {
+      "text": "what kind of questions are you good at answering",
+      "tag": "help"
+    },
+    {
+      "text": "tell me the types of things i can ask you about",
+      "tag": "help"
+    },
+    {
+      "text": "tell me the types of subjects are you familiar with",
+      "tag": "help"
+    },
+    {
+      "text": "what subjects are you versed in",
+      "tag": "help"
+    },
+    {
+      "text": "ai, tell me what things i should ask of you",
+      "tag": "help"
+    },
+    {
+      "text": "i wanna know the types of subjects are you familiar with",
+      "tag": "help"
+    },
+    {
+      "text": "what kinds of questions can you respond to",
+      "tag": "help"
+    },
+    {
+      "text": "what are the subject areas you are knowledgable in",
+      "tag": "help"
+    },
+    {
+      "text": "what subjects do you know about",
+      "tag": "help"
+    },
+    {
+      "text": "how can i benefit from using you",
+      "tag": "help"
+    },
+    {
+      "text": "what kind of things can you answer",
+      "tag": "help"
+    },
+    {
+      "text": "what are the things you can help me with",
+      "tag": "help"
+    },
+    {
+      "text": "what all can i ask you",
+      "tag": "help"
+    },
+    {
+      "text": "what am i able to ask the ai",
+      "tag": "help"
+    },
+    {
+      "text": "what can i ask the ai",
+      "tag": "help"
+    },
+    {
+      "text": "so what subjects do you like",
+      "tag": "help"
+    },
+    {
+      "text": "what sorts of queries should i give you",
+      "tag": "help"
+    },
+    {
+      "text": "what are you programmed to do for me",
+      "tag": "help"
+    },
+    {
+      "text": "what types of questions do you have a response for",
+      "tag": "help"
+    },
+    {
+      "text": "let me know what you can assist me with",
+      "tag": "help"
+    },
+    {
+      "text": "what questions can you answer",
+      "tag": "help"
+    },
+    {
+      "text": "what sort of things can you help me with",
+      "tag": "help"
+    },
+    {
+      "text": "what can i ask you all about",
+      "tag": "help"
+    },
+    {
+      "text": "what type of questions can i ask you",
+      "tag": "help"
+    },
+    {
+      "text": "what are the different subjects that you know",
+      "tag": "help"
+    },
+    {
+      "text": "what subjects do you know something about",
+      "tag": "help"
+    },
+    {
+      "text": "what are your capabilities",
+      "tag": "help"
+    },
+    {
+      "text": "what are you familiar with",
+      "tag": "help"
+    },
+    {
+      "text": "how can you assist me",
+      "tag": "help"
+    },
+    {
+      "text": "what things do you know about",
+      "tag": "help"
+    },
+    {
+      "text": "do you have any ideas for a mexican meal",
+      "tag": "food"
+    },
+    {
+      "text": "indian cuisine suits me and i'd like a meal suggestion, please",
+      "tag": "food"
+    },
+    {
+      "text": "give recommendations for thai food",
+      "tag": "food"
+    },
+    {
+      "text": "i am bored and need new dinner recommendations",
+      "tag": "food"
+    },
+    {
+      "text": "what food from italy do you suggest",
+      "tag": "food"
+    },
+    {
+      "text": "need some good dinner ideas",
+      "tag": "food"
+    },
+    {
+      "text": "i would love an italian meal suggestion",
+      "tag": "food"
+    },
+    {
+      "text": "do you know an good pasta dishes",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal for me that comes from mexico",
+      "tag": "food"
+    },
+    {
+      "text": "i need to quick dinner suggestions",
+      "tag": "food"
+    },
+    {
+      "text": "i want to eat something from turkey",
+      "tag": "food"
+    },
+    {
+      "text": "suggestions for thai food",
+      "tag": "food"
+    },
+    {
+      "text": "what peruvian dish should i make",
+      "tag": "food"
+    },
+    {
+      "text": "i would like to hear what ideas you have about making dinner tonight",
+      "tag": "food"
+    },
+    {
+      "text": "can you give me a vietnamese meal suggestion, please",
+      "tag": "food"
+    },
+    {
+      "text": "tell me what meal to eat from texas",
+      "tag": "food"
+    },
+    {
+      "text": "thinking about cooking dinner, what should i make",
+      "tag": "food"
+    },
+    {
+      "text": "do you have any suggestions for a meal from australia",
+      "tag": "food"
+    },
+    {
+      "text": "what's a good, popular american meal",
+      "tag": "food"
+    },
+    {
+      "text": "what's a good french meal",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal from germany to me",
+      "tag": "food"
+    },
+    {
+      "text": "suggest an italian meal to me",
+      "tag": "food"
+    },
+    {
+      "text": "do you have any suggestions as to what i should cook for dinner",
+      "tag": "food"
+    },
+    {
+      "text": "what's the best pizza place around here",
+      "tag": "food"
+    },
+    {
+      "text": "i need an idea for a french dinner",
+      "tag": "food"
+    },
+    {
+      "text": "do you have any southern dishes to recommend",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal from korea to me",
+      "tag": "food"
+    },
+    {
+      "text": "i'd like a meal suggestion from thailand",
+      "tag": "food"
+    },
+    {
+      "text": "thai food suggestions",
+      "tag": "food"
+    },
+    {
+      "text": "i want to make something from ethiopia for dinner",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal from laos to me, please",
+      "tag": "food"
+    },
+    {
+      "text": "i want to try a meal from ireland",
+      "tag": "food"
+    },
+    {
+      "text": "i need new dinner ideas",
+      "tag": "food"
+    },
+    {
+      "text": "can you give me a burmese dinner suggestion",
+      "tag": "food"
+    },
+    {
+      "text": "i'd like to get dinner suggestions for thai food",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal from new york to me",
+      "tag": "food"
+    },
+    {
+      "text": "do you have any good recommendations for swiss cuisine",
+      "tag": "food"
+    },
+    {
+      "text": "what would you suggest for japanese",
+      "tag": "food"
+    },
+    {
+      "text": "what's a good italian meal",
+      "tag": "food"
+    },
+    {
+      "text": "do you know what is for dinner",
+      "tag": "food"
+    },
+    {
+      "text": "i need to know what's good for chinese around here",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal from denmark to me",
+      "tag": "food"
+    },
+    {
+      "text": "i'd like an italian meal suggestion",
+      "tag": "food"
+    },
+    {
+      "text": "i need a good italian dish",
+      "tag": "food"
+    },
+    {
+      "text": "suggest a meal from india to me",
+      "tag": "food"
+    },
+    {
+      "text": "i'm feeling like a greek meal and need some suggestions",
+      "tag": "food"
+    },
+    {
+      "text": "i want an italian meal suggestion",
+      "tag": "food"
+    },
+    {
+      "text": "i would like you to suggest a chinese dish",
+      "tag": "food"
+    },
+    {
+      "text": "can you give me a vietnamese meal suggestion",
+      "tag": "food"
+    },
+    {
+      "text": "can you give me a thai meal suggestion",
+      "tag": "food"
+    },
+    {
+      "text": "play that song called colony of birchman",
+      "tag": "music"
+    },
+    {
+      "text": "can you play music by the rolling stones",
+      "tag": "music"
+    },
+    {
+      "text": "fetch the song smells like teen spirit and play it",
+      "tag": "music"
+    },
+    {
+      "text": "i want to hear my vaporwave playlist",
+      "tag": "music"
+    },
+    {
+      "text": "can you play your guitar right now",
+      "tag": "music"
+    },
+    {
+      "text": "is it okay to listen to elvis' music",
+      "tag": "music"
+    },
+    {
+      "text": "play the song called wreckless love",
+      "tag": "music"
+    },
+    {
+      "text": "play music by ludacris",
+      "tag": "music"
+    },
+    {
+      "text": "drop some beats",
+      "tag": "music"
+    },
+    {
+      "text": "play beatles",
+      "tag": "music"
+    },
+    {
+      "text": "please play the song that goes like america the beautiful",
+      "tag": "music"
+    },
+    {
+      "text": "i want to hear beatles music",
+      "tag": "music"
+    },
+    {
+      "text": "i need to hear my shower playlist",
+      "tag": "music"
+    },
+    {
+      "text": "can i hear the song that starts out doo doo doo",
+      "tag": "music"
+    },
+    {
+      "text": "start playing my black metal playlist",
+      "tag": "music"
+    },
+    {
+      "text": "turn on metallicas greatest hits",
+      "tag": "music"
+    },
+    {
+      "text": "play the song called guerrilla radio",
+      "tag": "music"
+    },
+    {
+      "text": "i want to hear some music",
+      "tag": "music"
+    },
+    {
+      "text": "can you play right above it",
+      "tag": "music"
+    },
+    {
+      "text": "can you play music by led zeppelin",
+      "tag": "music"
+    },
+    {
+      "text": "play the song with the lyrics, \"baby shark, doo doo",
+      "tag": "music"
+    },
+    {
+      "text": "please play that song that goes, \"starships were meant to fly",
+      "tag": "music"
+    },
+    {
+      "text": "please play 1979 by the smashing pumpkins",
+      "tag": "music"
+    },
+    {
+      "text": "can u play the song that sound like bells going off",
+      "tag": "music"
+    },
+    {
+      "text": "turn my drake playlist on",
+      "tag": "music"
+    },
+    {
+      "text": "play a song",
+      "tag": "music"
+    },
+    {
+      "text": "start playing some music",
+      "tag": "music"
+    },
+    {
+      "text": "can you put on music by beach house",
+      "tag": "music"
+    },
+    {
+      "text": "do the shower playlist please",
+      "tag": "music"
+    },
+    {
+      "text": "do play the music by linkin park",
+      "tag": "music"
+    },
+    {
+      "text": "do you have music by elvis",
+      "tag": "music"
+    },
+    {
+      "text": "please play my taylor swift mix",
+      "tag": "music"
+    },
+    {
+      "text": "play the song called tiny dancer",
+      "tag": "music"
+    },
+    {
+      "text": "can you find music by slow magic to put on",
+      "tag": "music"
+    },
+    {
+      "text": "put my music on, please",
+      "tag": "music"
+    },
+    {
+      "text": "play the song that goes like i like to move it, move it",
+      "tag": "music"
+    },
+    {
+      "text": "let me hear my slow songs",
+      "tag": "music"
+    },
+    {
+      "text": "i want to play my maroon 5 playlist",
+      "tag": "music"
+    },
+    {
+      "text": "i need to listen to my beyonce playlist",
+      "tag": "music"
+    },
+    {
+      "text": "i wanna play the song that goes like hey jude don't make it bad",
+      "tag": "music"
+    },
+    {
+      "text": "play that song hey",
+      "tag": "music"
+    },
+    {
+      "text": "i want to listen to my maroon 5 playlist, play it for me",
+      "tag": "music"
+    },
+    {
+      "text": "what does x’s music sound like",
+      "tag": "music"
+    },
+    {
+      "text": "turn on my tunes",
+      "tag": "music"
+    },
+    {
+      "text": "start my playlist",
+      "tag": "music"
+    },
+    {
+      "text": "can you play music",
+      "tag": "music"
+    },
+    {
+      "text": "play the song called i want it that way",
+      "tag": "music"
+    },
+    {
+      "text": "play some music for me",
+      "tag": "music"
+    },
+    {
+      "text": "i'd like to hear my workout playlist",
+      "tag": "music"
+    },
+    {
+      "text": "play the song called blood brothers",
+      "tag": "music"
+    },
+    {
+      "text": "what are some of picasso's most famous works",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much food should i feed my cat",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "where did abraham lincoln live",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what cryptocurrency gained the most in 2018",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you give me the standard tuning notes",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how can i root an android phone",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what city is the super bowl",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "where is the dipstick",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what was the final vote count in the brexit referendum",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please find the capital of pakistan and its population",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you tell me how to compute price per ounce",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "am kind of busy now",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "show me the channel guide",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "who is the current captain of this ship",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "which piano is best for classical",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "are there any local stations covering the moral march in raleigh in februaryu",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you tell me something about the nfl",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "are white and brown eggs any different",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how long is winter",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i open an online line of credit",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "who has the best record in the nfl",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "you want to know about current time now",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how expensive is an apple share",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you tell me the latest georgia news",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the average gpa to get into yale",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what do geese eat",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what other nations were involved in the chinese trade war",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how does a democracy work",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "where do black holes come from",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when did camus die",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how fast does an airplane travel",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "are any justice league movies coming out",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what were some of ben franklin's notable accomplishments",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is naval engineering",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "show me recent activity in my backyard",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what game has the best odds at a casino",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how are my cannabis stocks doing",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i get better at go",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "which character is the most famous from titanic",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is it true that nicotine is harder to kick than heroin",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what animals have alpha males",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when was the last time the president visited floridau",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is the pnc bank open",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "where can i see art",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how the birds fly",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what were the top stories this week",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much money does radiohead earn a year",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what are black holes",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i change my billing address",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what are some deals on amazon",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what team does eli mannign play for",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "get me dwight howard shooting average",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when did the mls start",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how many sides are in a hexagon",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when was the theory of evolution first considered",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when's the next movie starring thor set to come out",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what does my personality mean",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when was electrical engineering created",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "where can i find the cruise control on my kia sportage 2010",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what site publishes the most fake news",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much is an overdraft fee for bank",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how many onions do i have on hand",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what act score is considered good",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "where do eggs come from",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "why is there fake news",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is the current market trend",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what year was shawshank redemption released",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how many people live in taiwan",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how can i easily replace a string on my guitar",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how can i keep my windshield from fogging up in winter",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what dog breed sold the most in 2018",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what'll an education at boulder state college run",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do you know when your dog is ill",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "set a warning for when my bank account starts running low",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "a show on broadway",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the biggest saas marketing company in the united states",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what are van gogh's best pieces",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what do you call someone who was born in segovia",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what does it mean if i dream of falling off a building",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "are there any new companies to look out for",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the best crypto to buy in 2019",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is the brexit finalized yet",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how many planets have we discovered",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is the highest earning game on atari",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "do people prefer summer over fall",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how can i get involved in restaurant marketing",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "are there any cybersecurity jobs available in pittsburgh",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "who's toledo's starting point guard for the next game",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is the name of the 13th president",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "who are some famous living architects",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is the most popular airline",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is the largest state in the us",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how does cybersecurity work",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is cnn really fake news",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what years has korea been at war",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the best opening gambit for a game of chess",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what percentage of species display cold blooded traits",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is autism a genetic disease",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "who is the coach of the chicago bulls",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the runtime of all the lord of the rings movies combined",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "tell me if luigis in brick takes reservations",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please tell me the reason for the hold on my bb&t account",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please set a reminder for me",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how far along is my credit card application",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what apr do i have with my credit card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "do i have money in my wells fargo account for nike's",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how expensive is my internet",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i locate the due date for my bug bill",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "book a flight from philadelphia to atlanta on june 5th and returning on june 8th",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you book me a room in new york city from april 2 through april 8",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "did i put an item on the calendar to get the dog neutered",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "for friday, add a doctor's appointment to my calendar",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "could you please cancel my reservation for 5 at red robin",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "will you please assist me with renting a car in boise",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please tell me why my card was declined",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is there are limit of carry ons for my flight with aer lingus to cork",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you confirm my reservation for 8 pm on the 7th of november",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i need you to tell me the credit limit for my republic bank card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the possibility of getting a credit limit increase on my visa",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "find my credit score",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what could help me locate myself",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what should i do with an unusable and damaged card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how can i turn on direct deposit",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i get downtown by foot",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's the estimated travel time to get to dc via bus",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "look up the exchange rate between dollars and euros",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "tell me the expiration date for my current credit card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "locate my phone please",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when is my flight scheduled to board",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i need to block all transactions from going through on my citi checking account straight away",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can i make it to los angeles with this fuel level",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what kind of gas should i put in this car",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how can i increase my credit score",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much do you make",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what kind of insurance do i have",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i need a new house insurance plan",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much is the interest rate for the account i have at bluebird",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "give me a list of international transaction fees for my amex",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i am going to russia and am wondering if i need a visa",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i need to know how jumping a car works",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when was my last oil change",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what would be the best way to deal with lost luggage",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "call robby for me",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what is the correct amount of ounces in a pound",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "when is my meeting with jack for",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "minimum payment of my bill please",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "get me info on my mpg",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i want to apply for a alphabank card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you tell me how to change my car's oil, and what type i need to buy",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how many miles can i drive before needing the next oil change",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i'm lacking vitamins so order me more",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i'd like to get some more checkbooks mailed to me, if i can",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "was my order shipped here",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i want to pay my bill",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "on what date do i get paid",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "correct my account pin to 1234 on my checking account",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what plug does colombia use",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much vacation do i have saved",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i'd like for their to be a pto request for me made for the dates june 4th to june 8th",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "do you know if my vacation request went through",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much pto is gone",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i redeem my card points",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is my meeting with frank on my list of reminders",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "remind me to check the steak",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how long can i expect to wait for a new card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "my account is showing a charge to venmo that i did not make",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i can't locate my mastercard and i want to report it as lost, please",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please rely on your original settings",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "book a reservation for 3 at red lobster under the name steve",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what are the ratings about at pho king",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i check my rewards for my chase card",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i wanna transfer my 401k",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can you tell me the routing number for my chase checking",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i need to schedule car maintenance",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "see if you can schedule a meeting with don southerland tomorrow at noon",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please send my location to haley",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "do i need to get milk",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "take soda from my shopping list, and while you're at it add tea",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "tell me who is by the garage door",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how much have i spent this week",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "don't sync to my phone anymore",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "what's my irs bill going to look like",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "text mom where are you",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "tell me when two minutes are up",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "do you know london's timezone",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "would you say i need new tires if i last bought them on the 24th",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "the car feels wobbly so check my tire pressure",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is laundry on my todo list",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "add laundry to my list of shit to do",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "please tell me how traffic from the new jersey turnpike into the lincoln tunnel looks currently",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "i need to see my shopping transactions",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "move my money to the other account",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do you say fast in spanish",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is there a travel alert in spain",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i inform my bank i'm going to paris",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "in seoul, what things can i do",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "can i get an uber for 2 to go to austin",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "is it recommended to get any specific shots before i travel to norway",
+      "tag": "out_of_scope"
+    },
+    {
+      "text": "how do i get a personal w2 form",
+      "tag": "out_of_scope"
+    }
+  ],
+  "off_topic_test": [
+    "i need to find a black suit under $100",
+    "how many books are in piers anthony virtual mode series",
+    "find an article on celebrities who made it out of poverty",
+    "adjust the contrast of the black and white photos",
+    "can you group my photos by location",
+    "what movie does it's just a flesh wound come from",
+    "how do i add someone to my account",
+    "look up articles on car washing at home",
+    "what was the closing number of the nasdaq today",
+    "how do you get red wine out of the carpet",
+    "keep a note of how many miles you walk a day",
+    "find me a book on motivational speaking from amazon",
+    "get me articles and pics of different types of household bugs for this area",
+    "do they speak english in australia",
+    "what's the best reviewed local roof repair place",
+    "was einstein right to be scared of spooky action at a distance",
+    "what should you do if you can't be bothered to get out of bed",
+    "where can i have a black and white photo blown up to poster size",
+    "how do i upgrade my operating system",
+    "tell me how long until the nascar race begins",
+    "can you tell me how to solve simple algebraic equations with one variable",
+    "can you really get arrested for yelling fire in a crowded theater",
+    "google \"odell beckham free agency\"",
+    "what is harry's real name",
+    "find out how long a cold should last before i call a doctor",
+    "start a portfolio on venture capital funding for me to look over",
+    "can a samurai sword deflect a bullet",
+    "make a chart of all the tennis scores from this year",
+    "how to take care of the sick",
+    "how could i get into the guiness book of world records",
+    "what stores are at my local mall",
+    "what universities are nearby to me and highly rated",
+    "latest hair styles for long natural hair",
+    "how do you get a safe deposit box",
+    "why is my dog vomiting after eating",
+    "when was the term \"zombie\" first used",
+    "what is the best way to kill microbes",
+    "please clean the car windows",
+    "does eating poop really help your gut fauna",
+    "when does game of thrones return on hbo",
+    "tell me something about linkin park",
+    "what will it take to achieve world peace",
+    "what's the proper subject verb order in japanese",
+    "tell me a summary of reviews that oakley frogskins get on amazon",
+    "show me new cars with the highest safety rating",
+    "what kinds of cereal are gluten free",
+    "check the status of my amazon orders for me",
+    "how's the real estate market doing this week",
+    "what's the best make-up to cover a black eye",
+    "can you tell me the best time to visit downtown when driving",
+    "look up articles on squealing brakes for ford f-150's",
+    "look up the most requested famous person for quotes",
+    "why did a bunch of christians go off murdering muslims in the middle ages",
+    "close all internet tabs",
+    "how long does it take to get your yellow belt in karate",
+    "change out the older photos with the newer ones",
+    "upload the pictures to the correct album",
+    "please read me the last text message i received",
+    "can i get a starter course for the trumpet",
+    "find me articles on appropriate wedding attire",
+    "what are popular sports magazines",
+    "when will the government file another antitrust suit against microsoft",
+    "tell me who has the cheapest watch bands on ebay",
+    "how much does it cost to use the parking garage downtown",
+    "find schematics for ikea desk assembly",
+    "what's the highest rated social services non-profit",
+    "how long do i have to wait to get my refund",
+    "create a speech on historical events surrounding albert einstein",
+    "can you fill in my credit card number on the screen",
+    "can my grace period be extended any possible way",
+    "could you create a new avatar for me",
+    "i'd like to hire a wedding planner and need help finding one",
+    "what's the first romantic movie ever made",
+    "tell me how much energy i have consumed so far this year",
+    "open up internet browser",
+    "how many star wars movies are there",
+    "please read the text message i just received",
+    "what's a good way to organize my tools in my garage",
+    "what is global warming",
+    "declare a variable named \"golf\"",
+    "i need you to check the resistance of a coil wrapped 6 times with an id of 25mm",
+    "how is my driving",
+    "what do i wear on my feet when it rains",
+    "what are the limits in my phone plan",
+    "how long is the school year",
+    "make me a list of the top ten reviewed hiking boots on jetcom",
+    "tell me how to refinish a wooden desk",
+    "how hard is it to close a bank account at wells fargo",
+    "what is my checking account number",
+    "tell me what the hot topics are that are trending on google",
+    "i have too many credit cards, is there any way you can help me organize them",
+    "what is my current signal strength",
+    "what is the safest model of airplane to fly in",
+    "look up the conversion rate for the euro to dollar exchange",
+    "take a ride on the ferris wheel",
+    "what zelda games are available on the switch",
+    "give me a list of the top 5 issues people have in this country",
+    "what is the golden ratio's number",
+    "get me a list of the best savings account rates right now",
+    "how many people suffer from mental illness",
+    "is michonne wrong for not working with the kingdom to put on the fair",
+    "tell me the price of bananas at whole foods this week",
+    "answer the phone",
+    "who wrote green book",
+    "what are popular lifestyle magazines",
+    "who is jane goodall",
+    "tell me what my current eyeglasses prescription is",
+    "what is popular in fashion right now",
+    "can i get a sear's appliance repairman",
+    "how long does it take to call an ambulance",
+    "how many acres do you need to buy a horse",
+    "how many steps have i taken today",
+    "tell me amazon's choice for a set of 4 dinner plates",
+    "am i too old to be a sugar babyo",
+    "am i currently connected to wifi",
+    "tell me a scary story",
+    "please spell check my resume",
+    "when does tiger woods play next",
+    "what size pipes are used for sinks",
+    "find my wallet",
+    "how do i change the windshield wipers",
+    "what films are in the running for best song at this year's oscars",
+    "can you tell me how to get gum out of my rug",
+    "find directions to the sunshine car wash from my house",
+    "make a list of goals i need to meet in order to write a book",
+    "what are the hours for disney world",
+    "what is appropriate to spend on a bouquet of flowers for mother's day",
+    "are there cameras hidden in stop lights",
+    "create a contact labeled mom",
+    "go on the ferris wheel",
+    "who played ronald weasly",
+    "did the stock market finish up for the day",
+    "how much has microsoft's stock changed over the last year",
+    "the bus moves with tyre",
+    "how do i get perfect alignment with the curb",
+    "which company has gone up the most today",
+    "which came first; greek mythology or roman mythology",
+    "when can i get a business card printed locally",
+    "what is a normal resting heart rate",
+    "at the olympics, what country won the gold medal in basketball",
+    "does dhl deliver to my address",
+    "what's the more secure bank vault",
+    "when was the gold rush",
+    "what was the point of the crusades",
+    "create a portrait for me using post modern art",
+    "review my resume for spelling errors",
+    "how many keys does a xylophone have",
+    "what's the blue book value of my car",
+    "what is the extra digits that are sometimes included on my zip code",
+    "how much is it to get more data on my phone plan",
+    "tell me about the earthquake in california that happened this morning",
+    "find out what supplies i am missing and will need on my upcoming camping trip",
+    "how can i use make up to cover a cut on my cheek",
+    "find out what the maximum memory size is that i can buy in a dvd",
+    "please print out copies of my resume",
+    "show me the best times to book flights for traveling to another country",
+    "what is albert einstein famous for",
+    "see if you can purchase a spacesuit online",
+    "is there a cheaper rate with another carrier for my mobile",
+    "when was my lawn last mowed",
+    "give me a list of the top three landscaping companies nearby",
+    "give me the number of a traffic attorney near here",
+    "how many ppm of particulate is in my local water",
+    "when do the kids get out of school today",
+    "what color is water",
+    "give me prices on a copy of the mla grammar handbook",
+    "please find today's most read stories from the new york times todayi",
+    "find out how to deodorize a car",
+    "what are the best jeans in my size",
+    "what's the first thing you should do to wash your car",
+    "show me how many community centers are located within 5 miles of my location",
+    "make a list of side hustles i could start today to make a little extra cash",
+    "who has the cheapest insurance for my model car in the area",
+    "how is ford's stock doing",
+    "is the stop sign around the corner still knocked over",
+    "look up pitcher stats on jake rooney",
+    "fold my hand",
+    "restart my newspaper delivery for monday",
+    "what are the top rated local lawyers",
+    "has there been any times when lebron james was arrested",
+    "search up the cast in the walking dead",
+    "find engineering programs to apply to",
+    "what was the latest tremor on the richter scale",
+    "what should i wear to hike",
+    "what are my hours this week at work",
+    "send me videos of how to do a smoky eye",
+    "can you store a gun in a safe deposit box",
+    "find articles about the protests in parisi",
+    "tell me about personal finance",
+    "what is the life expectancy of a polar bear",
+    "in what movie did mrs congeniality feature a contestant championing for world peace",
+    "can you order some ointment for me",
+    "what's the status of robotic servants from japan",
+    "who created the world in greek mythology",
+    "what is the last time the living room was vacuumed",
+    "what casino game has the best odds",
+    "what are yahoo's top stories right now",
+    "give me a list of the top 10 tennis players in the world",
+    "what activities can i to do outside today",
+    "how do i use my microwaves defrost",
+    "at what age can someone get a card",
+    "fill up my water bottle for the gym",
+    "show me all listings on amazon for leather belts for men",
+    "make a list of the top 100 famous quotes",
+    "order the new book titled \"ghost work\"",
+    "park the car",
+    "write the next chapter of my biography and let me know when you have finished it",
+    "organize photos by year they were taken",
+    "create a pamphlet on albert einsteins childhood",
+    "where is the closest driving range",
+    "what does water taste like",
+    "give me a list of the biographies written by nyu professors after 2001",
+    "where can i submit my architecture plans",
+    "how many voicemail messages do i have",
+    "give me a list of tax attorneys that practice in my city",
+    "i am looking for a suit for work",
+    "tell me who makes the best dvd's for movie storage",
+    "what do you do all day while i'm at work",
+    "which houses do not have automatic spot lights in front of their garage",
+    "how do you start an essay",
+    "deny incoming phone call",
+    "what's the best hand to have in texas hold em",
+    "tell me where to send my resume in order to get a job at delta airlines",
+    "how much money would my house sell for",
+    "make a list of all sites in the us where spirits have been seen at night",
+    "when does the stock market update",
+    "show me examples of cute eyeglass frames",
+    "i need to find work, help me connect to a local business through linkedin",
+    "what are the different types of tvs",
+    "how old is jennifer aniston",
+    "what's the cost of a good pegboard",
+    "which stocks have lost the least today",
+    "is gambling legal in my state",
+    "how much candy have i consumed this week",
+    "look on amazon for the price of a nitendo switch",
+    "how much memory do i have left on this phone",
+    "which movie is it that someone says perfectly balanced as all things should be",
+    "look up student loan offers on google",
+    "what are some good resources to learn about mental illness",
+    "who teaches english near me",
+    "order me a blue pin stripe suit from saville row",
+    "how many voicemails are currently in my inbox",
+    "can i set up mobile deposits",
+    "show video of hair styling tips",
+    "how many flavors of mnm's are there",
+    "what time did i put in my first load of laundry",
+    "is the movie avatar culturally insensitive",
+    "what's the power consumption of my fridge",
+    "what's the way for delta to cancel a flight",
+    "how long does it take for grass seed to grow on my lawn",
+    "can you tell me the purpose of a safe deposit box",
+    "what is the most famous quote on the internet",
+    "what's the best way to drown a witch",
+    "what is the current price of tsla",
+    "can you tell me about that tornado that just tore up alabama",
+    "when should i remove my snow tires",
+    "search my contacts for the auto repair place",
+    "what is the median salary for someone with an engineering degree",
+    "call an uber to take me to the closest grocery store",
+    "what movie is the line today is our independence day from",
+    "when will the daffodils bloom this year",
+    "can you tell me what key frank zappa's keep it greasy is in",
+    "can you find \"were the millers\" on hulu",
+    "how much weight should i lift to get buff",
+    "tell me who aphrodite is",
+    "what is happening in politicsu",
+    "tell me which wifi network you are connected to right now",
+    "scan my photos and tell me which hair style is most suiting for my face",
+    "who has the best record in the nba",
+    "does iron maiden have any new releases",
+    "how many elements are on the periodic table",
+    "look up daily dog kennels in my area",
+    "can you look at when the next iphone is due out",
+    "where did mandarin originate from",
+    "compile a folder of paintings of sparta",
+    "can you check to see which parking garages are open downtown",
+    "are the schools closed",
+    "look up some christmas songs for me",
+    "can you tell me how fast the average airplane enroute to california goes",
+    "call the grocery store and get their operational hours",
+    "how many people die each year while skydiving",
+    "check and see what the local news in broadcasting",
+    "can you add a bag to my reservation",
+    "sign me up for the slack employment forum",
+    "could you pull up the nsa website",
+    "are people with a mental illness eligible for disability",
+    "can you enable subtitles",
+    "can you look up grocery coupons for me",
+    "look for a position similar to mine that is open around my area",
+    "which airports do southwest service around the greater new york city area",
+    "remind me what my weight loss goals are",
+    "what's a good blouse to wear with pink shoes",
+    "describe to me how i can learn to make small talk",
+    "find out where one can get involved in discussing local election issues",
+    "are there any school closures today",
+    "what's going on in the world today",
+    "delete the contact uncle john from my phone",
+    "how do you treat an iron skillet",
+    "who won the patriots game last nightu",
+    "how many people are jobless in america"
+  ]
+}

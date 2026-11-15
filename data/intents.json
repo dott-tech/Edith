@@ -2414,6 +2414,26 @@
       "replies": [
 
       ]
+    },
+    {
+      "tag": "out_of_scope",
+      "description": "asking me something outside what I can do",
+      "patterns": [
+        "can you book me a flight", "transfer money to my account", "what's my bank balance",
+        "order me a pizza", "set an alarm for 7am", "call my mom", "how do i change a tire",
+        "translate this to french", "what's the exchange rate today", "turn on the lights",
+        "remind me to buy milk", "send a text to ali", "find me a hotel in dubai", "pay my phone bill",
+        "how do i reset my router", "what's the stock price of apple", "book a table for two",
+        "add eggs to my shopping list", "where can i buy cheap shoes",
+        "how much is a taxi to the airport"
+      ],
+      "replies": [
+        "Hmm, that's outside what I can do. I'm a chat robot, not an assistant! But ask me for a joke, a fun fact, or some space trivia.",
+        "Oof, I can't help with that one. I can't use the internet or other apps. I'm just here to chat!",
+        "That's beyond my skills, sorry! I'm better at jokes, trivia, and remembering things about you.",
+        "I wish I could help with that! But I'm a homemade chat robot. I can talk, joke, and learn, not do errands."
+      ],
+      "note": "train.py also adds out-of-scope sentences from CLINC150 (data/clinc_examples.json)"
     }
   ],
   "lines": {

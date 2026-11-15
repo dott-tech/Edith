@@ -37,10 +37,10 @@ CONFIDENCE_THRESHOLD = 0.60
 # - classifier at least TRUST_CONFIDENCE sure: trust it
 # - between CONFIDENCE_THRESHOLD and that: the message must ALSO be at least
 #   MIN_CLOSENESS similar (0..1) to some training example
-# Measured on unseen sentences: off-topic messages answered went from 32% to 12%.
-# train.py's report shows how other values would do.
+# Measured with the 3x data (train.py report): 0.45 catches as many off-topic
+# messages as 0.55 (only 8% slip through) but answers 7% more real ones.
 TRUST_CONFIDENCE = 0.90
-MIN_CLOSENESS = 0.55
+MIN_CLOSENESS = 0.45
 # Context: after Eidith asks "How about you?", mood answers are more likely.
 # The intents listed in "expect_next" get their probability multiplied by this.
 CONTEXT_BOOST = 1.5

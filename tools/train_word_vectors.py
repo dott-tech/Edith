@@ -14,6 +14,8 @@ make a good guess for words it never saw, and for typos ("whats", "ur").
 Text it learns from (download with tools/download_datasets.py):
 - text8: 17M words of Wikipedia (formal words, facts)
 - DailyDialog: 1.2M words of everyday conversations (casual words)
+- PersonaChat + EmpatheticDialogues: ~3M more words of real chat
+  (added later: the casual words, feelings and slang people actually use)
 - CLINC150 + Eidith's own intents/knowledge (how people talk to robots)
 The small conversational sets are repeated, so the casual words aren't
 drowned out by the encyclopedia.
@@ -31,6 +33,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config
 from storage import load_json
 
@@ -56,7 +59,16 @@ def text8_sentences():
 
 
 def casual_sentences():
-    """DailyDialog + CLINC + Eidith's own sentences."""
+    """DailyDialog + PersonaChat + EmpatheticDialogues + CLINC + Eidith's own sentences."""
+    from build_replies import pairs_empathetic, pairs_personachat
+    seen = set()
+    for source in (pairs_personachat, pairs_empathetic):
+        for message, reply, _ in source():
+            for text in (message, reply):
+                text = text.replace("_comma_", ",")
+                if text not in seen:              # each turn once (pairs share turns)
+                    seen.add(text)
+                    yield tokenize(text)
     dialogs = json.loads(zipfile.ZipFile(config.EXTERNAL_DIR / "dailydialog" / "data.zip").read("data/dialogues.json"))
     for dialog in dialogs:
         for turn in dialog["turns"]:

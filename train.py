@@ -57,7 +57,7 @@ from storage import load_json, save_json
 
 # Intents whose replies are built in code, so they may have an empty "replies" list
 CODE_REPLY_INTENTS = {"name", "about_me", "riddle", "story", "would_you_rather", "tell_more", "why_question",
-                      "change_topic", "repeat", "me_too", "creative"}
+                      "change_topic", "repeat", "me_too", "creative", "how_i_work"}
 
 # The 5 kinds of model we compare, and the settings tried for each.
 # All of them learn from the same numbers (TF-IDF + meaning features).
@@ -134,6 +134,30 @@ def check_intents(data):
         raise SystemExit("Fix these and run train.py again.")
 
 
+def same_text(sentence):
+    """'What's up?' and 'whats up' are the same sentence."""
+    return re.sub(r"[^a-z0-9 ]", "", sentence.lower().replace("'", "")).strip()
+
+
+# A guess between these is a harmless swap, not a real mistake: both replies fit
+# ("you're the best!" -> thanks or compliment). The report shows strict AND useful accuracy.
+HARMLESS = [{"greeting", "how_are_you"}, {"thanks", "compliment"}, {"acknowledge", "yes"}, {"out_of_scope", "trivia"},
+            {"school_life", "study"}, {"hobby", "sports"}, {"hobby", "music"}, {"hobby", "video_games"},
+            {"hobby", "movies_tv"}, {"laugh", "teasing"}, {"insult", "teasing"}, {"senses", "music"},
+            {"good_news", "mood_good"}, {"how_i_work", "compare_ai"}, {"tell_more", "yes"}]
+
+
+def useful_accuracy(true_tags, guesses):
+    return float(np.mean([t == g or {t, g} in HARMLESS for t, g in zip(true_tags, guesses)]))
+
+
+def lesson_weights(sentences):
+    """Sentences people taught Eidith count more than one ordinary example
+    (config.LESSON_WEIGHT): one lesson among 8,000 examples would barely change anything."""
+    lessons = {same_text(e["text"]) for e in load_json(config.LEARNED_FILE, [])}
+    return [config.LESSON_WEIGHT if same_text(s) in lessons else 1.0 for s in sentences]
+
+
 def get_examples(data):
     """Return two lists: sentences and their intent tags.
     Includes trivia questions and sentences learned in conversation."""
@@ -144,7 +168,9 @@ def get_examples(data):
             tags.append(intent["tag"])
 
     known_tags = {intent["tag"] for intent in data["intents"]}
-    already = {s.lower() for s in sentences}
+    # (compared without punctuation: "what's up" in a dataset is a copy of our "whats up",
+    #  and our own label wins, so the same words never teach two different intents)
+    already = {same_text(s) for s in sentences}
 
     # Every trivia question Eidith can answer is also an example of the
     # "trivia" intent, so the classifier learns what a trivia question LOOKS
@@ -153,19 +179,19 @@ def get_examples(data):
     trivia = load_json(config.KNOWLEDGE_FILE, []) + load_json(config.TAUGHT_KNOWLEDGE_FILE, [])
     for entry in trivia:
         for question in entry["questions"]:
-            if question.lower() not in already:
+            if same_text(question) not in already:
                 sentences.append(question)
                 tags.append("trivia")
-                already.add(question.lower())
+                already.add(same_text(question))
     # Human-written sentences from the CLINC150 dataset (tools/import_clinc.py),
     # then sentences learned in conversation (learned.json)
     clinc = load_json(config.CLINC_FILE, {}).get("examples", [])
     for example in clinc + load_json(config.LEARNED_FILE, []):
         text, tag = example["text"], example["tag"]
-        if tag in known_tags and text.lower() not in already:   # skip removed intents / duplicates
+        if tag in known_tags and same_text(text) not in already:   # skip removed intents / duplicates
             sentences.append(text)
             tags.append(tag)
-            already.add(text.lower())
+            already.add(same_text(text))
     return sentences, tags
 
 
@@ -261,9 +287,13 @@ def train_final_model():
     """Train on ALL examples (+ augmented versions) with the best known model, and save.
     Fast enough that Eidith can do it in the background while talking."""
     sentences, tags = get_examples(load_intents())
-    all_x, all_y, _ = augment(sentences, tags)
+    all_x, all_y, groups = augment(sentences, tags)
+    weights = lesson_weights(sentences)
     model = build_model(*load_best_settings())
-    model.fit(all_x, all_y)
+    try:
+        model.fit(all_x, all_y, classifier__sample_weight=[weights[g] for g in groups])
+    except TypeError:                     # a model kind without sample weights (the neural network)
+        model.fit(all_x, all_y)
     save_model(model)
     return model
 
@@ -396,6 +426,8 @@ def main():
     lines += [
         "",
         f"TEST accuracy of the winner (sentences never seen in training): {test_accuracy:.1%}",
+        f"  useful accuracy (harmless swaps like greeting <-> how_are_you not counted as mistakes): "
+        f"{useful_accuracy(test_y, predictions):.1%}",
         "",
         "Second opinion (closeness = similarity to the nearest training example):",
         f"  real test sentences: median closeness {np.median(real):.2f}",

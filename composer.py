@@ -34,6 +34,9 @@ STARTS_WITH_REACTION = re.compile(r"^(?:oh|aw|wow|ooh|yay|yes|hey|hmm|okay|haha|
                                   re.IGNORECASE)
 
 
+# Intents that already tell the mood
+INTENT_MOOD = {"mood_good": "positive", "good_news": "positive", "mood_bad": "negative"}
+
 class Composer:
     def __init__(self, lines, intents):
         self.lines = lines
@@ -65,7 +68,9 @@ class Composer:
         `say(key, **values)` picks a line from intents.json (Brain.say_line)."""
         parts = []
         if random.random() < config.OPENER_CHANCE and not STARTS_WITH_REACTION.match(answer):
-            opener = say("opener_" + self.feeling(text))
+            # "not bad" sounds negative to the mood model, but mood_good means good:
+            # the intent's own mood wins, so it's never "Oh no. Great!"
+            opener = say("opener_" + INTENT_MOOD.get(intent, self.feeling(text)))
             if opener.endswith(",") and not answer.startswith("I "):
                 answer = answer[0].lower() + answer[1:]     # "Hmm, tell me..." not "Hmm, Tell me..."
             parts.append(opener)

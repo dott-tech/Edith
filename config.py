@@ -5,6 +5,7 @@ To move the robot to a Raspberry Pi, you should only ever need to change
 values in this file. All paths are built relative to this file's folder,
 so the project works no matter where you copy it.
 """
+import os
 from pathlib import Path
 
 # ---------- Folders and files ----------
@@ -23,6 +24,11 @@ WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vec
 LEARNED_REPLIES_FILE = MODELS_DIR / "learned_replies.joblib"   # made by tools/build_replies.py
 EMOTION_MODEL_FILE = MODELS_DIR / "emotion_model.joblib"       # made by tools/train_emotions.py
 GPT_FILE = MODELS_DIR / "tiny_gpt.pt"                          # made by tools/train_gpt.py
+ENCYCLOPEDIA_FILE = MODELS_DIR / "encyclopedia.db"               # made by tools/build_encyclopedia.py
+# Big files that shouldn't sync to OneDrive live outside the project folder.
+# On the Raspberry Pi, set the EIDITH_DATA environment variable or change this line.
+BIG_DATA_DIR = Path(os.environ.get("EIDITH_DATA", Path.home() / "eidith_data"))
+FULL_WIKIPEDIA_FILE = BIG_DATA_DIR / "wikipedia_en.db"       # made by tools/build_full_wikipedia.py (~2 GB)
 LEARNED_FILE = DATA_DIR / "learned.json"          # sentences learned while talking
 TAUGHT_KNOWLEDGE_FILE = DATA_DIR / "taught_knowledge.json"   # trivia people taught her
 MODEL_FILE = MODELS_DIR / "intent_model.joblib"   # created by train.py
@@ -92,8 +98,17 @@ USE_GPT = True              # needs PyTorch + tools/train_gpt.py; Eidith works w
 GPT_FIT_MIN = 0.3
 GPT_CREATIVE_TRIES = 8      # creative mode: sentences written, the best one that passes the filter is said
 
+# ---------- Encyclopedia (encyclopedia.py: Simple English Wikipedia + WordNet) ----------
+USE_ENCYCLOPEDIA = True     # needs tools/build_encyclopedia.py; Eidith works without it
+ENCYCLOPEDIA_SENTENCES = 2  # sentences she says at a time ("tell me more" gives the next ones)
+ENCYCLOPEDIA_ANSWER_MIN = 1.0   # how well a sentence must match a question to be the answer
+SUBJECT_TURNS = 5           # "how big is it?" means the last subject for this many messages
+
 # ---------- Learning from conversations ----------
 LEARNING_ENABLED = True
+# A sentence someone taught her counts this many times in training (one lesson among
+# 8,000 examples would barely change anything). An exact repeat of a lesson is used directly.
+LESSON_WEIGHT = 3
 # Who may teach Eidith. Empty list = anyone she talks to.
 # Example: TEACHERS = ["ali"]  -> only Ali's lessons are saved.
 TEACHERS = []

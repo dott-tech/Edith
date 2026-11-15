@@ -3,7 +3,7 @@ download_datasets.py - download the outside datasets Eidith learns from (one tim
 
     python tools/download_datasets.py
 
-Files go to data/external/ (about 210 MB once unpacked; not stored in git).
+Files go to data/external/ (about 380 MB; not stored in git).
 The PersonaChat archive is 223 MB, but only 2 of its 21 files are kept and
 the archive is deleted afterwards.
 Then run:
@@ -11,6 +11,7 @@ Then run:
     python tools/train_word_vectors.py    (word meanings, ~4 minutes)
     python tools/build_replies.py         (learned human replies, ~40 seconds)
     python tools/train_emotions.py        (mood classifier, ~1 minute)
+    python tools/build_encyclopedia.py    (Wikipedia + WordNet search database, ~2 minutes)
     python train.py
 
 Datasets (please credit them, e.g. in your presentation):
@@ -25,6 +26,10 @@ Datasets (please credit them, e.g. in your presentation):
   do you have pets too?", ACL 2018. CC BY 4.0. Hosted by ParlAI (Meta).
 - EmpatheticDialogues: Rashkin et al., "Towards Empathetic Open-domain
   Conversation Models", ACL 2019. CC BY-NC 4.0. Hosted by ParlAI (Meta).
+- Simple English Wikipedia (1 November 2023 dump), CC BY-SA 3.0 / GFDL.
+  Cleaned plain-text version by the Wikimedia Foundation on Hugging Face.
+- WordNet 3.0, Princeton University (WordNet license: free to use with credit).
+  Copy hosted by the NLTK project.
 """
 import sys
 import tarfile
@@ -39,6 +44,9 @@ FILES = {
     "clinc150/LICENSE": "https://raw.githubusercontent.com/clinc/oos-eval/master/LICENSE",
     "text8/text8.gz": "https://github.com/RaRe-Technologies/gensim-data/releases/download/text8/text8.gz",
     "dailydialog/data.zip": "https://huggingface.co/datasets/ConvLab/dailydialog/resolve/main/data.zip",
+    "simplewiki/simplewiki-20231101.parquet":
+        "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.simple/train-00000-of-00001.parquet",
+    "wordnet/wordnet.zip": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip",
 }
 # Archives: (folder, url, files to keep from inside it)
 ARCHIVES = [

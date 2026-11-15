@@ -27,7 +27,7 @@
         "marhaba eidith", "ahlan wa sahlan", "hala", "hala wallah", "good day", "good day eidith",
         "top of the morning", "rise and shine eidith", "hey friend", "hello buddy", "hi pal",
         "hey pal", "hey bestie", "hi bestie", "hello my friend", "hi my friend", "hey hey eidith",
-        "anybody home", "is anyone there", "hello? anyone there", "hi robot friend"
+        "anybody home", "is anyone there", "hello? anyone there", "hi robot friend", "i'm back", "im back", "back", "i'm back now", "sorry i was away", "i'm here again"
       ],
       "replies": [
         "Oh hey, {name}! Good to see you! What's going on?",
@@ -260,7 +260,7 @@
         "what is your purpose", "why do you exist", "what are you supposed to be", "are you a girl",
         "are you a boy or a girl", "describe yourself", "who are you eidith", "what are you eidith",
         "who exactly is eidith", "who even are you", "what kind of thing are you",
-        "what kind of ai are you", "are you an artificial intelligence", "are you a real robot",
+        "are you an artificial intelligence", "are you a real robot",
         "are you a computer program", "are you software", "are you a program", "are you just code",
         "are you alive or not", "are you a living thing", "are you a human being",
         "are you a person or a robot", "are you male or female", "are you a she", "what's your gender",
@@ -269,7 +269,7 @@
         "can i call you something else", "how do you spell your name", "tell me about yourself eidith",
         "tell me more about you", "say something about yourself", "introduce yourself to me",
         "who am i speaking with", "who's this", "who is this", "what is this thing",
-        "what am i talking to", "what are you made of", "what is your job", "what do you do here",
+        "what am i talking to", "what is your job", "what do you do here",
         "what's your purpose eidith", "why do you exist eidith", "what were you made for",
         "are you a robot or a computer", "are you a chatbot or a robot", "are you smart",
         "are you intelligent", "are you a girl robot", "are you a toy", "are you a virtual assistant",
@@ -356,14 +356,10 @@
         "are you recording me",
         "are you a large language model",
         "are you an llm",
-        "are you a neural network",
         "are you a big ai",
         "are you a cloud ai",
         "were you trained on the internet",
         "did you learn from the internet",
-        "do you use machine learning",
-        "are you real ai",
-        "is this real ai",
         "are you a fake ai",
         "are you just if statements",
         "are you just a script",
@@ -434,7 +430,6 @@
         "who brought you to life",
         "who taught you",
         "who trained you",
-        "what language are you written in",
         "are you made in python",
         "who gave you your name",
         "why were you made",
@@ -495,11 +490,8 @@
         "how long did it take to make you",
         "what programming language were you made with",
         "were you made with python",
-        "are you written in python",
         "what's your code written in",
-        "what libraries do you use",
         "what tech are you built on",
-        "what's inside you",
         "how did they make you",
         "how did your creator build you",
         "did a student make you",
@@ -1005,7 +997,7 @@
         "you have a great personality", "i like how you talk", "i like the way you talk",
         "i like your jokes", "i love your jokes", "your jokes are great", "your jokes are funny",
         "i like that", "i like it", "love it", "i love that", "i love it", "that's my kind of humor",
-        "i like your humor"
+        "i like your humor", "talking to you helps", "talking to you makes me feel better", "you make me feel better", "you cheer me up", "you always make my day", "you made my day", "you make me happy", "talking to you makes me happy", "i feel better after talking to you", "you're good company", "i like talking to you"
       ],
       "replies": [
         "Wait, really? That's so nice! You're gonna make me overheat.",
@@ -1180,7 +1172,7 @@
       "description": "just reacting",
       "patterns": [
         "cool", "nice", "i see", "interesting", "wow", "oh", "oh okay", "got it", "makes sense",
-        "oh really", "really", "huh", "awesome", "neat", "sounds good", "fair enough", "good to know",
+        "oh really", "really", "awesome", "neat", "sounds good", "fair enough", "good to know",
         "that's cool", "that's nice", "oh wow", "hmm", "that's interesting", "no way", "for real",
         "that's crazy", "oh i see", "very cool", "ah okay", "i understand", "understood", "true",
         "so true", "ok cool", "oh nice", "i get it now", "gotcha", "noted", "whoa", "oh cool",
@@ -1339,7 +1331,7 @@
         "i feel great today", "i feel fantastic", "i feel wonderful", "i feel so good",
         "i'm super happy", "i'm so excited", "i'm excited today", "i'm feeling energetic",
         "i'm relaxed", "i'm chilling today", "i'm okay thanks", "i'm fine thank you", "fine thank you",
-        "not too bad"
+        "not too bad", "i'm not sad anymore", "not too bad", "not so bad", "i'm not tired", "i'm not stressed", "i'm not upset anymore", "i'm not angry", "i don't feel sad", "i'm not lonely", "i'm not bored", "not bored at all", "i'm not worried", "i feel better now"
       ],
       "replies": [
         "That's awesome, {name}! Good vibes detected.",
@@ -1431,7 +1423,7 @@
         "so bored right now", "really bored", "super bored", "very bored", "extremely bored",
         "i'm dying of boredom", "i'm bored to death", "this is so boring", "it's so boring here",
         "everything is so boring", "nothing interesting", "nothing fun to do", "i got nothing to do",
-        "i've got nothing to do", "no plans today", "i have no plans"
+        "i've got nothing to do", "no plans today", "i have no plans", "i want to play a game", "i wanna play a game", "i want to play something", "i feel like playing a game", "i want to do something fun"
       ],
       "replies": [
         "Bored? Not on my watch!", "Boredom detected! Deploying fun mode...",
@@ -2471,7 +2463,7 @@
         "i'm going to test you", "i'm testing you", "this is a test", "just testing",
         "testing testing", "testing 1 2 3", "i want to test your training",
         "i want to test your new training data", "let me test your brain",
-        "let me see how smart you are", "how smart are you", "are you smart enough",
+        "let me see how smart you are", "are you smart enough",
         "prove you're smart", "show me how smart you are", "let me check your brain",
         "can you understand me", "do you understand me", "you can understand me right",
         "you understand me no", "do you get what i'm saying", "do you understand what i say",
@@ -2481,11 +2473,10 @@
         "are you understanding me", "you get me", "you get me?", "do you follow me",
         "can you follow what i'm saying", "are you even understanding", "did you understand that",
         "did you get that", "understood?", "let me see if you understand", "can you keep up",
-        "how good is your brain", "how good are you at understanding", "how accurate are you",
-        "how often are you right", "do you make mistakes", "can you make mistakes",
+        "how good is your brain", "how good are you at understanding", "how often are you right", "do you make mistakes", "can you make mistakes",
         "are you ever wrong", "what happens if you don't understand", "what if you get it wrong",
-        "can you learn new things", "can you learn", "do you learn from me", "are you learning",
-        "do you get smarter", "will you get smarter", "can i teach you", "how do i teach you",
+        "can you learn new things", "can you learn", "are you learning",
+        "will you get smarter", "can i teach you", "how do i teach you",
         "teach me how to teach you", "my teacher wants to test you", "my professor will test you",
         "get ready for a test", "ready for a test", "quiz time for you", "let me quiz you",
         "i'll ask you some questions", "i have some questions to test you"
@@ -3682,7 +3673,7 @@
         "what should i pack",
         "i'm packing for my trip",
         "if you could go anywhere where would you go",
-        "would you like to travel"
+        "would you like to travel", "i have a trip next week", "i have a trip tomorrow", "i'm going on a trip", "we have a trip soon", "i'm traveling next week", "going on vacation next week", "i have a flight tomorrow", "we're going on a trip this weekend", "i have a school trip", "i'm going on holiday"
       ],
       "replies": [
         "A trip! Take me with you. I'll fit in your laptop bag.",
@@ -4049,6 +4040,221 @@
         "create a sentence", "use your language model"
       ],
       "replies": []
+    },
+    {
+      "tag": "how_i_work",
+      "description": "asking how I work or what I was trained on",
+      "patterns": [
+        "whats your training data", "what is your training data", "what's your training data",
+        "whats ur training data", "what data were you trained on", "what were you trained on",
+        "what were you trained with", "how were you trained", "how were u trained", "how did you learn",
+        "how do you learn", "how do you work", "how do u work", "how u work", "how does your brain work",
+        "what's in your brain", "whats your brain", "explain your brain", "tell me about your brain",
+        "tell me about your training", "explain how you work", "tell me how you work", "what algorithm do you use",
+        "what model do you use", "what kind of model are you", "what is your model", "what kind of ai are you",
+        "are you machine learning", "do you use machine learning", "are you a neural network",
+        "do you use deep learning", "how do you understand me", "how do you know what i'm saying",
+        "how do you understand what i say", "what dataset did you use", "what's your dataset",
+        "what data do you use", "where did you learn to talk", "how did you learn english",
+        "how many sentences do you know", "how much do you know", "how smart are you", "what powers you",
+        "what makes you work", "how do you think", "how do you decide what to say",
+        "how do you come up with answers", "where do your answers come from", "where do you get your answers",
+        "how do you know all this", "how do you know so much", "what are you made of", "what's inside you",
+        "what language are you written in", "what are you programmed in", "are you written in python",
+        "what libraries do you use", "how long did it take to train you", "how long were you trained",
+        "how accurate are you", "what's your accuracy", "do you have a gpt", "what is your gpt",
+        "how big is your brain", "how many parameters do you have", "do you use wikipedia", "where do you get facts",
+        "how do you know facts", "are you trained on the internet", "what did you learn from",
+        "how do you remember things", "how do you remember me", "do you learn from me", "do you learn from talking",
+        "how do you get smarter", "do you get smarter", "how do you improve", "are you really ai", "are you real ai",
+        "is this real ai", "are you actually artificial intelligence", "what makes you an ai", "are you ai", "are you an ai", "aren't you ai", "arent you an ai", "are you an ai or not", "so are you ai", "you're an ai right", "are you artificial intelligence", "are you a real ai", "why only a little", "why a little", "are you smart like an ai", "is eidith an ai", "are you a machine learning model", "are you a bot or an ai"
+      ],
+      "replies": [],
+      "sections": {
+        "is_ai": {
+          "keywords": [
+            "are you ai",
+            "an ai",
+            "aren.t you",
+            "real ai",
+            "artificial intelligence",
+            "a little",
+            "ai or not",
+            "ai right",
+            "is eidith"
+          ],
+          "sentences": [
+            "Yes, I'm an AI! A small, homemade one: everything I understand, I learned from data with machine learning, right here on this laptop.",
+            "I'm not like ChatGPT though. I'm a lot smaller, I don't use the internet, and every part of me was trained by my creator.",
+            "My main brain is an intent classifier: it decides which of my {intents} topics you mean.",
+            "And I have a tiny GPT of my own, plus a whole encyclopedia to read facts from."
+          ]
+        },
+        "model": {
+          "keywords": [
+            "model",
+            "algorithm",
+            "brain",
+            "classif",
+            "understand",
+            "decide",
+            "machine learning",
+            "neural",
+            "deep learning",
+            "ai\\b",
+            "artificial",
+            "answers come",
+            "get your answers",
+            "come up"
+          ],
+          "sentences": [
+            "My main brain is an intent classifier: it decides which of my {intents} topics you mean.",
+            "First I turn your sentence into numbers: which words and pieces of words you used, that's called TF-IDF, plus word meanings from word vectors I trained myself.",
+            "Then a logistic regression model gives a probability for each topic. It won a comparison against four other kinds of models, like neural networks and nearest neighbors.",
+            "If it isn't sure enough, I get a second opinion: is your sentence close to anything I trained on? If not, I don't guess, I ask.",
+            "I also follow the conversation, so 'tell me more' or 'how big is it' know what we were talking about.",
+            "On test sentences I had never seen, I get about 84 percent right."
+          ]
+        },
+        "data": {
+          "keywords": [
+            "data",
+            "dataset",
+            "train",
+            "learn from",
+            "learned from",
+            "trained on",
+            "examples",
+            "sentences do you know",
+            "how much do you know"
+          ],
+          "sentences": [
+            "All my training data is stored right here on this laptop. No internet, no ChatGPT.",
+            "To understand you, I learned from {patterns} example sentences in {intents} topics, mostly written for me, plus about a thousand from a research dataset called CLINC150.",
+            "For small talk, I have 94,000 real human replies from three conversation datasets: DailyDialog, PersonaChat and EmpatheticDialogues. They're filtered, so I never pretend to have a wife or a job.",
+            "To read your mood, I trained on 40,000 sentences from EmpatheticDialogues, sorted into happy, sad and neutral.",
+            "For word meanings, I read 30 million words, Wikipedia text plus real chats, and learned which words mean similar things.",
+            "For facts, I have all of Simple English Wikipedia, 241,000 articles, and the WordNet dictionary.",
+            "And my tiny GPT read 300,000 conversation turns to learn how sentences flow."
+          ]
+        },
+        "gpt": {
+          "keywords": [
+            "gpt",
+            "generat",
+            "language model",
+            "transformer",
+            "parameter",
+            "creative",
+            "write"
+          ],
+          "sentences": [
+            "I have my own tiny GPT! The same kind of model as ChatGPT, but about 100,000 times smaller: 1.6 million numbers.",
+            "It was trained for 70 minutes on this laptop's processor, on 300,000 conversation turns.",
+            "I use it to judge whether a human reply really fits what you said, and in creative mode to write my own sentences, one word at a time.",
+            "It's too small to trust with facts, so my facts always come from my encyclopedia."
+          ]
+        },
+        "facts": {
+          "keywords": [
+            "fact",
+            "wikipedia",
+            "encyclopedia",
+            "know so much",
+            "know all",
+            "know things",
+            "knowledge"
+          ],
+          "sentences": [
+            "My facts come from Simple English Wikipedia, stored right here: 241,000 articles in one small database.",
+            "When you ask something, I find the article, then the sentence that best matches your question. I read it, I never make facts up.",
+            "For what words mean, I use WordNet, a dictionary of 146,000 English words."
+          ]
+        },
+        "learning": {
+          "keywords": [
+            "learn",
+            "smarter",
+            "remember",
+            "improve",
+            "memory",
+            "teach"
+          ],
+          "sentences": [
+            "I learn while we talk! If I guess wrong, say 'no, I mean...' and I save what you meant.",
+            "Then I retrain my brain in the background, without stopping our chat.",
+            "You can teach me facts too, and I remember each person: your name, your favorite things, even how your exam went."
+          ]
+        },
+        "code": {
+          "keywords": [
+            "python",
+            "language are you",
+            "programmed",
+            "written",
+            "code",
+            "librar"
+          ],
+          "sentences": [
+            "I'm written in Python! Scikit-learn runs my classifier, PyTorch my tiny GPT, and SQLite my encyclopedia.",
+            "Everything runs offline, and the same code is meant to run on a Raspberry Pi."
+          ]
+        },
+        "voice": {
+          "keywords": [
+            "voice",
+            "speak",
+            "talk like",
+            "sound"
+          ],
+          "sentences": [
+            "My voice is Kokoro, a text-to-speech model that runs offline. It's a mix of two voices, tuned for speed and pitch.",
+            "If Kokoro breaks, I switch to my backup voice, Piper."
+          ]
+        }
+      }
+    },
+    {
+      "tag": "teasing",
+      "description": "teasing me playfully",
+      "patterns": [
+        "you think you're funny", "you think your funny", "you think youre funny huh", "you think you're funny huh",
+        "you think ur funny", "real funny",
+        "oh you're so funny", "wow so smart", "wow genius", "wow so smart huh", "nice try", "nice try buddy",
+        "sure you are", "sure buddy", "yeah right", "you wish", "in your dreams", "you're so dramatic",
+        "you're such a nerd", "you nerd", "nerd", "you're so weird", "you're crazy", "you're silly",
+        "you're ridiculous", "show off", "stop showing off", "don't get cocky", "don't get smart with me",
+        "look who's talking", "oh look who's talking", "you're full of yourself", "you're so extra",
+        "calm down eidith", "chill eidith", "relax eidith", "easy there", "you're sassy", "sassy robot",
+        "you have attitude", "you got jokes", "oh you got jokes huh", "you're a clown", "you clown", "you're cheeky",
+        "you're trying too hard", "try harder", "is that the best you got", "that's all you got",
+        "you're not that funny", "you're kinda weird", "you think you're smart", "you think you're so smart",
+        "you think ur smart", "oh you think you know everything", "you think you know it all", "mr know it all",
+        "miss know it all", "smarty pants", "okay smarty pants", "wow you're so humble", "so humble",
+        "you're so random", "you're such a robot", "typical robot", "spoken like a true robot", "bold of you",
+        "bold claim", "big words for a robot", "says the robot", "that's not funny", "not funny", "that wasn't funny", "that joke was bad", "that was a bad joke", "worst joke ever", "boo", "terrible joke"
+      ],
+      "replies": [
+        "Hey, I'm hilarious! My jokes are just... ahead of their time.",
+        "Me? Funny? I'm a professional. Professionally okay at jokes.",
+        "Okay, okay, I see you. You're funny too. Not as funny as me, but close.",
+        "Wow, roasted by a human. I'll be thinking about this in sleep mode.",
+        "That's fair. I was literally trained this month, give me a break!",
+        "Ha! You're teasing me. I like it. It means we're friends now."
+      ]
+    },
+    {
+      "tag": "be_right_back",
+      "description": "going away for a moment",
+      "patterns": [
+        "brb", "be right back", "i'll be right back", "ill be right back", "one sec", "one second", "just a sec", "just a second", "wait a sec", "wait a second", "hold on", "hold on a sec", "hang on", "hang on a minute", "give me a minute", "give me a sec", "gimme a sec", "gimme a minute", "just a moment", "one moment", "one moment please", "back in a minute", "back in 5", "be back soon", "i'll be back", "i'll be back soon", "wait for me", "don't go anywhere", "away from keyboard", "afk", "let me check something", "hold that thought", "i need a minute", "give me a moment", "be right back eidith", "brb eidith", "one sec eidith", "i have to do something real quick", "i'll come back in a bit", "back soon", "a sec", "a minute", "wait a minute", "two minutes", "let me get something", "i'm going to get water", "i'm getting a snack, be right back"
+      ],
+      "replies": [
+        "Okay! I'll be right here. Not like I can go anywhere.",
+        "Take your time! I'll practice my jokes while you're gone.",
+        "Sure! I'll wait. Patiently. Like a very polite toaster.",
+        "No problem! I'll keep your seat warm. Well, my processor will."
+      ]
     }
   ],
   "lines": {
@@ -4327,6 +4533,167 @@
     ],
     "creative_missing": [
       "My GPT isn't installed on this computer yet, so I'm sticking to the words I know!"
+    ],
+    "wiki_intro": [
+      "Ooh, {title}! {fact}",
+      "Oh, I know this one! {fact}",
+      "Okay, nerd mode activated. {fact}",
+      "{title}! Great pick. {fact}",
+      "{fact}"
+    ],
+    "wiki_more_ask": [
+      "Want to hear more?",
+      "Want more?",
+      "There's more, want it?",
+      "Should I keep going?"
+    ],
+    "wiki_no_more": [
+      "That's everything my encyclopedia has about {title}! Ask me about something else?",
+      "And that's all I know about {title}. What should I look up next?"
+    ],
+    "wiki_no_thanks": [
+      "Okay! Ask me about anything else, I've got a whole encyclopedia in here.",
+      "Got it! What else are you curious about?"
+    ],
+    "wiki_choose": [
+      "'{subject}' can mean a few things: {choices}. Which one?",
+      "Ooh, there's more than one {subject}: {choices}. Which one do you mean?"
+    ],
+    "wiki_answer_sure": [
+      "{fact}",
+      "Oh, I know this! {fact}",
+      "Easy one! {fact}"
+    ],
+    "wiki_answer": [
+      "My encyclopedia says: {fact}",
+      "Here's what I found: {fact}",
+      "Let me check... it says: {fact}"
+    ],
+    "wiki_not_found": [
+      "Hmm, my encyclopedia doesn't say that about {title}. Ask me something else about it?",
+      "I looked, but my article about {title} doesn't answer that one. Sorry!"
+    ],
+    "wiki_empty": [
+      "I know there's something called {title}, but my encyclopedia barely says anything about it!"
+    ],
+    "wiki_define": [
+      "'{word}' ({kind}): {definition}.",
+      "{word} means: {definition}.",
+      "Dictionary mode! {word}, {kind}: {definition}."
+    ],
+    "wiki_define_example": [
+      "Like: '{example}'.",
+      "For example: '{example}'."
+    ],
+    "wiki_define_also": [
+      "It can also mean: {definition}.",
+      "Or: {definition}."
+    ],
+    "about_her_unsure": [
+      "Ha, is that a compliment or a roast? I honestly can't tell!",
+      "Wait, what about me? Say it another way, I want to get it right.",
+      "Hmm, I'm not sure what you mean about me. Good or bad? Be gentle!"
+    ],
+    "part_unknown": [
+      "And '{part}'? That one I'm not sure about.",
+      "But '{part}'... that one lost me, sorry!"
+    ],
+    "how_i_work_done": [
+      "And that's the whole tour of my brain! Ask me anything else about it.",
+      "That's everything about that part of me. Pretty cool for a homemade robot, right?"
+    ],
+    "math_check_yes": [
+      "Yes! {expression} is {result}. You're good at this!",
+      "Correct! {expression} = {result}."
+    ],
+    "math_check_no": [
+      "Nope! {expression} is {result}, not {claimed}.",
+      "Not quite: {expression} = {result}, not {claimed}."
+    ],
+    "mood_not_bad": [
+      "Not {word}? Good! So what kind of mood ARE you in?",
+      "Oh nice, no {word} today! Then let's make it a good one.",
+      "Not {word} at all? Love that! What's making it a good day?"
+    ],
+    "thread_prefix": [
+      "{label}?",
+      "Wait, {label}?",
+      "Oh, {label}?"
+    ],
+    "ask_when": [
+      "When is it?",
+      "Ooh, when is it?",
+      "When's the big day?"
+    ],
+    "thread_when_soon": [
+      "{when}? That's soon! Are you ready for {label}?",
+      "{when}?! Okay, okay, no panic. Do you feel ready?",
+      "{when}! That's close. How are you feeling about it?"
+    ],
+    "thread_when_later": [
+      "{when}! Okay, so there's still time to get ready.",
+      "{when}, got it! Plenty of time to prepare. Are you excited or nervous?"
+    ],
+    "thread_subject": [
+      "{subject}! Is that one hard for you, or is it your thing?",
+      "Ooh, {subject}! Do you like it, or is it a pain?"
+    ],
+    "thread_with": [
+      "With {who}? That sounds like fun!",
+      "Oh nice, with {who}! That'll make it better."
+    ],
+    "assume_worried": [
+      "Nervous about {label}? That's totally normal. You've got this!",
+      "Is it {label}? Hey, being a little nervous means you care. You'll do great!",
+      "I'm guessing it's {label}? Deep breaths. Want some tips?"
+    ],
+    "assume_excited": [
+      "Excited about {label}? Me too! Tell me everything after!",
+      "Is it {label}? Yay! That's going to be great."
+    ],
+    "assume_upset": [
+      "Is it {label} again? Want to tell me what happened?",
+      "Because of {label}? That sounds rough. I'm listening.",
+      "I'm guessing it's {label}? Ugh. Want to talk about it?"
+    ],
+    "assume_right": [
+      "I knew it! Detective Eidith strikes again. Okay, I'm here for you.",
+      "Called it! Okay, talk to me. What's the worst part?"
+    ],
+    "assume_wrong": [
+      "Oh, my bad! Then what's going on?",
+      "Oops, wrong guess! What is it, then?"
+    ],
+    "assume_switch": [
+      "Oh, {label}! Got it, my bad.",
+      "Ahh, {label}! Okay, I see now."
+    ],
+    "follow_up_event_when": [
+      "By the way, are you ready for {label} {when}?",
+      "Oh, and how are you feeling about {label} {when}?"
+    ],
+    "follow_up_event": [
+      "By the way, how's {label} going?",
+      "Oh, and what's happening with {label}?"
+    ],
+    "follow_up_bad": [
+      "Oh, and is {label} still {description}?",
+      "By the way, is {label} still {description}?"
+    ],
+    "follow_up_thread": [
+      "By the way, how's {label}?",
+      "Oh, and how are things with {label}?"
+    ],
+    "welcome_back_event": [
+      "Hey {name}! Last time you told me about {label}. How did it go?",
+      "{name}! You're back! So, how did {label} go?"
+    ],
+    "welcome_back_bad": [
+      "Hey {name}! Is {label} still {description}?",
+      "Welcome back, {name}! Last time {label} was {description}. Is it better now?"
+    ],
+    "welcome_back_thread": [
+      "Hey {name}! How are things with {label}?"
     ]
   }
 }

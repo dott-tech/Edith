@@ -35,11 +35,16 @@ import joblib
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
+import difflib
+
 import config
+import language
 import skills
 import train
 from composer import Composer
 from context import Conversation
+from threads import SOON, Life
+from encyclopedia import ABOUT, DEFINE, PERSONAL, REFERS_BACK, TALKS_TO_HER, WHAT_ABOUT, Article, Encyclopedia, Shelf
 from knowledge import KnowledgeBase
 from learner import Learner
 from gpt import Eidith_GPT
@@ -65,7 +70,8 @@ NOT_NAMES = {
 NAME_HERE_PATTERN = re.compile(rf"^(?:hi |hey |hello )?({WORD})\s+(?:here|speaking)\b", re.IGNORECASE)
 
 MOOD_PATTERN = re.compile(
-    rf"(?:i'm|i am|im|i feel|feeling|i've been)\s+(?:so |really |very |a bit |kinda |pretty )?(not {WORD}|{WORD})",
+    rf"(?:i'm|i am|im|i feel|feeling|i've been)\s+(?:so |really |very |a bit |kinda |kind of |pretty )?"
+    rf"(?:feeling |doing )?(not (?:feeling |doing )?{WORD}|{WORD})",
     re.IGNORECASE)
 FAVORITE_PATTERN = re.compile(
     rf"(?:favou?rite|fave?)\s+({WORD}(?:\s{WORD})?)\s+(?:is|are)\s+(.+)", re.IGNORECASE)
@@ -112,6 +118,11 @@ PERSONAL_STATEMENT = re.compile(r"^(?:i|i'm|im|i've|ive|i'd|i was|my|we|we're|we
                                 re.IGNORECASE)
 # Intents whose handlers save to memory or have special replies: always keep them
 KEEP_HANDLER = {"mood_good", "mood_bad", "favorite", "hobby", "name", "good_news", "crisis"}
+# Even when asked "what's the weather / the time", these answer, not the encyclopedia
+BEATS_ENCYCLOPEDIA = {"time_date", "weather", "math", "creative", "goodbye", "new_person", "crisis",
+                      "politics_religion", "inappropriate", "sleep_command"}
+ABOUT_ME = re.compile(r"\b(?:i|i'm|im|my|me|we|our|us)\b", re.IGNORECASE)
+GAME_WORDS = re.compile(r"\b(?:story|joke|riddle|fun fact|game|poem)\b", re.IGNORECASE)
 GIVE_UP = re.compile(r"\b(?:give up|i don'?t know|idk|no idea|tell me|skip|dunno|no clue)\b", re.IGNORECASE)
 
 # Where a message can be cut into separate parts:
@@ -204,14 +215,24 @@ class Brain:
         self.composer = Composer(self.lines, self.intents)          # builds sentences (composer.py)
         self.learned = LearnedReplies() if config.USE_LEARNED_REPLIES else None   # replies.py
         self.gpt = Eidith_GPT() if config.USE_GPT else None                        # gpt.py (optional)
+        self.encyclopedia = (Shelf([config.ENCYCLOPEDIA_FILE, config.FULL_WIKIPEDIA_FILE])   # encyclopedia.py (optional)
+                             if config.USE_ENCYCLOPEDIA else None)
+        self.special_handlers["how_i_work"] = self._handle_how_i_work
+        self.quiet = False        # True while answering the first parts of a multi-question message
+        self.explaining = None    # her "about me" Article while she explains how she works
         self.special_handlers["creative"] = self._handle_creative
 
     # ---------- Understanding ----------
 
     def classify(self, text):
         """Return (best_intent, confidence), with the context boost applied."""
+        # Lesson memory: exactly what someone taught her ("lol thank you" -> thanks) is
+        # known right away, even before the retrained model is ready
+        lesson = self.lessons.get(train.same_text(text)) or self.lessons.get(train.same_text(strip_fillers(text)))
+        if lesson:
+            return lesson, 1.0
         model = self.model                      # (the learner may swap it any time)
-        probabilities = model.predict_proba([text])[0]
+        probabilities = model.predict_proba([strip_fillers(text)])[0]   # "alright, whats..." -> "whats..."
         if self.expected:
             boost = np.array([config.CONTEXT_BOOST if tag in self.expected else 1.0 for tag in model.classes_])
             probabilities = probabilities * boost
@@ -252,11 +273,25 @@ class Brain:
         self.memory.start_visit(self.user)
         self.pending = None
         self.context = Conversation()                 # a fresh conversation
+        self.context.life = Life(self.user.get("threads"))   # what they told her last time (threads.py)
         self.composer.new_conversation()
         self.expected = {"greeting", "how_are_you"}   # people usually start with these
 
         if is_new:
             return self.say_line("welcome_new")
+        # Something from last time to ask about? ("Did your physics exam go okay?")
+        saved = self.context.life.threads
+        thread = next((t for t in saved if t.kind == "event"), None) or (saved[0] if saved else None)
+        if thread:
+            self.user.pop("follow_up", None)
+            thread.asked, thread.turn = True, self.turn   # "it went great!" now means this thread
+            self.context.mentions["asked_about"] = thread.name
+            self.expected = {"good_news", "mood_good", "mood_bad", "yes", "no"}
+            if thread.kind == "event":
+                return self.say_line("welcome_back_event", label=thread.label)
+            if thread.description:
+                return self.say_line("welcome_back_bad", label=thread.label, description=described(thread))
+            return self.say_line("welcome_back_thread", label=thread.label)
         # Something from last time to follow up on? ("How did your exam go?")
         follow_up = self.user.pop("follow_up", None)
         if follow_up:
@@ -274,24 +309,38 @@ class Brain:
         if self.user and self.context.mentions.get("event"):
             self.user["follow_up"] = self.context.mentions["event"]
             self.memory.save()
+        if self.user:
+            self.user["threads"] = self.context.life.for_next_visit()    # to ask about next time
+            self.memory.save()
         self.user = None
         self.pending = None
         self.context = Conversation()
 
     def respond(self, text):
         self.turn += 1
-        if CRISIS.search(text):
+        original = text
+        text = language.normalize(text)        # "wyd" -> "what are you doing", "sooo" -> "so"
+        if CRISIS.search(original) or CRISIS.search(text):
             # Safety first: never a joke, never "did you mean", never a guess
             self.pending = None
             reply = self._run_intent("crisis", text, 1.0, source="safety")
         else:
+            # "she's so annoying" -> "my sister is so annoying" (threads.py), unless "it"
+            # belongs to something else right now (the encyclopedia article, the joke...)
+            assumed = None
+            if self.context.topic not in PRONOUNS_TAKEN and not WEATHER.search(text):
+                text, assumed = self.context.life.resolve(text, self.turn)
             reply = self._decide(text)
+            if assumed and reply.source in ("intent", "reaction", "compound", "learned-reply") \
+                    and not reply.text.lower().startswith(("your ", "oh, your")):
+                reply.text = self.say_line("thread_prefix", label=assumed.label) + " " + reply.text
             # Sentence building: opener + answer + callback/follow-up question.
             # Not when she already asked something ("Want a joke?"): one question at a time.
             if reply.source == "intent" and reply.intent in COMPOSE_INTENTS and not self.pending:
                 reply.text = self.composer.build(reply.text, reply.intent, text, self.user,
                                                  self.context.mentions, self.say_line)
         reply.closeness = self.closeness(text)
+        self._keep_threads(text, reply)
         # Remember this exchange (topic, things mentioned) for the rest of the conversation
         self.context.add(text, reply.intent if reply.source not in ("fallback", "asking") else reply.source,
                          reply.text)
@@ -319,10 +368,52 @@ class Brain:
             if reply:
                 return reply
 
+        # 1a. A message that continues the last one: "i have an exam" -> "tomorrow" -> "in physics"
+        continued = self.context.life.continue_last(text, self.turn)
+        if continued:
+            return self._continue_thread(*continued)
+
+        # 1b. A sum ("what is one plus one"): calculate it, whatever the classifier says
+        if skills.is_math_question(text):
+            return self._run_intent("math", text, 1.0)
+
+        # 1c. Several questions in one message: "what's 2+2, and who was einstein?"
+        reply = self._answer_questions(text)
+        if reply:
+            return reply
+
+        # 1d. "i'm not tired at all": a feeling you DON'T have isn't bad news
+        feeling = language.negated_feeling(text)
+        if feeling:
+            return self._not_bad(feeling)
+
+        # 1d2. "i'm so nervous" right after talking about an exam: say the assumption out
+        #      loud ("Nervous about your exam?") instead of a generic reply or "did you mean"
+        guess = self.context.life.assume(text, self.turn)
+        if guess and (not sure or intent in ("mood_bad", "mood_good", "bored", "good_news")):
+            return self._assume(*guess, confidence)
+
+        # 1e. Two clauses, one point: "my day was bad BUT talking to you helps"
+        reply = self._compound(text)
+        if reply:
+            return reply
+
+        # 2a. "how far is IT from the sun?" while talking about Mercury: "it" is Mercury,
+        #     so this comes before her trivia list (which knows Earth's distance)
+        if self.context.topic == "encyclopedia" and REFERS_BACK.search(text):
+            reply = self._look_up(text, intent, confidence, sure)
+            if reply:
+                return reply
+
         # 2. Near-exact trivia match
         answer, score, teacher, new_words = self._search_trivia(text)
         if score >= config.KNOWLEDGE_STRONG_MATCH:
             return self._trivia_reply(answer, score, teacher)
+
+        # 2b. Looking something up: "tell me about saturn", "how big is it?", "what about mars?"
+        reply = self._look_up(text, intent, confidence, sure)
+        if reply:
+            return reply
 
         # 3. Two things in one message? ("im good, what should we talk about")
         reply = self._respond_to_parts(text, whole_is_clear=sure)
@@ -335,7 +426,8 @@ class Brain:
         if sure:
             statement = not looks_like_question(text) and len(text.split()) >= 3
             if intent in LIFE_TOPICS and statement and self.learned:
-                human_reply, similarity = self.learned.find(text, judge=self._gpt_judge)
+                # (overriding a confident topic reply: the strict no-new-subject rule, no GPT judge)
+                human_reply, similarity = self.learned.find(text)
                 if human_reply and similarity >= config.LEARNED_REPLY_STRONG:
                     return Reply(human_reply, intent, similarity, "learned-reply")
             # A statement about your life ("i'm going to the gym") that only loosely
@@ -350,7 +442,8 @@ class Brain:
 
         # 5. Not sure what it is, maybe it's trivia. But if the question has
         #    words no stored question has, a "pretty close" match is likely wrong.
-        if score >= config.KNOWLEDGE_MATCH and not new_words:
+        # ("are you ai?" looks 73% like "what is ai?", but it's about HER)
+        if score >= config.KNOWLEDGE_MATCH and not new_words and not TALKS_TO_HER.search(text):
             return self._trivia_reply(answer, score, teacher)
 
         # 6. Learning: ask the human instead of giving up, but not too often
@@ -384,7 +477,11 @@ class Brain:
                 return Reply(self.say_line("teach_ask"), intent, confidence, "asking")
 
         # 7. A statement she didn't understand: build a safe, mood-matching reaction
-        #    ("Oh no. That sounds rough. What happened?") instead of "I didn't get that"
+        #    ("Oh no. That sounds rough. What happened?") instead of "I didn't get that".
+        #    But a remark about HER ("you think you're funny huh") isn't news about your
+        #    life: "that sounds great, tell me more!" would make no sense.
+        if statement and ABOUT_HER.match(strip_fillers(text)):
+            return Reply(self.say_line("about_her_unsure"), intent, confidence, "reaction")
         if statement:
             return Reply(self.composer.react(text, self.say_line), intent, confidence, "reaction")
 
@@ -395,9 +492,186 @@ class Brain:
         """Search the knowledge base with the whole message AND each part of it,
         so "hmm, what's the capital of iraq" still finds the Iraq question."""
         candidates = [text] + [p for p in CLAUSE_BREAK.split(text) if p and re.search(WORD, p)]
+        fixed = language.correct_spelling(text)
+        if fixed.lower() != text.lower():
+            candidates.append(fixed)                     # "machiene learning" -> "machine learning"
         results = [self.knowledge.search(c) for c in candidates]
         # Highest score wins; on a tie, prefer the version with no unknown words
         return max(results, key=lambda result: (round(result[1], 2), not result[3]))
+
+    def _answer_questions(self, text):
+        """
+        "how are you? whats your training data? tell me about saturn"
+        Cut the message where a new question starts, and answer each part with
+        whatever answers it best: a sum, her trivia, the encyclopedia, or a
+        clearly understood intent. Up to 3 parts. Returns None unless at least
+        two parts got an answer (then the rest of the brain handles it as one).
+        """
+        parts = [p.strip(" ,") for p in QUESTION_BREAK.split(text) if p and re.search(WORD, p)]
+        if not 2 <= len(parts) <= 3:
+            return None
+        answers = []
+        for number, part in enumerate(parts):
+            self.quiet = number < len(parts) - 1           # only the last part may ask "Want more?"
+            try:
+                reply = self._answer_part(part, last=not self.quiet)
+            finally:
+                self.quiet = False
+            if reply and any(same_answer(reply.text, earlier.text) for earlier in answers):
+                continue                                   # "when and where was he born": one sentence answers both
+            if reply:
+                answers.append(reply)
+            elif looks_like_question(part):
+                answers.append(Reply(self.say_line("part_unknown", part=part.strip(" ?.!")), "unknown", 0.0, "part"))
+        if sum(a.source != "part" for a in answers) < 2:
+            self.pending = None
+            return None
+        return Reply(" ".join(a.text for a in answers), " + ".join(a.intent for a in answers),
+                     min(a.confidence for a in answers), "multi-question",
+                     end_conversation=any(a.end_conversation for a in answers))
+
+    # ---------- Threads: the people, events and things in your life (threads.py) ----------
+
+    def _continue_thread(self, thread, what, value):
+        """'tomorrow' after 'i have an exam' -> 'Tomorrow? That's soon! Are you ready?'"""
+        self.expected = {"yes", "no", "mood_good", "mood_bad"}
+        if what == "when":
+            key = "thread_when_soon" if SOON.search(value) else "thread_when_later"
+            return Reply(self.say_line(key, when=value.capitalize(), label=thread.label), "thread", 1.0, "thread")
+        if what == "subject":
+            return Reply(self.say_line("thread_subject", subject=value.capitalize(), label=thread.label),
+                         "thread", 1.0, "thread")
+        return Reply(self.say_line("thread_with", who=value, label=thread.label), "thread", 1.0, "thread")
+
+    def _assume(self, thread, feeling, confidence):
+        """Say what she thinks the feeling is about, and listen for "no, it's my trip"."""
+        thread.mood = -1 if feeling in ("worried", "upset") else 1
+        self.pending = {"type": "assumption", "thread": thread, "feeling": feeling}
+        if self.user:
+            self.user["last_mood_type"] = "bad" if thread.mood < 0 else "good"
+            self.memory.save()
+        return Reply(self.say_line("assume_" + feeling, label=thread.label), "assumption", confidence, "assumption")
+
+    def _keep_threads(self, text, reply):
+        """After each reply: remember what this message said about your life,
+        ask "when is it?" for a new event, and maybe bring an old thread back up."""
+        life = self.context.life
+        mood = {"positive": 1, "negative": -1}.get(self.composer.feeling(text), 0)
+        touched = life.notice(text, self.turn, mood)
+        if reply.intent.split(" + ")[-1] == "good_news":
+            event = life.recent(self.turn, within=6, kinds=("event",))
+            if event:
+                event.done = True                      # "i passed!" -> the exam is over
+        quiet = (self.pending or "?" in reply.text or reply.end_conversation
+                 or reply.source in ("safety", "thread", "encyclopedia", "assumption"))   # not in the middle of a lesson
+        new_events = [t for t in touched if t.kind == "event" and "when" not in t.details and not t.asked]
+        if new_events and not quiet:
+            new_events[0].asked = True
+            reply.text += " " + self.say_line("ask_when")
+            return
+        thread = life.follow_up(self.turn)
+        if thread and not quiet and self.turn - self.context.last_follow_up >= 5:
+            thread.asked = True
+            self.context.last_follow_up = self.turn
+            if thread.kind == "event" and not thread.done:
+                when = thread.details.get("when")
+                line = (self.say_line("follow_up_event_when", label=thread.label, when=when) if when
+                        else self.say_line("follow_up_event", label=thread.label))
+            elif thread.mood < 0 and thread.description:
+                line = self.say_line("follow_up_bad", label=thread.label, description=described(thread))
+            else:
+                line = self.say_line("follow_up_thread", label=thread.label)
+            reply.text += " " + line
+            thread.turn = self.turn                    # "she's fine now" will mean this thread
+            self.expected = {"good_news", "mood_good", "mood_bad", "yes", "no"}
+
+    def _not_bad(self, feeling):
+        """'i'm not tired at all' -> 'Not tired? Good!' (and no sympathy)."""
+        if self.user:
+            self.user["last_mood"], self.user["last_mood_type"] = f"not {feeling}", "good"
+            self.memory.save()
+        return Reply(self.say_line("mood_not_bad", word=feeling), "mood_good", 1.0, "negation")
+
+    def _compound(self, text):
+        """
+        A sentence with two clauses (language.py finds them and the main one):
+        - "X but Y" / "even though X, Y": Y is the point. Both are answered only
+          if they don't contradict each other ("tired but i have to study": both;
+          "even though i failed, i'm okay": only "i'm okay", never "oh no... yay!")
+        - "X because Y": X is the point
+        - "X so Y": both, or whichever one she understands
+        Returns None if it isn't one, or she doesn't understand the main clause.
+        """
+        split = language.split_compound(text)
+        if not split:
+            return None
+        kind, main, other = split
+
+        def understand(part):
+            if language.negated_feeling(part):
+                return "not_bad", 1.0
+            if skills.is_math_question(part):
+                return "math", 1.0
+            tag, confidence = self.classify(part)
+            clear = (confidence >= config.TWO_PART_THRESHOLD and self.trusts(confidence, part)
+                     and tag not in MINOR_INTENTS and tag not in {"name", "crisis"})
+            if tag in ENDS_CONVERSATION and confidence < config.ENDING_CONFIDENCE:
+                clear = False
+            return (tag if clear else None), confidence
+
+        def answer(tag, part, confidence, last):
+            if tag == "not_bad":
+                return self._not_bad(language.negated_feeling(part))
+            return self._run_intent(tag, part, confidence, ask_follow_up=last)
+
+        main_tag, main_conf = understand(main)
+        other_tag, other_conf = understand(other)
+        main_mood = MOOD_SIGN.get("mood_good" if main_tag == "not_bad" else main_tag, 0)
+        other_mood = MOOD_SIGN.get("mood_good" if other_tag == "not_bad" else other_tag, 0)
+        both = (kind != "reason" and main_tag and other_tag and main_tag != other_tag
+                and main_mood * other_mood >= 0                       # they don't contradict
+                and other_tag not in ENDS_CONVERSATION)
+        if both:
+            first, second = answer(other_tag, other, other_conf, False), answer(main_tag, main, main_conf, True)
+            return Reply(first.text + " " + second.text, f"{first.intent} + {second.intent}",
+                         min(first.confidence, second.confidence), "compound",
+                         end_conversation=second.end_conversation)
+        if main_tag in LIFE_TOPICS - {"mood_bad", "mood_good", "good_news", "bored"} and \
+                self.composer.feeling(main) == "negative":
+            # "i love football but my team lost": the sports reply ("GOAL!") is cheerful,
+            # the news isn't, so she reacts to the news instead
+            return Reply(self.composer.react(main, self.say_line), main_tag, main_conf, "reaction")
+        if main_tag:
+            reply = answer(main_tag, main, main_conf, True)
+            reply.source = "compound"
+            return reply
+        if kind == "result" and other_tag:                            # "i was bored so i came here"
+            reply = answer(other_tag, other, other_conf, True)
+            reply.source = "compound"
+            return reply
+        if kind == "contrast" and not looks_like_question(main) and len(main.split()) >= 3:
+            # the point is something she has no intent for ("...but my team lost today"):
+            # react to THAT clause's mood, not the other one's
+            return Reply(self.composer.react(main, self.say_line), main_tag or "reaction", main_conf, "reaction")
+        return None
+
+    def _answer_part(self, part, last):
+        """One question of a multi-question message, or None if it isn't clear."""
+        if skills.is_math_question(part):
+            return self._run_intent("math", part, 1.0)
+        intent, confidence = self.classify(part)
+        sure = self.trusts(confidence, part) and confidence >= config.TWO_PART_THRESHOLD
+        if sure and intent in ENDS_CONVERSATION | {"name", "crisis"}:
+            return None                                   # never inside a mix of questions
+        answer, score, teacher, _ = self._search_trivia(part)
+        if score >= config.KNOWLEDGE_STRONG_MATCH:
+            return self._trivia_reply(answer, score, teacher)
+        reply = self._look_up(part, intent, confidence, sure)
+        if reply:
+            return reply
+        if sure and intent not in MINOR_INTENTS:
+            return self._run_intent(intent, part, confidence, ask_follow_up=last)
+        return None
 
     def _respond_to_parts(self, text, whole_is_clear):
         """
@@ -465,6 +739,7 @@ class Brain:
         elif pending["type"] == "confirm":          # "Did you mean...?"
             if answer == "yes":
                 self.learner.learn_example(pending["text"], pending["tag"], self.user)
+                self.lessons[train.same_text(pending["text"])] = pending["tag"]      # known right away
                 reply = self._run_intent(pending["tag"], pending["text"], confidence, "learning")
                 reply.text = self.say_line("learned_intent") + " " + reply.text
                 return reply
@@ -479,6 +754,39 @@ class Brain:
                     return Reply(self.say_line("confirm_no_question"), "no", confidence, "learning")
                 return Reply(self.say_line("confirm_no"), "no", confidence, "learning")
 
+        elif pending["type"] == "article_more":     # "Want to hear more?"
+            if answer == "yes":
+                article = pending["article"]
+                # her "about me" explanation keeps its own topic, so "tell me more" goes on with it
+                topic = "how_i_work" if article is self.explaining else "encyclopedia"
+                more = Encyclopedia.summary(article)
+                if more:
+                    return Reply(self._with_more_offer(more, article), topic, 1.0, topic)
+                if topic == "how_i_work":
+                    return Reply(self.say_line("how_i_work_done"), topic, 1.0, topic)
+                return Reply(self.say_line("wiki_no_more", title=article.title), topic, 1.0, topic)
+            if answer == "no":
+                return Reply(self.say_line("wiki_no_thanks"), "no", confidence, "follow-up")
+
+        elif pending["type"] == "assumption":       # "Nervous about your exam?"
+            thread, feeling = pending["thread"], pending["feeling"]
+            others = [t for t in self.context.life.notice(text, self.turn) if t is not thread]
+            if others:                                 # "no, about my trip" -> switch to the trip
+                other = others[0]
+                other.mood = -1 if feeling in ("worried", "upset") else 1
+                other.description = other.description or feeling
+                return Reply(self.say_line("assume_switch", label=other.label) + " " +
+                             self.say_line("assume_" + feeling, label=other.label), "assumption", 1.0, "assumption")
+            if answer == "yes":
+                return Reply(self.say_line("assume_right"), "assumption", 1.0, "assumption")
+            if answer == "no":
+                return Reply(self.say_line("assume_wrong"), "assumption", 1.0, "assumption")
+
+        elif pending["type"] == "choose_article":   # "Mercury the planet, or the element?"
+            picked = self._pick_option(text, pending["options"])
+            if picked:
+                return self._tell_about(self.encyclopedia.about(picked), confidence)
+
         elif pending["type"] == "teach":            # "What's the answer?"
             answer = clean(ANSWER_PREFIX.sub("", text.strip()), max_chars=300)
             if answer.lower() in SKIP_WORDS:
@@ -491,6 +799,148 @@ class Brain:
             self.knowledge.add_fact(pending["question"], answer, self.user["name"])
             return Reply(self.say_line("learned_fact", answer=answer), "teach", 1.0, "learning")
 
+        return None
+
+    # ---------- The encyclopedia (encyclopedia.py) ----------
+
+    def _look_up(self, text, intent, confidence, sure):
+        """_look_up_once, and if that finds nothing, once more with typos fixed
+        ("what is machiene learning")."""
+        reply = self._look_up_once(text, intent, confidence, sure)
+        fixed = language.correct_spelling(text)
+        if not reply and fixed.lower() != text.lower():
+            reply = self._look_up_once(fixed, intent, confidence, sure)
+        return reply
+
+    def _look_up_once(self, text, intent, confidence, sure):
+        """Questions about the world. Returns None if it isn't one (or she can't answer),
+        so the rest of the brain gets its turn: that's how a change of topic works."""
+        books = self.encyclopedia
+        if not (books and books.ready) or (sure and intent in BEATS_ENCYCLOPEDIA) or GAME_WORDS.search(text):
+            return None
+        message = text.strip()
+        # "it" / "what about..." only mean the article while we're still talking about it
+        # (after a joke, "is it funny?" is about the joke)
+        subject = self.context.subject if self.context.topic == "encyclopedia" else None
+        min_score = config.ENCYCLOPEDIA_ANSWER_MIN
+
+        # "what does curious mean?" -> WordNet
+        match = DEFINE.match(message)
+        if match:
+            word = next(g for g in match.groups() if g)
+            meanings = books.define(word)
+            if meanings:
+                return self._define(word, meanings)
+
+        # "tell me about saturn", "who was einstein", "what is a black hole"
+        match = ABOUT.match(message)
+        if match and not self.memory.knows(match.group(1).strip(" ?!.")):   # not a person she has met
+            found = books.about(match.group(1), hint=text)
+            if isinstance(found, list):                  # "Mercury" the planet? the element?
+                self.pending = {"type": "choose_article", "options": found}
+                choices = ", ".join(self._option_name(o) for o in found[:-1]) + " or " + self._option_name(found[-1])
+                return Reply(self.say_line("wiki_choose", subject=match.group(1).strip(" ?!."), choices=choices),
+                             "encyclopedia", confidence, "encyclopedia")
+            if found:
+                return self._tell_about(found, confidence)
+            if len(match.group(1).split()) == 1:         # "what is serendipity" -> it's a word
+                meanings = books.define(match.group(1).strip(" ?!."))
+                if meanings:
+                    return self._define(match.group(1).strip(" ?!."), meanings)
+
+        # "what about mars?" while talking about Jupiter: same question, new subject
+        match = WHAT_ABOUT.match(message)
+        if subject and match and not PERSONAL.search(match.group(1)):
+            found = books.about(match.group(1), hint=text)
+            if isinstance(found, Article):
+                if self.context.last_question:
+                    sentence, score = books.answer(found, self.context.last_question)
+                    if score >= min_score:
+                        self.context.subject = found
+                        return self._fact_reply(sentence, score, found)
+                return self._tell_about(found, confidence)
+
+        question = looks_like_question(message) or message.lower().startswith(("tell me", "explain"))
+        if not question or TALKS_TO_HER.search(message) or ABOUT_ME.search(message):
+            return None
+
+        # "how big is it?", "when was he born?": about the current subject
+        if subject and REFERS_BACK.search(message):
+            sentence, score = books.answer(subject, message)
+            if score >= min_score:
+                self.context.last_question = self._without_subject(message, subject)
+                return self._fact_reply(sentence, score, subject)
+            if not sure:
+                return Reply(self.say_line("wiki_not_found", title=subject.title), "encyclopedia",
+                             confidence, "encyclopedia")
+            return None
+
+        # "how far is the moon?", "who wrote harry potter?": the question names its subject.
+        # Even if the classifier is sure it's "creator" ("who made you"): it isn't about her.
+        article, sentence, score = books.best_answer(message)
+        if article and score >= min_score:
+            self.context.subject = article
+            self.context.last_question = self._without_subject(message, article)
+            return self._fact_reply(sentence, score, article)
+        return None
+
+    def _tell_about(self, article, confidence):
+        self.context.subject, self.context.last_question = article, None
+        summary = Encyclopedia.summary(article)
+        if not summary:
+            return Reply(self.say_line("wiki_empty", title=self._option_name(article.title)),
+                         "encyclopedia", confidence, "encyclopedia")
+        text = self.say_line("wiki_intro", title=self._option_name(article.title), fact=summary)
+        return Reply(self._with_more_offer(text, article), "encyclopedia", confidence, "encyclopedia")
+
+    def _with_more_offer(self, text, article):
+        """Add "Want to hear more?" if the article has more to say."""
+        if Encyclopedia.has_more(article) and not self.quiet:
+            self.pending = {"type": "article_more", "article": article}
+            return text + " " + self.say_line("wiki_more_ask")
+        return text
+
+    def _fact_reply(self, sentence, score, article):
+        """A sentence that answers a question. She's sure only if it matched well."""
+        self.context.subject = article
+        key = "wiki_answer_sure" if score >= 2.0 else "wiki_answer"
+        return Reply(self.say_line(key, fact=sentence, title=self._option_name(article.title)),
+                     "encyclopedia", min(1.0, score / 2.5), "encyclopedia")
+
+    def _define(self, word, meanings):
+        kind, definition, example = meanings[0]
+        text = self.say_line("wiki_define", word=word, kind=kind, definition=definition)
+        if example:
+            text += " " + self.say_line("wiki_define_example", example=example)
+        if len(meanings) > 1:
+            text += " " + self.say_line("wiki_define_also", definition=meanings[1][1])
+        return Reply(text, "encyclopedia", 1.0, "encyclopedia")
+
+    @staticmethod
+    def _option_name(title):
+        """'Mercury (planet)' -> 'Mercury the planet'"""
+        match = re.match(r"^(.*) \((.*)\)$", title)
+        return f"{match.group(1)} the {match.group(2)}" if match else title
+
+    @staticmethod
+    def _without_subject(question, article):
+        """'how big is jupiter' -> 'how big is' (so it can be asked about Mars next)."""
+        name = re.sub(r"\s*\(.*\)$", "", article.title)
+        return re.sub(re.escape(name), " ", question, flags=re.IGNORECASE)
+
+    @staticmethod
+    def _pick_option(text, options):
+        """'the planet' / 'planet one' / 'the second one' -> 'Mercury (planet)'"""
+        said = text.lower()
+        for number, word in enumerate(("first", "second", "third", "fourth")):
+            if re.search(rf"\b(?:{word}|{number + 1})\b", said) and number < len(options):
+                return options[number]
+        said_words = set(re.findall(r"[a-z]+", said))
+        for option in options:
+            label = re.search(r"\((.*)\)$", option)
+            words = set(re.findall(r"[a-z]+", (label.group(1) if label else option).lower()))
+            if words & said_words - {"the", "a", "an", "of", "one"}:
+                return option
         return None
 
     def _learn_from_correction(self, original, correction):
@@ -510,6 +960,7 @@ class Brain:
         similarity = float(cosine_similarity(features.transform([original]), features.transform([correction]))[0, 0])
         if understood and similarity >= config.CORRECTION_SIMILARITY:
             self.learner.learn_example(original, reply.intent, self.user)
+            self.lessons[train.same_text(original)] = reply.intent
             reply.text = self.say_line("learned_correction") + " " + reply.text
             reply.source = "learning"
         else:
@@ -535,6 +986,9 @@ class Brain:
         examples, _ = train.get_examples(train.load_intents())
         features = train.closeness_features(model)     # words + letter chunks only
         index = (features, features.transform(examples))
+        known = set(model.classes_)
+        self.lessons = {train.same_text(e["text"]): e["tag"] for e in train.load_json(config.LEARNED_FILE, [])
+                        if e["tag"] in known}
         # Swap both at once, so the conversation never sees a half-updated brain
         self.model, self._index = model, index
 
@@ -641,6 +1095,11 @@ class Brain:
     # ---------- Skills and games ----------
 
     def _handle_math(self, text, tag):
+        checked = skills.check_math(text)           # "is 5 plus 5 ten?"
+        if checked:
+            expression, result, claimed = checked
+            key = "math_check_yes" if abs(result - claimed) < 1e-9 else "math_check_no"
+            return self.say_line(key, expression=expression, result=result, claimed=claimed)
         try:
             solved = skills.solve_math(text)
         except ZeroDivisionError:
@@ -686,6 +1145,16 @@ class Brain:
             return prefix + " " + self._run_intent(topic, text, 1.0).text
         if topic in ("story", "riddle", "would_you_rather"):
             return self._run_intent(topic, text, 1.0).text
+        if topic == "how_i_work" and self.explaining:
+            more = Encyclopedia.summary(self.explaining)
+            if more:
+                return self._with_more_offer(more, self.explaining)
+            return self.say_line("how_i_work_done")
+        if topic == "encyclopedia" and self.context.subject:
+            more = Encyclopedia.summary(self.context.subject)
+            if more:
+                return self._with_more_offer(more, self.context.subject)
+            return self.say_line("wiki_no_more", title=self.context.subject.title)
         if topic in ("knowledge", "trivia"):
             return self.say_line("tell_more_trivia")
         if topic in LIFE_TOPICS:
@@ -740,6 +1209,28 @@ class Brain:
         if not sentence:
             return self.say_line("creative_failed")
         return self.say_line("creative_intro", sentence=sentence, prompt=prompt)
+
+    def _handle_how_i_work(self, text, tag):
+        """'whats your training data', 'explain your model', 'what's your gpt':
+        she explains the part you asked about, a couple of sentences at a time
+        ("Want to hear more?" / "tell me more" go on). Numbers are counted live."""
+        sections = self.intents[tag]["sections"]
+        said = text.lower()
+        hits = {name: sum(bool(re.search(rf"\b{k}", said)) for k in section["keywords"])
+                for name, section in sections.items()}
+        ranked = sorted(hits, key=lambda name: -hits[name])
+        first = ranked[0] if hits[ranked[0]] else "model"
+        facts = {"intents": len(self.intents),
+                 "patterns": f"{sum(len(i['patterns']) for i in self.intents.values()):,}"}
+        sentences = [line.format(**facts) for line in sections[first]["sentences"]]
+        # two things asked at once ("your model and your training data"): start each,
+        # then "tell me more" goes through the rest of both
+        if hits[ranked[0]] and len(ranked) > 1 and hits[ranked[1]]:
+            other = [line.format(**facts) for line in sections[ranked[1]]["sentences"]]
+            sentences = [sentences[0], other[0]] + sentences[1:] + other[1:]
+        sentences = list(dict.fromkeys(sentences))          # a sentence two sections share: once
+        self.explaining = Article("me", sentences)
+        return self._with_more_offer(Encyclopedia.summary(self.explaining), self.explaining)
 
     def _handle_goodbye(self, text, tag):
         """Say bye, and bring back something from this conversation."""
@@ -833,6 +1324,56 @@ def yes_or_no(text, intent, sure):
     return None
 
 
+# Where a new question starts in a message: "how are you? whats your name" / "..., and who was einstein"
+QUESTION_BREAK = re.compile(
+    r"(?<=[?!])\s*|(?<=\.)\s+"
+    r"|\s*[,;]?\s+(?:and|also|plus)\s+(?=(?:what|whats|what's|who|whos|who's|where|when|why|how|which|tell|"
+    r"explain|define|can you|could you|do you|does|did|is|are)\b)"
+    r"|\s*[,;]\s*(?=(?:what|whats|what's|who|whos|who's|where|when|why|how|which|tell|explain|define|can you|"
+    r"could you|do you)\b)", re.IGNORECASE)
+
+# While these are the topic, "it" means the article / the joke, not something in your life
+PRONOUNS_TAKEN = {"encyclopedia", "joke", "story", "riddle", "fun_fact", "would_you_rather", "how_i_work",
+                  "creative", "teasing", "laugh"}
+WEATHER = re.compile(r"\b(?:rain\w*|sunny|snow\w*|cold|hot|windy|cloudy|late|early|time)\b", re.IGNORECASE)
+
+
+def described(thread):
+    """'broke' -> 'broken', so "is your phone still broken?" sounds right."""
+    return {"broke": "broken", "dead": "dead", "lost": "lost"}.get(thread.description, thread.description)
+
+
+# Which way an intent leans: two clauses that lean opposite ways contradict each other
+MOOD_SIGN = {"mood_bad": -1, "mood_good": 1, "good_news": 1, "insult": -1, "compliment": 1, "bored": -1,
+             "thanks": 1, "laugh": 1}
+
+# Words people put in front of a sentence: "alright alright whats your training data"
+FILLERS = {"honestly", "alright", "ok", "okay", "so", "hey", "um", "uh", "umm", "well", "wait", "hmm", "yo", "dude", "bro",
+           "eidith", "and", "but", "oh", "right", "cool", "lol", "haha", "now", "listen", "look", "anyway", "like"}
+# A remark about her: "you think you're funny", "your voice is weird", "ur so random"
+ABOUT_HER = re.compile(r"^(?:you|your|you're|youre|ur|u|yours)\b", re.IGNORECASE)
+
+
+def same_answer(a, b):
+    """Do two replies say the same fact? (a long sentence that appears in both)"""
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", a) if len(s) > 30]
+    return any(s in b for s in sentences)
+
+
+def strip_fillers(text):
+    """'alright altight whats your training data' -> 'whats your training data'
+    (typos of filler words count too: 'altight' ~ 'alright')."""
+    words = text.split()
+    while len(words) > 1:
+        word = words[0].lower().strip(",.!")
+        if word in FILLERS or (len(word) >= 4 and difflib.get_close_matches(word, FILLERS, n=1, cutoff=0.8)):
+            words = words[1:]
+        else:
+            break
+    return " ".join(words)
+
+
 def looks_like_question(text):
+    text = strip_fillers(text)
     words = text.lower().split()
     return text.strip().endswith("?") or (len(words) >= 3 and words[0] in QUESTION_WORDS)

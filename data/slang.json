@@ -1,0 +1,19 @@
+{
+  "_about": "Texting words -> plain English. Eidith reads every message through this first (language.py). Only whole words are replaced. Add your own!",
+  "wyd": "what are you doing", "wbu": "what about you", "hbu": "how about you", "hru": "how are you",
+  "ily": "i love you", "ilysm": "i love you so much", "idk": "i don't know", "idc": "i don't care",
+  "brb": "be right back", "gtg": "got to go", "g2g": "got to go", "ttyl": "talk to you later",
+  "tbh": "honestly", "ngl": "honestly", "rn": "right now", "imo": "in my opinion", "btw": "by the way",
+  "wat": "what", "wut": "what", "wht": "what", "r": "are", "u": "you", "ya": "you", "yall": "you all",
+  "pls": "please", "plz": "please", "thx": "thanks", "thnx": "thanks", "ty": "thank you", "tysm": "thank you so much",
+  "np": "no problem", "bc": "because", "cuz": "because", "coz": "because",
+  "gonna": "going to", "wanna": "want to", "gotta": "got to", "kinda": "kind of", "sorta": "sort of",
+  "dunno": "don't know", "nvm": "never mind", "fav": "favorite", "fave": "favorite", "bday": "birthday",
+  "ppl": "people", "sm": "so much", "hbd": "happy birthday", "gm": "good morning", "gn": "good night",
+  "jk": "just kidding", "ik": "i know", "k": "okay", "kk": "okay", "ok": "okay", "abt": "about",
+  "tmrw": "tomorrow", "tmr": "tomorrow", "2day": "today", "2nite": "tonight", "tonite": "tonight",
+  "b4": "before", "l8r": "later", "msg": "message", "smth": "something", "sth": "something",
+  "srsly": "seriously", "prob": "probably", "def": "definitely", "obv": "obviously", "rly": "really",
+  "wdym": "what do you mean", "ikr": "i know right", "afk": "away from keyboard", "irl": "in real life",
+  "w/": "with", "w/o": "without", "fr": "for real", "ong": "for real"
+}

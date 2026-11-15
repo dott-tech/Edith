@@ -23,6 +23,12 @@ def words_to_numbers(text):
     """'twenty five plus a hundred' -> '25 plus 100'"""
     out, number, found = [], 0, False
     for word in re.findall(r"[a-z]+|\d+(?:\.\d+)?|\S", text.lower()):   # keep "20" whole
+        # "three six" is two numbers, "twenty five" is one: a word only joins the number
+        # before it if it's a smaller part of it (units after tens, or after hundreds)
+        if found and (word in TENS and number % 100 or word in UNITS and number % 10 or
+                      word in UNITS and UNITS[word] >= 10 and number % 100):
+            out.append(str(number))
+            number, found = 0, False
         if word in UNITS or word in TENS:
             number += UNITS.get(word, 0) + TENS.get(word, 0)
             found = True
@@ -81,13 +87,51 @@ def _calculate(node):
     raise ValueError("not allowed")
 
 
+MATH_PREFIX = re.compile(
+    r"^(?:(?:hey|so|ok|okay|um|eidith|quick|quickly|alright|now|and)[,\s]+)*"
+    r"(?:whats|what(?:'s| is)?|how much is|how much|calculate|solve|compute|work out|"
+    r"(?:can|could) you (?:calculate|solve|compute|do|tell me)|tell me|do you know)?\s*", re.IGNORECASE)
+MATH_TOKEN = re.compile(r"\d+(?:\.\d+)?|[-+*/x^%()?.,!]|plus|minus|times|multiplied|divided|by|over|power|of|to|"
+                        r"the|squared|cubed|square|root|half|double|percent|and|a|add|subtract|from|"
+                        r"multiply|divide|" + "|".join(sorted(UNITS) + sorted(TENS) + sorted(SCALES)), re.IGNORECASE)
+
+
+def is_math_question(text):
+    """Is the WHOLE message a sum? ("what is one plus one", "whats 4 *8", "12 divided by 4?")
+    Then she calculates it right away, whatever the classifier thinks."""
+    if check_math(text):
+        return True                    # "is 5 plus 5 ten?"
+    rest = MATH_PREFIX.sub("", text.strip())
+    if not rest or MATH_TOKEN.sub("", rest).strip():
+        return False                   # other words left over: not just a sum
+    return solve_math(rest) is not None
+
+
+CLAIM = re.compile(r"^(?:is|does|so)\s+(.+?)\s+(?:equals?\s+(?:to\s+)?|=\s*|makes?\s+|is\s+)?(-?\d+(?:\.\d+)?)\s*\??$",
+                   re.IGNORECASE)
+
+
+def check_math(text):
+    """'is 5 plus 5 ten?' -> ('5 + 5', 10, 10): the sum, its result, and the number they said.
+    None if it isn't that kind of question."""
+    match = CLAIM.match(words_to_numbers(text).replace(" ?", "?"))
+    if not match:
+        return None
+    solved = solve_math(match.group(1))
+    if not solved:
+        return None
+    claimed = float(match.group(2))
+    return solved[0], solved[1], int(claimed) if claimed.is_integer() else claimed
+
+
 def solve_math(text):
     """'what is 12 times 7' -> ('12 × 7', 84). Returns None if there's no math in it.
     Raises ZeroDivisionError for division by zero."""
     formula = words_to_numbers(text)
     for pattern, symbol in MATH_WORDS:
         formula = re.sub(pattern, symbol, formula)
-    formula = "".join(re.findall(r"sqrt|\*\*|\d+(?:\.\d+)?|[-+*/()]", formula))
+    # spaces kept between tokens: "5 + 5 10" is an error, not "5 + 510"
+    formula = " ".join(re.findall(r"sqrt|\*\*|\d+(?:\.\d+)?|[-+*/()]", formula))
     if not re.search(r"\d", formula) or not re.search(r"sqrt|[-+*/]", formula):
         return None
     try:
@@ -96,6 +140,7 @@ def solve_math(text):
         return None
     if isinstance(result, float):
         result = int(result) if result.is_integer() else round(result, 4)
+    formula = formula.replace(" ", "")
     shown = formula.replace("**", "^").replace("*", " × ").replace("/", " ÷ ").replace("+", " + ")
     shown = re.sub(r"(?<=\d)-", " - ", shown).replace("sqrt", "√")
     return shown, result

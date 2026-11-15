@@ -68,9 +68,12 @@ class KnowledgeBase:
         return self.answers[best], float(scores[best]), self.teachers[best], new_words
 
     def add_fact(self, question, answer, taught_by):
-        """Learn a new fact, save it, and rebuild the search index (takes milliseconds)."""
+        """Learn a new fact, save it, and rebuild the search index (takes milliseconds).
+        Teaching the same question again replaces the old answer."""
+        question = question.lower().strip(" ?!.")
+        self.taught = [fact for fact in self.taught if question not in fact["questions"]]
         self.taught.append({
-            "questions": [question.lower().strip(" ?!.")],
+            "questions": [question],
             "answer": answer,
             "taught_by": taught_by,
             "date": date.today().isoformat(),

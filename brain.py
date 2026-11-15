@@ -6,12 +6,22 @@ How Eidith decides what to say (in this order):
    joke?", "Did you mean...?", "What's the answer?"), handle your answer.
 2. Trivia: if your sentence almost exactly matches a known trivia
    question, answer it.
-3. Intent: if the classifier is confident, reply for that intent.
-4. Trivia again: if the classifier wasn't sure, check whether it's a
+3. Two parts: if the message says two things, answer both.
+4. Intent: if the classifier is confident AND the second opinion agrees,
+   reply for that intent.
+5. Trivia again: if the classifier wasn't sure, check whether it's a
    trivia question (with a lower bar).
-5. Learning: if the classifier has a decent guess, ask "Did you mean...?".
+6. Learning: if the classifier has a decent guess, ask "Did you mean...?".
    If it looks like a question nobody taught her, ask for the answer.
-6. Fallback: say "I didn't get that" and log the sentence.
+7. Fallback: say "I didn't get that" and log the sentence.
+
+Two helpers make the classifier smarter:
+- Second opinion: the classifier always picks SOME intent, even for
+  sentences unlike anything it was trained on. So we also measure how
+  similar the message is to the closest training example ("closeness").
+  A not-so-sure guess is only trusted if the message is also close.
+- Context: after Eidith asks "How about you?", a mood answer is likely, so
+  those intents get a small boost ("expect_next" in intents.json).
 
 All the words Eidith says live in data/intents.json and data/knowledge.json.
 """
@@ -22,8 +32,11 @@ from dataclasses import dataclass
 from datetime import datetime
 
 import joblib
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
 
 import config
+import train
 from knowledge import KnowledgeBase
 from learner import Learner
 
@@ -32,7 +45,7 @@ WORD = r"[^\W\d_]+"
 
 # Phrases people use before their name: "my name is Ali", "call me Ali", "I'm Ali"
 NAME_PATTERN = re.compile(
-    rf"(?:my name is|my name's|name's|the name is|call me|i go by|i am|i'm|im|this is|it's)\s+({WORD})",
+    rf"(?:my name is|my name's|name's|the name is|call me|i go by|i am|i'm|im|this is|it's me,?|it's)\s+({WORD})",
     re.IGNORECASE)
 
 # Words that are never a name (so "I'm tired" doesn't make you "Tired")
@@ -40,18 +53,21 @@ NOT_NAMES = {
     "hi", "hello", "hey", "yes", "no", "ok", "okay", "fine", "good", "great", "bad", "tired",
     "sad", "happy", "not", "just", "here", "back", "so", "very", "the", "a", "me", "you", "it",
     "called", "sorry", "really", "doing", "feeling", "bored", "sick", "thanks", "well", "hungry",
-    "into", "going", "leaving", "studying", "done", "sure", "yeah", "nope",
+    "into", "going", "leaving", "studying", "done", "sure", "yeah", "nope", "my", "your", "our",
+    "someone", "somebody", "everyone", "new", "next", "glad", "fine", "here",
 }
+# "ali here", "dott speaking"
+NAME_HERE_PATTERN = re.compile(rf"^(?:hi |hey |hello )?({WORD})\s+(?:here|speaking)\b", re.IGNORECASE)
 
 MOOD_PATTERN = re.compile(
     rf"(?:i'm|i am|im|i feel|feeling|i've been)\s+(?:so |really |very |a bit |kinda |pretty )?(not {WORD}|{WORD})",
     re.IGNORECASE)
 FAVORITE_PATTERN = re.compile(
-    rf"(?:favou?rite|fav)\s+({WORD}(?:\s{WORD})?)\s+(?:is|are)\s+(.+)", re.IGNORECASE)
+    rf"(?:favou?rite|fave?)\s+({WORD}(?:\s{WORD})?)\s+(?:is|are)\s+(.+)", re.IGNORECASE)
 HOBBY_PATTERN = re.compile(
     r"(?:my hobby is|my hobbies are|in my free time i|i like to|i love to|i enjoy|i like|i love"
     r"|i'm into|im into|i play)\s+(.+)", re.IGNORECASE)
-ROBOT_FAVORITE_PATTERN = re.compile(rf"(?:favou?rite|fav)\s+({WORD}(?:\s{WORD})?)", re.IGNORECASE)
+ROBOT_FAVORITE_PATTERN = re.compile(rf"(?:favou?rite|fave?)\s+({WORD}(?:\s{WORD})?)", re.IGNORECASE)
 LIKES_PATTERN = re.compile(r"do you (?:like|love|enjoy)\s+(.+)", re.IGNORECASE)
 
 # Sentences starting with these words (or ending in "?") are questions
@@ -63,7 +79,24 @@ ANSWER_PREFIX = re.compile(r"^(?:it's|it is|its|the answer is|answer is|i think 
 SKIP_WORDS = {"skip", "i don't know", "i dont know", "idk", "no idea", "dunno", "not sure",
               "never mind", "nevermind", "pass", "no"}
 # Intents Eidith never asks "did you mean...?" about
-NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you"}
+# (for trivia she offers to learn the answer instead)
+NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia"}
+
+# Where a message can be cut into separate parts:
+# "im good what should we talk about" -> "im good" + "what should we talk about"
+CLAUSE_BREAK = re.compile(
+    r"[.!?;,]+\s*"                                           # punctuation
+    r"|\s+(?:but|and|so|also|plus|anyway)\s+"                 # joining words
+    r"|\s+(?=(?:what|how|who|where|when|why)\b)",            # a new question starts
+    re.IGNORECASE)
+# Small reactions that don't need their own answer in a two-part message
+MINOR_INTENTS = {"yes", "no", "acknowledge"}
+
+# Answers to a yes/no question, judged by how they START:
+# "yes because you keep asking", "kind of yes", "nah I'm good"
+YES_START = re.compile(r"^(?:yes|yeah|yea|yep|yup|ya|sure|ok|okay|of course|definitely|absolutely"
+                       r"|kind of|kinda|sort of|i guess|why not|go ahead|please)\b", re.IGNORECASE)
+NO_START = re.compile(r"^(?:no|nope|nah|not really|not now|never)\b", re.IGNORECASE)
 
 
 @dataclass
@@ -73,13 +106,14 @@ class Reply:
     confidence: float      # how sure it was (0.0 to 1.0)
     source: str = "intent"   # intent, follow-up, knowledge, learning, asking or fallback
     end_conversation: bool = False   # True when the user said goodbye
+    closeness: float = None          # second opinion: similarity to the nearest training example
 
 
 class Brain:
     def __init__(self, memory):
         if not config.MODEL_FILE.exists():
             raise SystemExit("No trained model found. Run:  python train.py")
-        self.model = joblib.load(config.MODEL_FILE)
+        self._use_new_model(joblib.load(config.MODEL_FILE))
         self.knowledge = KnowledgeBase(config.KNOWLEDGE_FILE, config.TAUGHT_KNOWLEDGE_FILE)
         self.learner = Learner(on_new_model=self._use_new_model)
 
@@ -92,6 +126,9 @@ class Brain:
         self.user = None          # profile of the person we're talking to
         self.last_said = {}       # last reply used per intent, to avoid repeats
         self.pending = None       # question Eidith just asked and is waiting on, if any
+        self.turn = 0             # how many messages so far
+        self.last_asked_turn = -100   # when Eidith last asked "did you mean...?"
+        self.expected = set()     # intents likely to come next (context)
 
         # Intents that need extra code (memory, extracting words) instead of a plain reply
         self.special_handlers = {
@@ -103,19 +140,37 @@ class Brain:
             "about_me": self._handle_about_me,
             "robot_favorites": self._handle_robot_favorites,
             "likes_question": self._handle_likes,
+            "trivia": self._handle_trivia,
         }
 
     # ---------- Understanding ----------
 
     def classify(self, text):
-        """Return (best_intent, confidence)."""
-        probabilities = self.model.predict_proba([text])[0]
+        """Return (best_intent, confidence), with the context boost applied."""
+        model = self.model                      # (the learner may swap it any time)
+        probabilities = model.predict_proba([text])[0]
+        if self.expected:
+            boost = np.array([config.CONTEXT_BOOST if tag in self.expected else 1.0 for tag in model.classes_])
+            probabilities = probabilities * boost
+            probabilities /= probabilities.sum()   # make them add up to 1 again
         best = probabilities.argmax()
-        return self.model.classes_[best], float(probabilities[best])
+        return model.classes_[best], float(probabilities[best])
+
+    def closeness(self, text):
+        """Second opinion: how similar is `text` to the closest training example? (0..1)"""
+        features, vectors = self._index
+        return float(cosine_similarity(features.transform([text]), vectors).max())
+
+    def trusts(self, confidence, text):
+        """Should Eidith act on the classifier's guess? Very sure: yes. Fairly
+        sure: only if the message is also close to something she was trained on."""
+        if confidence >= config.TRUST_CONFIDENCE:
+            return True
+        return confidence >= config.CONFIDENCE_THRESHOLD and self.closeness(text) >= config.MIN_CLOSENESS
 
     def extract_name(self, text, allow_bare=False):
         """Find a name in a sentence. allow_bare=True also accepts just 'Ali'."""
-        for match in NAME_PATTERN.finditer(text):
+        for match in list(NAME_PATTERN.finditer(text)) + list(NAME_HERE_PATTERN.finditer(text)):
             word = match.group(1)
             if word.lower() not in NOT_NAMES:
                 return word.capitalize()
@@ -133,6 +188,7 @@ class Brain:
         self.user = self.memory.get_or_create(name)
         self.memory.start_visit(self.user)
         self.pending = None
+        self.expected = {"greeting", "how_are_you"}   # people usually start with these
 
         if is_new:
             return self.say_line("welcome_new")
@@ -146,8 +202,17 @@ class Brain:
         self.pending = None
 
     def respond(self, text):
+        self.turn += 1
+        reply = self._decide(text)
+        reply.closeness = self.closeness(text)
+        # Context for the next message: which intents does this reply make likely?
+        last_intent = reply.intent.split(" + ")[-1]
+        self.expected = set(self.intents.get(last_intent, {}).get("expect_next", []))
+        return reply
+
+    def _decide(self, text):
         intent, confidence = self.classify(text)
-        sure = confidence >= config.CONFIDENCE_THRESHOLD
+        sure = self.trusts(confidence, text)
 
         # 1. Eidith asked something last turn: is this the answer?
         #    (A question only waits for one answer, then it's forgotten.)
@@ -158,50 +223,105 @@ class Brain:
                 return reply
 
         # 2. Near-exact trivia match
-        answer, score, teacher, new_words = self.knowledge.search(text)
+        answer, score, teacher, new_words = self._search_trivia(text)
         if score >= config.KNOWLEDGE_STRONG_MATCH:
             return self._trivia_reply(answer, score, teacher)
 
-        # 3. Confident intent
+        # 3. Two things in one message? ("im good, what should we talk about")
+        reply = self._respond_to_parts(text, whole_is_clear=sure)
+        if reply:
+            return reply
+
+        # 4. Confident intent
         if sure:
             return self._run_intent(intent, text, confidence)
 
-        # 4. Not sure what it is, maybe it's trivia. But if the question has
+        # 5. Not sure what it is, maybe it's trivia. But if the question has
         #    words no stored question has, a "pretty close" match is likely wrong.
         if score >= config.KNOWLEDGE_MATCH and not new_words:
             return self._trivia_reply(answer, score, teacher)
 
-        # 5. Learning: ask the human instead of giving up
+        # 6. Learning: ask the human instead of giving up, but not too often
+        #    (being asked "did you mean...?" every message gets annoying fast)
         self._log_unknown(text, intent, confidence)
-        if self.learner.can_teach(self.user):
+        rested = self.turn - self.last_asked_turn > config.ASK_COOLDOWN
+        if rested and self.learner.can_teach(self.user):
             if confidence >= config.ASK_THRESHOLD and intent not in NEVER_CONFIRM:
                 self.pending = {"type": "confirm", "text": text, "tag": intent}
+                self.last_asked_turn = self.turn
                 description = self.intents[intent]["description"]
                 return Reply(self.say_line("confirm_ask", description=description),
                              intent, confidence, "asking")
             if looks_like_question(text):
                 self.pending = {"type": "teach", "question": text}
+                self.last_asked_turn = self.turn
                 return Reply(self.say_line("teach_ask"), intent, confidence, "asking")
 
-        # 6. Give up politely
+        # 7. Give up politely
         return Reply(self.say_line("fallback"), intent, confidence, "fallback")
+
+    def _search_trivia(self, text):
+        """Search the knowledge base with the whole message AND each part of it,
+        so "hmm, what's the capital of iraq" still finds the Iraq question."""
+        candidates = [text] + [p for p in CLAUSE_BREAK.split(text) if p and re.search(WORD, p)]
+        results = [self.knowledge.search(c) for c in candidates]
+        # Highest score wins; on a tie, prefer the version with no unknown words
+        return max(results, key=lambda result: (round(result[1], 2), not result[3]))
+
+    def _respond_to_parts(self, text, whole_is_clear):
+        """
+        People often say two things at once: "im pretty good what should we
+        talk about". The classifier only picks ONE intent per message, so we cut
+        the message into parts and classify each part:
+        - two different parts clearly understood -> answer both
+        - the whole message is unclear, but ONE part is clear
+          ("kind off but you are still pretty dumb") -> answer that part
+        Otherwise return None.
+        """
+        parts = [p for p in CLAUSE_BREAK.split(text) if p and re.search(WORD, p)]
+        if len(parts) < 2:
+            return None
+        understood = []
+        for part in parts:
+            tag, confidence = self.classify(part)
+            known = [t for t, _, _ in understood]
+            # Answering two things needs MORE certainty than answering one
+            clear = confidence >= config.TWO_PART_THRESHOLD and self.trusts(confidence, part)
+            if clear and tag not in MINOR_INTENTS and tag not in known:
+                understood.append((tag, confidence, part))
+        # A name switches to a different person: handle that on its own, not mixed in
+        if "name" in [t for t, _, _ in understood]:
+            return None
+        if len(understood) == 1 and not whole_is_clear:
+            tag, confidence, part = understood[0]
+            return self._run_intent(tag, part, confidence, source="one part")
+        if len(understood) < 2:
+            return None
+
+        first, second = understood[:2]
+        reply1 = self._run_intent(first[0], first[2], first[1], ask_follow_up=False)
+        reply2 = self._run_intent(second[0], second[2], second[1])
+        return Reply(reply1.text + " " + reply2.text, f"{first[0]} + {second[0]}",
+                     min(first[1], second[1]), "two-part",
+                     end_conversation=reply1.end_conversation or reply2.end_conversation)
 
     def _answer_pending(self, pending, text, intent, confidence, sure):
         """Handle the answer to a question Eidith asked. Returns None if the
         person just moved on to something else."""
+        answer = yes_or_no(text, intent, sure)
         if pending["type"] == "follow_up":          # "Want another joke?"
-            if sure and intent == "yes":
+            if answer == "yes":
                 return self._run_intent(pending["yes"], text, confidence, source="follow-up")
-            if sure and intent == "no":
+            if answer == "no":
                 return Reply(self._pick("followup-no", pending["no"]), "no", confidence, "follow-up")
 
         elif pending["type"] == "confirm":          # "Did you mean...?"
-            if sure and intent == "yes":
+            if answer == "yes":
                 self.learner.learn_example(pending["text"], pending["tag"], self.user)
                 reply = self._run_intent(pending["tag"], pending["text"], confidence, "learning")
                 reply.text = self.say_line("learned_intent") + " " + reply.text
                 return reply
-            if (sure and intent == "no") or text.lower().strip(" .!") in SKIP_WORDS:
+            if answer == "no" or text.lower().strip(" .!") in SKIP_WORDS:
                 # Wrong guess. If it was a question, offer to learn the answer instead.
                 if looks_like_question(pending["text"]) and self.learner.can_teach(self.user):
                     self.pending = {"type": "teach", "question": pending["text"]}
@@ -209,7 +329,7 @@ class Brain:
                 return Reply(self.say_line("confirm_no"), "no", confidence, "learning")
 
         elif pending["type"] == "teach":            # "What's the answer?"
-            answer = clean(ANSWER_PREFIX.sub("", text.strip()))
+            answer = clean(ANSWER_PREFIX.sub("", text.strip()), max_chars=300)
             if answer.lower() in SKIP_WORDS:
                 return Reply(self.say_line("teach_skip"), "no", confidence, "learning")
             # If the "answer" is clearly a normal sentence (e.g. "tell me a joke"),
@@ -234,15 +354,21 @@ class Brain:
         return Reply(text, "knowledge", score, "knowledge")
 
     def _use_new_model(self, model):
-        """Called by the learner (from its background thread) when retraining finishes.
-        Swapping one variable is instant, so the conversation never notices."""
-        self.model = model
+        """Use a (newly) trained model. Also called by the learner from its
+        background thread when retraining finishes.
+        For the second opinion we keep every training example as numbers
+        ("vectors"), made with this model's own feature step."""
+        examples, _ = train.get_examples(train.load_intents())
+        features = model.named_steps["features"]
+        index = (features, features.transform(examples))
+        # Swap both at once, so the conversation never sees a half-updated brain
+        self.model, self._index = model, index
 
     def say_line(self, key, **extra):
         """Say one of the fixed lines from intents.json (welcome, fallback, ...)."""
         return self._pick("line:" + key, self.lines[key], **extra)
 
-    def _run_intent(self, tag, text, confidence, source="intent"):
+    def _run_intent(self, tag, text, confidence, source="intent", ask_follow_up=True):
         """Build the reply for an intent, and ask its follow-up question if it has one."""
         if tag in self.special_handlers:
             answer = self.special_handlers[tag](text, tag)
@@ -250,7 +376,7 @@ class Brain:
             answer = self._pick("intent:" + tag, self.intents[tag]["replies"])
 
         follow_up = self.intents[tag].get("follow_up")
-        if follow_up:
+        if follow_up and ask_follow_up:
             answer += " " + self._pick("ask:" + tag, follow_up["ask"])
             self.pending = {"type": "follow_up", **follow_up}
 
@@ -325,6 +451,19 @@ class Brain:
                 return favorites[key]
         return self._fill(favorites["default"], thing=first_word)
 
+    def _handle_trivia(self, text, tag):
+        """The classifier says this is a trivia question. Look it up; since we
+        KNOW it's a trivia question, a looser match is fine. Not found -> ask
+        to be taught (or admit she doesn't know)."""
+        answer, score, teacher, new_words = self._search_trivia(text)
+        if score >= config.TRIVIA_INTENT_MATCH and not new_words:
+            return self._trivia_reply(answer, score, teacher).text
+        self._log_unknown(text, tag, score)
+        if self.learner.can_teach(self.user):
+            self.pending = {"type": "teach", "question": text}
+            return self.say_line("teach_ask")
+        return self._pick("intent:trivia", self.intents[tag]["replies"])
+
     def _handle_likes(self, text, tag):
         """'Do you like cats?' -> reply about cats."""
         match = LIKES_PATTERN.search(text)
@@ -377,9 +516,26 @@ class SafeValues(dict):
         return "{" + key + "}"
 
 
-def clean(value):
-    """Tidy up text we copied from the user: trim spaces and end punctuation."""
-    return value.strip(" .!?,")[:40]
+def clean(value, max_chars=40):
+    """Tidy up text we copied from the user: trim spaces, end punctuation,
+    and a leading 'a/an/the' ("a bmw" -> "bmw"). Short values like a favorite
+    food are capped at 40 characters; taught answers pass a bigger limit."""
+    value = re.sub(r"^(?:a|an|the)\s+", "", value.strip(), flags=re.IGNORECASE)
+    return value.strip(" .!?,")[:max_chars]
+
+
+def yes_or_no(text, intent, sure):
+    """Is this an answer to a yes/no question? Returns "yes", "no" or None.
+    First check how the message starts ("yes because...", "kind of yes",
+    "nah I'm good"), then fall back to what the classifier thinks."""
+    start = text.strip().lower()
+    if NO_START.match(start):
+        return "no"
+    if YES_START.match(start):
+        return "yes"
+    if sure and intent in ("yes", "no"):
+        return intent
+    return None
 
 
 def looks_like_question(text):

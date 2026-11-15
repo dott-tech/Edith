@@ -1,0 +1,40 @@
+{
+  "about": "Hand-written word knowledge. 'synonyms': train.py makes extra training sentences by swapping a word for others in its group ('you're smart' -> 'you're clever'). 'positive'/'negative': features.py counts these words, so Eidith can tell 'you're broken' is negative even if 'broken' never appeared in training.",
+
+  "synonyms": [
+    ["smart", "clever", "brilliant", "genius", "intelligent", "wise"],
+    ["awesome", "amazing", "fantastic", "incredible", "wonderful", "cool"],
+    ["dumb", "stupid", "idiot", "useless", "clueless", "pathetic", "lame"],
+    ["trash", "garbage", "rubbish"],
+    ["happy", "glad", "cheerful"],
+    ["sad", "upset", "unhappy"],
+    ["tired", "exhausted", "sleepy", "drained"],
+    ["angry", "mad", "annoyed", "furious"],
+    ["funny", "hilarious"],
+    ["hi", "hello", "hey"],
+    ["robot", "bot", "machine"],
+    ["exam", "test", "quiz"],
+    ["homework", "assignment"],
+    ["scared", "afraid", "nervous", "worried"]
+  ],
+
+  "positive": [
+    "smart", "clever", "brilliant", "genius", "intelligent", "wise", "awesome", "amazing", "great",
+    "fantastic", "incredible", "cool", "wonderful", "excellent", "perfect", "nice", "kind", "sweet",
+    "cute", "adorable", "beautiful", "lovely", "best", "legend", "impressive", "helpful", "funny",
+    "hilarious", "love", "like", "good", "happy", "glad", "excited", "proud", "fun", "gorgeous",
+    "outstanding", "superb", "terrific", "fabulous", "goat", "fire", "epic", "rock", "rocks",
+    "cheerful", "blessed", "passed", "won", "congrats", "yay"
+  ],
+
+  "negative": [
+    "dumb", "stupid", "idiot", "idiotic", "useless", "clueless", "pathetic", "lame", "trash", "garbage",
+    "rubbish", "broken", "terrible", "awful", "horrible", "bad", "worst", "boring", "annoying", "ugly",
+    "weird", "slow", "hate", "sucks", "suck", "dull", "rude", "fake", "wrong", "sad", "tired", "angry",
+    "upset", "lonely", "sick", "stressed", "worried", "scared", "nervous", "exhausted", "failure",
+    "failed", "fail", "disgusting", "cringe", "lousy", "crap", "moron", "loser", "unhappy", "mad",
+    "furious", "annoyed", "drained", "afraid", "heartbroken", "anxious", "hurt"
+  ],
+
+  "negations": ["not", "no", "never", "don't", "dont", "isn't", "isnt", "aren't", "arent", "wasn't", "ain't"]
+}

@@ -16,6 +16,7 @@ INTENTS_FILE = DATA_DIR / "intents.json"          # training data (you edit this
 MEMORY_FILE = DATA_DIR / "memory.json"            # what Eidith remembers about people
 UNKNOWN_LOG = DATA_DIR / "unknown.txt"            # sentences Eidith didn't understand
 KNOWLEDGE_FILE = DATA_DIR / "knowledge.json"      # trivia questions and answers
+WORD_MEANINGS_FILE = DATA_DIR / "word_meanings.json"   # synonyms + positive/negative words
 LEARNED_FILE = DATA_DIR / "learned.json"          # sentences learned while talking
 TAUGHT_KNOWLEDGE_FILE = DATA_DIR / "taught_knowledge.json"   # trivia people taught her
 MODEL_FILE = MODELS_DIR / "intent_model.joblib"   # created by train.py
@@ -32,12 +33,27 @@ LANGUAGE = "en"   # only English for now; Arabic would need its own intents file
 # Tested with 40 intents: real sentences mostly score 0.7-0.99,
 # off-topic ones up to ~0.6. A polite "I didn't get that" beats a wrong answer.
 CONFIDENCE_THRESHOLD = 0.60
+# Second opinion: is the message similar to anything she was trained on?
+# - classifier at least TRUST_CONFIDENCE sure: trust it
+# - between CONFIDENCE_THRESHOLD and that: the message must ALSO be at least
+#   MIN_CLOSENESS similar (0..1) to some training example
+# Measured on unseen sentences: off-topic messages answered went from 32% to 12%.
+# train.py's report shows how other values would do.
+TRUST_CONFIDENCE = 0.90
+MIN_CLOSENESS = 0.55
+# Context: after Eidith asks "How about you?", mood answers are more likely.
+# The intents listed in "expect_next" get their probability multiplied by this.
+CONTEXT_BOOST = 1.5
+# Messages with two parts ("im good, what should we talk about") get two
+# answers only if EACH part is understood at least this well
+TWO_PART_THRESHOLD = 0.70
 
 # Knowledge base (trivia). Scores are similarity from 0.0 to 1.0.
 # Tested: real matches score 0.77-1.0; questions it doesn't know
 # (e.g. "capital of Spain") still score ~0.6-0.66 against the closest one.
 KNOWLEDGE_STRONG_MATCH = 0.85   # this close to a stored question: answer it right away
 KNOWLEDGE_MATCH = 0.72          # classifier unsure + this close: answer it
+TRIVIA_INTENT_MATCH = 0.60      # classifier says "trivia question": a looser match is fine
 
 # ---------- Learning from conversations ----------
 LEARNING_ENABLED = True
@@ -47,12 +63,41 @@ TEACHERS = []
 # If the classifier's confidence is between ASK_THRESHOLD and
 # CONFIDENCE_THRESHOLD, Eidith asks "did you mean...?" instead of giving up.
 ASK_THRESHOLD = 0.30
+# After asking "did you mean...?", wait at least this many messages before asking again
+ASK_COOLDOWN = 3
 
 # Training settings (used by train.py)
 TEST_SIZE = 0.2       # 20% of examples are hidden from training and used as a final test
 CV_FOLDS = 5          # cross-validation folds used by the grid search
 AUGMENT = True        # also train on typo variants ("i'm" -> "im", "you" -> "u")
 RANDOM_SEED = 42      # makes results repeatable
+
+# ---------- Voice (phase 2) ----------
+VOICE_ENABLED = True
+VOICE_ENGINE = "kokoro"      # "kokoro" (natural) or "piper" (fast, good for the Pi).
+                             # If the chosen one fails, the other is used automatically.
+SPEAKER_NAME = None          # part of the speaker's name, e.g. "USB"; None = default speaker
+VOICES_DIR = MODELS_DIR / "voices"
+
+# Tuned with tools/voice_tuner.py
+VOICE_SPEED = 1.1            # higher = faster
+VOICE_PITCH = 1.05           # 1.0 = natural; higher = younger/brighter
+VOICE_PAUSE = 0.30           # seconds of pause between sentences
+# Replies are spoken in one piece (better intonation). Longer than this
+# (in characters) and they're cut into chunks, so she starts talking sooner.
+VOICE_CHUNK_CHARS = 100      # 90% of Eidith's replies are shorter, so they stay in one piece
+
+KOKORO_MODEL = VOICES_DIR / "kokoro-v1.0.int8.onnx"
+KOKORO_VOICES = VOICES_DIR / "voices-v1.0.bin"
+KOKORO_BLEND = ("af_heart", "af_bella")   # Eidith's voice is a mix of these two
+KOKORO_MIX = 0.5                          # share of the first voice
+
+PIPER_MODEL = VOICES_DIR / "en_US-hfc_female-medium.onnx"
+PIPER_SPEED = 1.05
+PIPER_NOISE = 0.6            # expressiveness: higher = livelier, lower = smoother
+
+# Words the voice says wrong: write how they should sound
+PRONUNCIATIONS = {"Eidith": "Ee-dith"}
 
 # ---------- Chat ----------
 DEBUG = True                        # show [intent, confidence] after each reply

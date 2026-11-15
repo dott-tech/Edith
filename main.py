@@ -8,9 +8,9 @@ A conversation ends when:
 - they say nothing for IDLE_TIMEOUT_SECONDS (they probably walked away).
 Then Eidith asks who's next. Typing 'quit' closes the program.
 
-Phase 1: you type, Eidith types back.
-Later phases swap listen() for the microphone, say() for the speaker,
-and identify_user() for the camera, without touching the brain.
+Phase 2: you type, Eidith answers in text AND out loud.
+Later phases swap listen() for the microphone and identify_user() for
+the camera, without touching the brain.
 """
 import queue
 import sys
@@ -20,9 +20,11 @@ import time
 import config
 from brain import Brain
 from memory import Memory
+from voice import Voice
 
 # Typed lines arrive here from a background thread (see _read_keyboard).
 _inbox = queue.Queue()
+voice = None   # created in run()
 
 
 def _read_keyboard():
@@ -37,9 +39,12 @@ def _read_keyboard():
     _inbox.put(None)   # keyboard input was closed
 
 
-def say(text):
-    """Phase 1: print. Phase 2 will also speak it out loud."""
+def say(text, reply=None):
+    """Show the text (plus debug info), then say it out loud."""
     print(f"{config.ROBOT_NAME}: {text}")
+    if reply is not None and config.DEBUG:
+        show_debug(reply)
+    voice.speak(text)   # waits until she's finished talking
 
 
 def listen(timeout=None):
@@ -85,12 +90,13 @@ def identify_user(brain):
 
 
 def show_debug(reply):
+    close = f"  closeness: {reply.closeness:.2f}" if reply.closeness is not None else ""
     if reply.source == "fallback":
-        print(f"   [guess: {reply.intent}  confidence: {reply.confidence:.2f}  -> too low, fallback]")
+        print(f"   [guess: {reply.intent}  confidence: {reply.confidence:.2f}{close}  -> not understood, fallback]")
     elif reply.source == "knowledge":
         print(f"   [knowledge base  match score: {reply.confidence:.2f}]")
     else:
-        print(f"   [{reply.source}: {reply.intent}  confidence: {reply.confidence:.2f}]")
+        print(f"   [{reply.source}: {reply.intent}  confidence: {reply.confidence:.2f}{close}]")
 
 
 def chat_with(brain, name):
@@ -106,9 +112,7 @@ def chat_with(brain, name):
         if wants_to_quit(text):
             return False
         reply = brain.respond(text)
-        say(reply.text)
-        if config.DEBUG:
-            show_debug(reply)
+        say(reply.text, reply)
         if reply.end_conversation:    # goodbye, or someone else wants to talk
             break
     brain.end_session()
@@ -117,8 +121,10 @@ def chat_with(brain, name):
 
 
 def run():
+    global voice
     memory = Memory(config.MEMORY_FILE)
     brain = Brain(memory)
+    voice = Voice()
     threading.Thread(target=_read_keyboard, daemon=True).start()
     print(f"--- {config.ROBOT_NAME} is online. Type 'quit' to exit. ---\n")
 

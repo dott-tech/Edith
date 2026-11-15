@@ -7,48 +7,84 @@ Run it again every time you edit intents.json:
 Steps:
 1. Check intents.json for mistakes (missing replies, bad follow-ups...).
 2. Split the examples: 80% for training, 20% hidden away as a final test.
-3. Augmentation: add typo versions of the training sentences
-   ("i'm tired" -> "im tired"), so Eidith handles sloppy typing and
-   speech-to-text mistakes.
-4. Grid search: try several model settings with cross-validation and
-   keep the best one.
-5. Test the best model on the hidden 20% it has never seen. This is
-   the honest accuracy number.
-6. Retrain on ALL the examples and save the model.
+3. Augmentation: add extra versions of the training sentences:
+   - typo versions ("i'm tired" -> "im tired")
+   - synonym versions ("you're smart" -> "you're clever"), using the
+     hand-written groups in data/word_meanings.json
+4. Model comparison: try 5 different kinds of model, each with a few
+   settings, using cross-validation, and keep the best one.
+5. Test the winner on the hidden 20% it has never seen. This is the honest
+   accuracy number.
+6. Second-opinion check: measure how close real sentences and off-topic
+   sentences are to the training examples, to choose MIN_CLOSENESS.
+7. Retrain the winner on ALL the examples and save it.
 
-"All the examples" = intents.json + data/learned.json (sentences Eidith
-learned while talking), so running this never erases what she learned.
+"All the examples" = intents.json + learned.json (learned while talking)
++ every question in the knowledge files (as the "trivia" intent).
 
 Outputs: models/intent_model.joblib, models/best_settings.json,
 reports/training_report.txt, reports/confusion_matrix.png (if matplotlib
 is installed).
 
 The learner (learner.py) and review.py use train_final_model() to retrain
-quickly with the saved best settings, skipping the slow grid search.
+quickly with the saved best settings, skipping the slow comparison.
 """
 import json
 import os
+import random
 import re
 from collections import Counter
 
 import joblib
+import numpy as np
+from sklearn.base import clone
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, train_test_split
+from sklearn.naive_bayes import ComplementNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import FeatureUnion, Pipeline
+from sklearn.svm import LinearSVC
 
 import config
+from features import MeaningFeatures
 from storage import load_json, save_json
 
 # Intents whose replies are built in code, so they may have an empty "replies" list
 CODE_REPLY_INTENTS = {"name", "about_me"}
 
-# Settings the grid search tries. Every combination is tested.
-SETTINGS_TO_TRY = {
-    "classifier__C": [10, 30, 100],                       # how strongly to fit the data
-    "features__chars__ngram_range": [(2, 4), (2, 5)],     # size of character chunks
+# The 5 kinds of model we compare, and the settings tried for each.
+# All of them learn from the same numbers (TF-IDF + meaning features).
+CANDIDATE_MODELS = {
+    # Draws dividing lines between intents; gives a probability for each
+    "logistic_regression": (LogisticRegression(max_iter=3000), {"C": [10, 30]}),
+    # Support vector machine: finds the dividing lines with the widest gaps.
+    # "Calibrated" wraps it so it can also give probabilities.
+    "svm": (CalibratedClassifierCV(LinearSVC(), cv=3), {"estimator__C": [0.3, 1.0]}),
+    # Naive Bayes: counts how often each word appears in each intent
+    "naive_bayes": (ComplementNB(), {"alpha": [0.1, 0.3]}),
+    # k-nearest neighbors: finds the k most similar training sentences and lets them vote
+    "nearest_neighbors": (KNeighborsClassifier(metric="cosine", weights="distance"), {"n_neighbors": [3, 7]}),
+    # A small neural network: one hidden layer of 128 "neurons", trained by us
+    "neural_network": (MLPClassifier(hidden_layer_sizes=(128,), max_iter=60, random_state=config.RANDOM_SEED),
+                       {"alpha": [1e-3]}),
 }
+
+# Off-topic sentences, NOT in the training data, used to check the second
+# opinion: a good MIN_CLOSENESS keeps real sentences and rejects these.
+OFF_TOPIC_CHECK = [
+    "who is the president of iraq", "how do i fix my car", "do cats dream", "what should i cook tonight",
+    "my cat is sick", "can you fly", "who is the best football player", "i love the rain",
+    "how much does a car cost", "what is quantum physics", "my brother is annoying", "the bus was late today",
+    "i need new shoes", "should i buy an iphone", "how do i learn guitar", "where is the nearest hospital",
+    "my phone is broken", "i watched a movie yesterday", "can you drive a car", "what's the price of gold",
+    "how tall is messi", "i am going to the market", "my mom made dinner", "the internet is slow today",
+    "what is the meaning of life",
+]
 
 
 # ---------- 1. Load and check the data ----------
@@ -78,6 +114,9 @@ def check_intents(data):
         follow_up = intent.get("follow_up")
         if follow_up and follow_up["yes"] not in tags:
             problems.append(f"'{tag}' follow-up points to unknown intent '{follow_up['yes']}'")
+        for expected in intent.get("expect_next", []):
+            if expected not in tags:
+                problems.append(f"'{tag}' expect_next has unknown intent '{expected}'")
         for pattern in intent["patterns"]:
             key = pattern.lower().strip()
             if key in owner and owner[key] != tag:
@@ -93,7 +132,7 @@ def check_intents(data):
 
 def get_examples(data):
     """Return two lists: sentences and their intent tags.
-    Includes sentences learned in conversation (data/learned.json)."""
+    Includes trivia questions and sentences learned in conversation."""
     sentences, tags = [], []
     for intent in data["intents"]:
         for pattern in intent["patterns"]:
@@ -102,6 +141,18 @@ def get_examples(data):
 
     known_tags = {intent["tag"] for intent in data["intents"]}
     already = {s.lower() for s in sentences}
+
+    # Every trivia question Eidith can answer is also an example of the
+    # "trivia" intent, so the classifier learns what a trivia question LOOKS
+    # like ("what is the X", "who invented X") and doesn't mistake "what is
+    # the moon" for "what is the time".
+    trivia = load_json(config.KNOWLEDGE_FILE, []) + load_json(config.TAUGHT_KNOWLEDGE_FILE, [])
+    for entry in trivia:
+        for question in entry["questions"]:
+            if question.lower() not in already:
+                sentences.append(question)
+                tags.append("trivia")
+                already.add(question.lower())
     for example in load_json(config.LEARNED_FILE, []):
         text, tag = example["text"], example["tag"]
         if tag in known_tags and text.lower() not in already:   # skip removed intents / duplicates
@@ -124,12 +175,30 @@ def typo_versions(sentence):
     return list(versions)
 
 
+def synonym_versions(sentence, groups, rng, limit=2):
+    """'you're smart' -> ["you're clever", "you're genius"] using the synonym groups."""
+    versions = []
+    for group in groups:
+        for word in group:
+            if re.search(rf"\b{word}\b", sentence):
+                others = [w for w in group if w != word]
+                for other in rng.sample(others, min(limit, len(others))):
+                    versions.append(re.sub(rf"\b{word}\b", other, sentence))
+                break
+    return versions[:limit]
+
+
 def augment(sentences, tags):
-    """Add typo versions. `groups` remembers which original each one came from."""
+    """Add typo and synonym versions. `groups` remembers which original each
+    one came from, so cross-validation keeps them together."""
+    synonyms = load_json(config.WORD_MEANINGS_FILE, {}).get("synonyms", [])
+    rng = random.Random(config.RANDOM_SEED)
     new_sentences, new_tags, groups = [], [], []
     for i, (sentence, tag) in enumerate(zip(sentences, tags)):
-        variants = [sentence] + (typo_versions(sentence) if config.AUGMENT else [])
-        for variant in variants:
+        variants = [sentence]
+        if config.AUGMENT:
+            variants += typo_versions(sentence) + synonym_versions(sentence, synonyms, rng)
+        for variant in dict.fromkeys(variants):   # drop duplicates, keep order
             new_sentences.append(variant)
             new_tags.append(tag)
             groups.append(i)
@@ -138,21 +207,23 @@ def augment(sentences, tags):
 
 # ---------- 3. The model ----------
 
-def build_model():
+def build_model(model_name="logistic_regression", params=None):
     """
     A pipeline of two steps:
-    1. TF-IDF turns a sentence into numbers, two ways:
-       - words and word pairs ("how are", "are you") capture meaning
-       - character chunks ("hel", "ell", "llo") so typos still match
-    2. Logistic regression learns which numbers go with which intent,
-       and gives a probability for each intent.
+    1. Features: turn a sentence into numbers, three ways:
+       - words and word pairs ("how are", "are you"), TF-IDF weighted
+       - character chunks ("hel", "ell", "llo"), so typos still match
+       - meaning: how many positive / negative words (features.py)
+    2. A classifier (one of CANDIDATE_MODELS) learns which numbers go with
+       which intent, and gives a probability for each intent.
     """
     words = TfidfVectorizer(analyzer="word", ngram_range=(1, 2),
                             token_pattern=r"(?u)\b\w+\b", sublinear_tf=True)
     chars = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), sublinear_tf=True)
+    classifier = clone(CANDIDATE_MODELS[model_name][0]).set_params(**(params or {}))
     return Pipeline([
-        ("features", FeatureUnion([("words", words), ("chars", chars)])),
-        ("classifier", LogisticRegression(C=10, max_iter=3000)),
+        ("features", FeatureUnion([("words", words), ("chars", chars), ("meaning", MeaningFeatures())])),
+        ("classifier", classifier),
     ])
 
 
@@ -165,42 +236,58 @@ def save_model(model):
 
 
 def load_best_settings():
-    """Settings chosen by the last grid search (JSON stores tuples as lists)."""
+    """The model kind + settings chosen by the last comparison."""
     settings = load_json(config.BEST_SETTINGS_FILE, {})
-    return {key: tuple(value) if isinstance(value, list) else value
-            for key, value in settings.items()}
+    if "model" not in settings:      # old format, or no comparison run yet
+        return "logistic_regression", {"C": settings.get("classifier__C", 10)}
+    return settings["model"], settings["params"]
 
 
 def train_final_model():
-    """Train on ALL examples (+ typo versions) with the best known settings, and save.
-    Takes a few seconds, so Eidith can do it in the background while talking."""
+    """Train on ALL examples (+ augmented versions) with the best known model, and save.
+    Fast enough that Eidith can do it in the background while talking."""
     sentences, tags = get_examples(load_intents())
     all_x, all_y, _ = augment(sentences, tags)
-    model = build_model().set_params(**load_best_settings())
+    model = build_model(*load_best_settings())
     model.fit(all_x, all_y)
     save_model(model)
     return model
 
 
-def find_best_settings(sentences, tags, groups):
+def compare_models(sentences, tags, groups):
     """
-    Grid search: train and score the model for every combination in
-    SETTINGS_TO_TRY using cross-validation.
-    StratifiedGroupKFold keeps a sentence and its typo versions in the same
-    fold. Otherwise the model would be "tested" on a near-copy of a sentence
-    it trained on, and the score would look better than it really is.
+    Try every model in CANDIDATE_MODELS with each of its settings, using
+    5-fold cross-validation. StratifiedGroupKFold keeps a sentence and its
+    augmented versions in the same fold; otherwise the model would be
+    "tested" on near-copies of sentences it trained on.
     """
-    folds = StratifiedGroupKFold(n_splits=config.CV_FOLDS, shuffle=True,
-                                 random_state=config.RANDOM_SEED)
-    search = GridSearchCV(build_model(), SETTINGS_TO_TRY, cv=folds, n_jobs=-1)
+    grid = []
+    for name, (model, settings) in CANDIDATE_MODELS.items():
+        grid.append({"classifier": [model], **{f"classifier__{k}": v for k, v in settings.items()}})
+    folds = StratifiedGroupKFold(n_splits=config.CV_FOLDS, shuffle=True, random_state=config.RANDOM_SEED)
+    search = GridSearchCV(build_model(), grid, cv=folds, n_jobs=-1)
     search.fit(sentences, tags, groups=groups)
     return search
 
 
-# ---------- 4. Reporting ----------
+def model_name_of(classifier):
+    for name, (model, _) in CANDIDATE_MODELS.items():
+        if type(model) is type(classifier):
+            return name
+    return type(classifier).__name__
+
+
+# ---------- 4. Second-opinion check ----------
+
+def closeness(model, examples, sentences):
+    """For each sentence: similarity to the MOST similar training example (0..1)."""
+    features = model.named_steps["features"]
+    return cosine_similarity(features.transform(sentences), features.transform(examples)).max(axis=1)
+
+
+# ---------- 5. Reporting ----------
 
 def most_confused(tags, predictions, top=8):
-    """List the intent pairs the model mixes up most often."""
     pairs = Counter((t, p) for t, p in zip(tags, predictions) if t != p)
     return pairs.most_common(top)
 
@@ -214,9 +301,8 @@ def save_confusion_chart(tags, predictions, labels):
     except ImportError:
         print("(Install matplotlib to also get a confusion matrix chart.)")
         return
-
     matrix = confusion_matrix(tags, predictions, labels=labels)
-    fig, ax = plt.subplots(figsize=(14, 14))
+    fig, ax = plt.subplots(figsize=(15, 15))
     ConfusionMatrixDisplay(matrix, display_labels=labels).plot(
         ax=ax, xticks_rotation=90, colorbar=False, cmap="Blues")
     ax.set_title("Eidith: which intent was predicted for each true intent (test set)")
@@ -235,27 +321,67 @@ def main():
 
     # Hide 20% of the ORIGINAL sentences as a final test (before augmenting!)
     train_x, test_x, train_y, test_y = train_test_split(
-        sentences, tags, test_size=config.TEST_SIZE, stratify=tags,
-        random_state=config.RANDOM_SEED)
+        sentences, tags, test_size=config.TEST_SIZE, stratify=tags, random_state=config.RANDOM_SEED)
     aug_x, aug_y, groups = augment(train_x, train_y)
-    print(f"Training on {len(aug_x)} sentences (with typo versions), testing on {len(test_x)}.")
+    print(f"Training on {len(aug_x)} sentences (with typo + synonym versions), testing on {len(test_x)}.")
 
-    print("Searching for the best settings...")
-    search = find_best_settings(aug_x, aug_y, groups)
-    predictions = search.best_estimator_.predict(test_x)
+    print("Comparing 5 kinds of model (this takes a few minutes)...")
+    search = compare_models(aug_x, aug_y, groups)
+    best = search.best_estimator_
+    predictions = best.predict(test_x)
     test_accuracy = accuracy_score(test_y, predictions)
+
+    winner = model_name_of(search.best_params_["classifier"])
+    winner_params = {k.replace("classifier__", ""): v for k, v in search.best_params_.items() if k != "classifier"}
+
+    # Best cross-validation score for each kind of model
+    per_model = {}
+    for params, score in zip(search.cv_results_["params"], search.cv_results_["mean_test_score"]):
+        name = model_name_of(params["classifier"])
+        settings = {k.replace("classifier__", ""): v for k, v in params.items() if k != "classifier"}
+        if score > per_model.get(name, (0, None))[0]:
+            per_model[name] = (score, settings)
+
+    # Second opinion: with the brain's rule, how many real (test) sentences get
+    # answered right / wrong, and how many off-topic ones slip through?
+    real = closeness(best, train_x, test_x)
+    off = closeness(best, train_x, OFF_TOPIC_CHECK)
+    real_conf = best.predict_proba(test_x).max(axis=1)
+    off_conf = best.predict_proba(OFF_TOPIC_CHECK).max(axis=1)
+    # A "trivia" guess can't give a wrong answer: the knowledge base double-checks it
+    off_not_trivia = best.predict(OFF_TOPIC_CHECK) != "trivia"
+    correct = predictions == np.array(test_y)
+
+    def trusted(conf, close, min_closeness):
+        return (conf >= config.TRUST_CONFIDENCE) | ((conf >= config.CONFIDENCE_THRESHOLD) & (close >= min_closeness))
 
     lines = [
         "=== Eidith training report ===",
         f"Examples: {len(sentences)} sentences, {len(set(tags))} intents",
-        f"Best settings: {search.best_params_}",
-        f"Cross-validation accuracy (training part): {search.best_score_:.1%}",
-        f"TEST accuracy (sentences never seen in training): {test_accuracy:.1%}",
         "",
-        "All settings tried:",
+        "Model comparison (cross-validation accuracy, best setting of each):",
     ]
-    for params, score in zip(search.cv_results_["params"], search.cv_results_["mean_test_score"]):
-        lines.append(f"  {score:.1%}  {params}")
+    for name, (score, settings) in sorted(per_model.items(), key=lambda kv: -kv[1][0]):
+        mark = "  <- WINNER" if name == winner else ""
+        lines.append(f"  {score:.1%}  {name:20s} {settings}{mark}")
+    lines += [
+        "",
+        f"TEST accuracy of the winner (sentences never seen in training): {test_accuracy:.1%}",
+        "",
+        "Second opinion (closeness = similarity to the nearest training example):",
+        f"  real test sentences: median closeness {np.median(real):.2f}",
+        f"  off-topic sentences: median closeness {np.median(off):.2f}",
+        f"  Rule: trust if confidence >= {config.TRUST_CONFIDENCE}, or confidence >= "
+        f"{config.CONFIDENCE_THRESHOLD} AND closeness >= MIN_CLOSENESS",
+        "  MIN_CLOSENESS -> real: answered right / answered wrong / not answered"
+        " | off-topic answered with a wrong intent (trivia guesses don't count)",
+    ]
+    for threshold in (0.0, 0.45, 0.50, 0.55, 0.60, 0.65):
+        ok = trusted(real_conf, real, threshold)
+        off_answered = trusted(off_conf, off, threshold) & off_not_trivia
+        mark = "  <- config.py" if abs(threshold - config.MIN_CLOSENESS) < 1e-9 else ""
+        lines.append(f"    {threshold:.2f}  ->  {np.mean(ok & correct):.0%} / {np.mean(ok & ~correct):.0%} / "
+                     f"{np.mean(~ok):.0%}  |  {np.mean(off_answered):.0%}{mark}")
     lines += ["", "Per-intent results on the test set:",
               classification_report(test_y, predictions, zero_division=0),
               "Most confused intent pairs (true -> predicted):"]
@@ -268,16 +394,15 @@ def main():
 
     report = "\n".join(lines)
     print("\n" + report)
-
     config.REPORTS_DIR.mkdir(exist_ok=True)
     (config.REPORTS_DIR / "training_report.txt").write_text(report, encoding="utf-8")
     save_confusion_chart(test_y, predictions, labels=sorted(set(tags)))
 
-    # Final model: best settings, trained on ALL examples (+ typo versions)
+    # Final model: the winner, trained on ALL examples (+ augmented versions)
     config.MODELS_DIR.mkdir(exist_ok=True)
-    save_json(config.BEST_SETTINGS_FILE, search.best_params_)
+    save_json(config.BEST_SETTINGS_FILE, {"model": winner, "params": winner_params})
     train_final_model()
-    print(f"\nSaved trained model to {config.MODEL_FILE}")
+    print(f"\nWinner: {winner}. Saved trained model to {config.MODEL_FILE}")
 
 
 if __name__ == "__main__":

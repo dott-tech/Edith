@@ -1,7 +1,6 @@
 {
-  "classifier__C": 30,
-  "features__chars__ngram_range": [
-    2,
-    4
-  ]
+  "model": "logistic_regression",
+  "params": {
+    "C": 30
+  }
 }

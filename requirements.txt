@@ -26,6 +26,8 @@ nltk>=3.8          # reads WordNet
 faster-whisper>=1.0
 scipy>=1.10        # resampling for mics that can't record at 16 kHz
 
+# Phase 4: face (draws the eyes and mouth; on the Pi it uses the screen via HDMI)
+pygame-ce>=2.5
+
 # Added in later phases:
-# pygame           (phase 4: face)
 # opencv-contrib-python, mediapipe   (phase 6: camera)

@@ -180,3 +180,12 @@ DEBUG = True                        # show [intent, confidence] after each reply
 # and waits for the next person. (Phase 5's sleep mode builds on this.)
 IDLE_TIMEOUT_SECONDS = 120
 QUIT_WORDS = ["quit", "exit"]       # typing one of these closes the program
+
+# ---------- Face (phase 4: face.py) ----------
+FACE_ENABLED = True                 # needs pygame-ce and a screen; Eidith works without it
+FACE_FULLSCREEN = False             # True on the Pi's screen; F11 switches while running
+FACE_SIZE = (800, 480)              # window size (800x480 = the common Pi touchscreen)
+FACE_FPS = 30                       # frames per second (voice.level() also changes 30 times a second)
+FACE_COLOR = (0, 190, 255)          # electric blue, her favorite color
+FACE_SUBTITLES = True               # show what she says (and what she heard) under the face
+FACE_HOLD_SECONDS = 4.0             # how long an expression stays after she finishes talking

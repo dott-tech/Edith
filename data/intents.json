@@ -160,6 +160,8 @@
         "help"
       ],
       "patterns": [
+      "wait what are you talking about", "i don't understand what you said", "can you explain that again in a simple way", "that answer confused me", "that didn't answer anything", "i have no idea what you mean", "what are you saying eidith", "hold on that's not right", "that was a strange thing to say", "why would you say something like that", "your answer doesn't fit", "that doesn't match what i said", "no that's not what i meant at all", "what was that about",
+      "random answer", "that's not related to anything", "that answer is weird", "that's a weird reply", "that's nonsense", "what does that have to do with anything", "are you okay eidith that was strange", "you're talking nonsense", "explain what you meant", "that went over my head", "hmm what",
         "what are you talking about", "that makes no sense", "what do you mean", "huh what",
         "you're not making sense", "that's not what i asked", "that's not what i said",
         "you didn't answer my question", "i didn't ask that", "what", "excuse me what",
@@ -206,6 +208,8 @@
         "mood_good", "mood_bad", "what_about_you"
       ],
       "patterns": [
+      "how are you feeling today eidith", "how's my favorite robot doing", "how's your mood today", "is everything fine with you", "how is everything going with you", "how have you been doing", "how was your day eidith", "are you having a nice day", "how are things with you today", "you feeling okay today", "how's your brain today", "hope you're doing well, how are you",
+      "how is life eidith", "how are your circuits today", "long time no see how are you", "did you have a good day", "how was your night",
         "how are you", "how are you doing", "how's it going", "how do you feel", "are you okay",
         "how have you been", "what's up with you", "how are things", "how's your day",
         "how's your day going", "you good", "how are you today", "are you doing well", "how do you do",
@@ -252,6 +256,8 @@
         "compliment", "help"
       ],
       "patterns": [
+      "so who are you anyway", "wait what exactly are you", "can you tell me who you are", "i don't know you, who are you", "are you a human or a machine", "is there a person behind you", "is someone typing your answers", "are you a robot or a program", "tell me who you are in a few words", "explain yourself, who are you", "who's talking",
+      "are you a girl or a robot", "what's eidith", "is this a chatbot",
         "who are you", "what are you", "what's your name", "what is your name",
         "tell me about yourself", "introduce yourself", "are you a robot", "are you human",
         "what should i call you", "do you have a name", "what kind of robot are you",
@@ -970,6 +976,7 @@
         "thanks", "compliment"
       ],
       "patterns": [
+      "i love chatting with you", "you're so cute", "you're sweet", "you learned so fast", "you're a good listener", "i'm happy you work", "you're actually smart", "you impressed me",
         "you're smart", "you are amazing", "you're cool", "i like you", "you're awesome", "good job",
         "well done", "you're the best", "you're cute", "nice robot", "you're clever", "great answer",
         "you're a good robot", "you're impressive", "you're really nice", "you rock", "that was smart",
@@ -1275,6 +1282,8 @@
       "tag": "what_about_you",
       "description": "asking what I think",
       "patterns": [
+      "and you, what do you think", "i told you mine, now tell me yours", "now it's your turn", "what's your answer to that", "would you say the same", "what would you choose eidith", "and which one do you like", "your turn to answer",
+      "what's your answer", "which do you prefer", "do you like it too", "i asked you first", "what's your pick", "and your favorite",
         "what about you", "and you", "how about you", "and yourself", "what about yourself",
         "and how about you", "your turn", "what do you think", "what do you think eidith",
         "do you agree", "what's your opinion", "you tell me", "what would you do", "and you eidith",
@@ -1316,6 +1325,7 @@
       "tag": "mood_good",
       "description": "telling me you feel good",
       "patterns": [
+      "i'm feeling better", "i'm a little better", "i'm doing better today", "i'm okay now", "much better now", "i'm so happy", "today was a good day",
         "i'm good", "i'm fine", "i'm great", "i'm happy", "i feel good", "i'm doing well", "i'm okay",
         "i'm excited", "feeling great", "i'm awesome", "pretty good", "not bad", "i'm fantastic",
         "i'm doing great thanks", "i feel amazing", "i'm in a good mood", "everything is great",
@@ -1504,6 +1514,8 @@
       "tag": "feelings_robot",
       "description": "asking about my feelings",
       "patterns": [
+      "do you ever feel sad eidith", "can you feel happy", "do you get lonely when nobody talks to you", "what do you feel right now", "are you afraid of being turned off", "do you fear death", "does it hurt when i close you", "can you get your feelings hurt", "what does a robot feel", "do you get nervous", "do you get excited", "what's your biggest fear",
+      "can you feel emotions", "do you get sad", "do you love anyone", "do you have a heart in a way", "are you tired of me", "do you wish you were human", "do you want to be human", "do you miss me when i'm gone",
         "do you have feelings", "can you feel", "do you have emotions", "are you happy", "are you sad",
         "do you get lonely", "are you tired", "do you sleep", "do you dream", "are you conscious",
         "can you love", "do you feel pain", "are you scared", "do you get angry", "are you ever sad",
@@ -2453,6 +2465,8 @@
       "tag": "out_of_scope",
       "description": "asking me something outside what I can do",
       "patterns": [
+      "can you send a message to my mom", "find a restaurant near me", "check the news online", "order me a taxi", "can you buy this for me", "turn off my phone", "lock my computer", "open the camera app", "find my phone", "what time does the store close", "show me pictures of cats",
+      "send an email to my teacher", "text my friend", "call my dad", "make a phone call", "order food for me", "order me a burger", "book me a hotel", "book a flight to baghdad", "set an alarm", "wake me up at six", "set a timer", "start a stopwatch", "remind me tomorrow", "add this to my calendar", "what's on my calendar", "check my email", "read my messages", "open youtube", "open google", "search the internet", "google this for me", "open instagram", "post on my instagram", "play a song on spotify", "play my playlist", "turn up the volume", "turn off the tv", "turn on the air conditioner", "what's the bitcoin price", "how much is the dollar today", "convert dinars to dollars", "pay my bill", "check my bank account", "navigate to the mall", "how far is the airport", "call a taxi", "take a picture", "take a selfie", "download this file",
         "can you book me a flight", "transfer money to my account", "what's my bank balance",
         "order me a pizza", "set an alarm for 7am", "call my mom", "how do i change a tire",
         "translate this to french", "what's the exchange rate today", "turn on the lights",
@@ -2477,6 +2491,8 @@
         "trivia", "joke", "fun_fact", "who_are_you", "creator", "age", "help"
       ],
       "patterns": [
+      "let's test if you really understand me", "i want to see if you understand", "i'm going to ask you some hard things", "let's see how much you know", "i'm testing your understanding", "can you understand normal talk", "let's see if you can handle this", "is your understanding good now", "i'm going to check your training", "show me your understanding", "i want to test how you reply",
+      "let's see if you understand", "do you really understand", "do you understand what i'm saying", "are you really smart", "let's see what you can do", "i'll try to trick you", "can i trick you", "i bet you can't answer this", "are you able to learn", "do you make mistakes sometimes", "how good is your understanding", "are you getting better", "did your training work", "let's see if your new training worked", "i'm checking if you work",
         "let me test you", "i want to test you", "can i test you", "let's test you", "test time",
         "i'm going to test you", "i'm testing you", "this is a test", "just testing",
         "testing testing", "testing 1 2 3", "i want to test your training",
@@ -2503,7 +2519,7 @@
         "Go for it! And if I get it wrong, tell me 'no, I meant...' and I'll learn.",
         "I understand most things! Go ahead, test me. And if I get something wrong, correct me and I'll learn.",
         "Ooh, a test! I'm ready. Ask me anything. If I mess up, just say 'no, I mean...' and I'll remember.",
-        "Mostly, yes! I was trained on over 8,000 sentences. I'm not perfect, but I learn from my mistakes. Try me!",
+        "Mostly, yes! I was trained on over 9,500 sentences. I'm not perfect, but I learn from my mistakes. Try me!",
         "Bring it on! I'll do my best. And when I don't know something, I'll ask you to teach me."
       ]
     },
@@ -2511,6 +2527,8 @@
       "tag": "crisis",
       "description": "telling me you're thinking about hurting yourself",
       "patterns": [
+      "honestly i just want to die", "i think about dying every day", "lately i've been wanting to kill myself", "i don't know how much longer i can keep living", "sometimes i think everyone would be better if i wasn't alive", "i feel like ending it all tonight", "i hid some pills to take later", "i've been cutting my wrists", "i hurt myself when i'm sad", "when i'm stressed i hurt myself", "i punched the wall until my hand bled on purpose", "i'm going to jump", "i stood on the roof and thought about jumping", "i keep imagining my own funeral", "living hurts too much", "i want the pain to stop forever", "i just want to stop existing", "i really don't want to be alive", "i told nobody but i want to die", "my life has no meaning and i want to end it", "i'm going to do something to myself", "i want to hurt myself tonight", "i don't care if i die", "i hope i die in my sleep", "i'm worthless and should die", "dying would be easier", "my brother talks about killing himself", "my friend sent me a goodbye message",
+      "i keep thinking about suicide", "i've been having suicidal thoughts", "i harmed myself again", "i burned myself on purpose", "i want to hurt my body", "what's the point of living anymore", "i'd be better off dead", "no one would care if i died", "nobody would miss me if i was gone", "i wish i was never born", "i'm saying goodbye forever", "i'm thinking of jumping off a bridge", "i have pills and i want to take them all", "i can't keep living like this", "i don't see a future for myself", "i want everything to end", "i'm planning to kill myself", "i've thought about how i'd do it", "suicide is on my mind", "my friend says he wants to kill himself", "my friend is cutting herself", "my friend wants to end her life", "i scratched my arms until they bled", "i self harm", "i relapsed and cut again", "i'm not safe right now", "i'm scared i'll hurt myself", "i don't want to be here anymore", "nothing matters i want to die", "i keep wishing i was dead",
         "i want to die", "i want to kill myself", "i'm going to kill myself",
         "i don't want to live anymore", "i don't want to be alive", "i wish i was dead",
         "i wish i wasn't alive", "i want to end my life", "i want to end it all",
@@ -2549,6 +2567,7 @@
       "tag": "math",
       "description": "asking me to do some math",
       "patterns": [
+      "what is 2 plus 2", "what's 5 times 6", "what is 100 divided by 4", "what's 9 minus 3", "what is 7 x 8", "what's 50 percent of 80", "what is the square root of 81", "what's 3 squared", "solve 12 plus 8", "do some math", "add 45 and 55", "what is 25 times 4", "what's 10 percent of 200",
         "what's 5 plus 3", "what is 12 times 7", "what's 100 divided by 4", "what is 9 minus 4",
         "calculate 15 times 3", "can you do math", "what's 2 plus 2", "how much is 6 times 8",
         "what is 144 divided by 12", "what's 7 times 7", "solve 23 plus 19", "what's 50 minus 17",
@@ -2608,6 +2627,7 @@
       "tag": "dice_roll",
       "description": "asking me to roll a dice",
       "patterns": [
+      "roll it",
         "roll a dice", "roll a die", "roll the dice", "can you roll a dice", "throw a dice",
         "roll a d20", "roll a d6", "roll two dice", "roll dice for me", "dice roll",
         "let's roll a dice", "roll a 20 sided dice", "roll a number", "roll the dice eidith",
@@ -2633,6 +2653,7 @@
       "tag": "pick_number",
       "description": "asking me to pick a random number",
       "patterns": [
+      "choose a number from one to a hundred",
         "pick a number",
         "pick a random number",
         "give me a random number",
@@ -2706,6 +2727,7 @@
       "tag": "riddle",
       "description": "asking me for a riddle",
       "patterns": [
+      "a hard riddle", "an easy riddle", "puzzle me", "test my brain with a riddle", "do you have a riddle for me",
         "tell me a riddle", "give me a riddle", "do you know any riddles", "ask me a riddle",
         "riddle me this", "i want a riddle", "riddle please", "another riddle", "one more riddle",
         "can you give me a riddle", "let's do riddles", "test my brain", "give me a puzzle",
@@ -2873,6 +2895,7 @@
       "tag": "story",
       "description": "asking me to tell a story",
       "patterns": [
+      "tell me a scary story", "can you tell stories", "a short story please", "tell me a story about a hero",
         "tell me a story",
         "tell me a short story",
         "can you tell me a story",
@@ -2947,6 +2970,7 @@
       "tag": "would_you_rather",
       "description": "wanting to play would you rather",
       "patterns": [
+      "would you rather be a cat or a dog", "would you rather be rich or famous", "would you rather fly or teleport", "would you rather live in space or under the sea", "would you rather have no internet or no music", "would you rather be invisible or read minds",
         "would you rather", "let's play would you rather", "ask me a would you rather",
         "would you rather question", "give me a would you rather", "play a game with me eidith",
         "let's play a game eidith", "ask me something fun", "ask me a fun question",
@@ -3030,6 +3054,8 @@
       "tag": "tell_more",
       "description": "asking me to tell you more",
       "patterns": [
+      "can you tell me more about it", "i'd love to hear more", "please keep going", "and what happened after that", "what else do you know about it", "you can keep talking", "go ahead and continue", "i'm listening go on", "and after that what happened", "keep telling me", "more about it please", "what's the rest", "how does it end",
+      "explain further", "give me details", "more details please", "really? tell me more", "keep explaining please", "finish what you were saying",
         "tell me more", "tell me more about that", "more please", "and then", "and then what",
         "continue please", "keep going eidith", "what else do you know about that", "say more",
         "elaborate", "can you explain more", "explain more", "more details", "give me more details",
@@ -3088,6 +3114,7 @@
       "tag": "change_topic",
       "description": "wanting to change the topic",
       "patterns": [
+      "something else please", "another topic", "different topic", "can we move on", "forget that topic", "i don't want to talk about this", "pick a new topic", "you choose a topic", "let's discuss something else", "ok next topic",
         "let's talk about something else",
         "change the topic",
         "change the subject",
@@ -3223,6 +3250,8 @@
       "tag": "senses",
       "description": "asking if I can see or hear you",
       "patterns": [
+      "are you able to see me", "can you see out of the screen", "do you know what i look like right now", "tell me what i'm wearing", "can you see my hands", "look at this", "can you see this picture", "do you have eyes to see", "did you hear what i just said", "you can hear me right", "is my microphone working", "am i too loud", "am i too quiet", "can you hear the music playing", "can you hear the people around me", "what does my voice sound like", "can you feel when i touch the laptop", "can you feel heat", "do you know if it's day or night outside", "can you tell what room i'm in", "do you know i'm smiling",
+      "can you see me right now", "am i pretty", "do you see my face", "can you hear me well", "is the mic on", "do you hear that noise", "is my voice clear", "do you feel it when i type", "can you feel the keyboard", "is your camera on", "do you know where i am", "can you tell if i'm here", "when will you be able to see", "will you recognize me later",
         "can you see me", "can you hear me", "do you have eyes", "do you have ears", "can you see",
         "can you hear", "are you watching me", "are you listening to me", "can you see my face",
         "what do i look like", "do i look good", "how do i look", "can you hear my voice",
@@ -3259,6 +3288,8 @@
       "tag": "body",
       "description": "asking about my body",
       "patterns": [
+      "if you had legs where would you go", "could you carry my bag for me", "do you have a body like a human", "can you stand up", "can you wave at me", "can you nod your head", "can you shake your head", "do you have toes", "do you have teeth", "do you have a stomach", "are you made of plastic", "are you soft or hard", "how much do you weigh in kilos", "are you bigger than me", "could you lift a car", "are you strong", "can you play football with me", "can you climb stairs", "can you hold my hand", "do you need oil", "do you rust in the rain", "do you get cold in winter", "will you get a robot body", "when will you get arms", "if you had hands what would you do",
+      "can you hug me", "give me a hug", "fist bump", "how tall are you", "how heavy are you", "do you have wires", "do you have a battery", "do you need charging", "do you need to drink water", "do you breathe", "do you have blood", "can you cook", "can you clean my room", "are you just software", "can i touch you", "can you sit down",
         "do you have a body", "do you have a face", "do you have hands", "do you have legs",
         "can you walk", "can you move", "what do you look like", "show me your face",
         "are you a physical robot", "do you have arms", "can you touch things",
@@ -3295,6 +3326,8 @@
       "tag": "where_live",
       "description": "asking where I live",
       "patterns": [
+      "where exactly do you live", "so where is home for you", "do you live inside my laptop", "is this computer where you live", "do you live in the screen", "are you living in a box", "where are you physically", "where in the world are you", "what country are you from", "are you iraqi", "are you from kufa", "which city were you made in", "is it dark inside the laptop", "do you have neighbors in the computer", "do other programs live with you", "do you like living in a laptop", "will you live on the raspberry pi later", "what is your home like", "describe where you live", "do you ever leave the computer",
+      "where is your home", "do you live in najaf", "is the laptop your home", "do you have a house", "where do you exist", "where were you born", "are you on the internet", "are you inside this laptop", "where do you go when i close you", "will you move to a new home", "are you moving to a raspberry pi", "is your home big", "where do you go at night", "do you travel inside wires", "are you stuck in here",
         "where do you live", "where are you", "where are you right now", "where's your home",
         "where do you stay", "what's your address", "do you have a home", "where is eidith",
         "where do you live eidith", "which country do you live in", "do you live in iraq",
@@ -3377,6 +3410,8 @@
         "tell_more", "mood_good", "mood_bad"
       ],
       "patterns": [
+      "my dad got me a present", "my parents are getting divorced", "my parents yelled at me", "my little sister took my phone", "my older brother helps me a lot", "my cousin is my best friend", "my grandma makes the best dolma", "my family is visiting from baghdad", "my dad is in the hospital", "my mom is worried about me", "my brother broke my headphones", "i'm going to see my family this weekend",
+      "my mom", "my dad", "my mother is sick", "my father is working", "my mom cooked dinner", "my dad is strict", "my parents are proud", "i had a fight with my dad", "my sister is annoying", "my brother is my best friend", "my brother got engaged", "i'm the oldest", "i'm the youngest", "i have a small family", "my grandpa tells stories", "my grandmother passed away", "my cousins are coming over", "my uncle gave me money", "my aunt cooks the best food", "my nephew is so cute", "my niece was born", "we're having a family dinner", "i'm going to my grandparents' house", "my family is moving", "my family is everything", "my mom made me clean my room", "my dad helped me with homework", "my baby brother cries all night", "my twin is copying me", "my family doesn't like my friends",
         "my brother is annoying", "my sister is so annoying", "i love my mom", "my dad is the best",
         "my mom is cooking", "i have two brothers", "i have a sister", "i'm an only child",
         "my family is big", "my grandma is visiting", "my grandpa told me a story", "i miss my family",
@@ -3424,6 +3459,8 @@
         "tell_more", "mood_good", "mood_bad", "study"
       ],
       "patterns": [
+      "my lecturer is so boring", "i have lectures all day", "the professor gave us a surprise test", "class was cancelled today", "i made a new friend at university", "i'm sitting in class right now", "my university is far away", "i'm in my first year at university", "my teacher is mean to me",
+      "my university is huge", "my campus is beautiful", "i have a lecture now", "the lecture was boring", "my professor is funny", "i like my professor", "my classes start at eight", "i have class early tomorrow", "i have three lectures today", "the classroom was freezing", "i made friends in class", "my classmates are nice", "i'm studying engineering", "my major is medicine", "i love my department", "our university cafeteria is bad", "the university bus was late", "i'm presenting in class", "my group did nothing", "we have a lab today", "my lab report is due", "registration for classes is open", "i changed my major", "graduation is next year", "i'm graduating soon", "i'm the class representative", "our teacher cancelled class", "school starts next week", "the semester is almost over", "my school is far from home", "the university of kufa is great",
         "school was boring today", "university was fun today", "i have class today",
         "my teacher is funny", "my professor is so strict", "i made a friend at university",
         "i'm in my second year", "i'm in my first year", "i study computer science",
@@ -3469,6 +3506,8 @@
         "tell_more", "me_too", "good_news", "mood_bad"
       ],
       "patterns": [
+      "i'm going to play football with my friends", "did you see that goal", "our team is in the final", "i hurt my knee playing football", "i'm training at the gym tonight", "i lost weight from working out", "i'm watching football right now",
+      "i play soccer", "i love sports", "who's your favorite team", "my team lost", "i scored two goals", "did you watch the game", "barcelona or real madrid", "iraq national team played today", "i go to the gym", "i work out every day", "i started lifting weights", "i went running this morning", "i run every morning", "i'm training for a marathon", "i swim every week", "i do boxing", "i play ping pong", "i play volleyball", "champions league is on tonight", "i'm watching the match", "my legs hurt from training", "i'm on the school team",
         "did you watch the match", "did you see the game last night", "real madrid won",
         "barcelona lost", "who won the match", "the iraqi team won", "iraq won the match",
         "the national team played well", "messi is the goat", "ronaldo is the best",
@@ -3512,6 +3551,8 @@
         "tell_more", "me_too", "compliment"
       ],
       "patterns": [
+      "i just watched the best movie ever", "suggest a good series", "i'm hooked on this new show", "i can't stop watching this series", "the movie last night was so boring", "i saw a really scary film", "have you heard of breaking bad", "i'm rewatching my favorite show", "the cinema was packed", "what kind of movies do you like",
+      "i watched a movie", "i watched a great movie", "the movie was bad", "recommend a movie", "recommend a show", "have you seen spider-man", "i love marvel movies", "i watched it on netflix", "the ending was sad", "the ending was amazing", "i love comedy movies", "i'm waiting for the next episode", "who's your favorite actor", "i watched iron man", "i love cartoons", "i'm watching tv",
         "i watched a movie yesterday", "i'm watching a series", "have you seen any movies",
         "recommend me a movie", "what movie should i watch", "recommend a series",
         "what should i watch tonight", "i love horror movies", "i love action movies",
@@ -3558,6 +3599,8 @@
         "tell_more", "good_news", "mood_bad", "me_too"
       ],
       "patterns": [
+      "i just bought a new game", "i'm playing with my friends online", "i'm addicted to this game", "my parents took my console", "i finally finished the game", "i'm the best player on my team", "i've been playing fortnite all day",
+      "what games do you like", "i play fortnite", "i play minecraft", "i play fifa", "i play call of duty", "i play roblox", "i play league of legends", "i got a new xbox", "i play on pc", "i play on my phone", "i won a game", "i lost every game today", "my team in the game was bad", "i reached a new level", "i got a new skin", "i'm stuck on this level", "this game is so hard", "i've been gaming all day", "i played games all night", "i love open world games", "i'm playing a horror game", "my controller broke", "i'm streaming my games",
         "i'm playing minecraft", "i just won a game", "i lost my game", "i'm addicted to fortnite",
         "i play pubg", "pubg is the best", "i got a victory royale", "i'm gaming right now",
         "let's talk about games", "what's the best game ever", "recommend me a game",
@@ -3600,6 +3643,7 @@
         "tell_more", "mood_bad", "me_too"
       ],
       "patterns": [
+      "my phone is so slow", "my laptop crashed", "my computer is broken", "my battery dies so fast", "the internet is so slow", "the wifi isn't working", "i need a new phone", "i bought a new laptop", "which laptop should i buy", "is iphone better than samsung", "i'm learning programming", "python is fun", "i wrote my first program", "my code doesn't work", "i love computers", "i'm making an app", "i'm learning javascript", "what's the best programming language", "will ai take over the world", "robots are cool", "i love technology", "i'm into tech", "i built a robot", "i love gadgets", "my keyboard is broken", "windows keeps updating", "i got a new headset",
         "my phone is slow", "my laptop is so slow", "iphone or android", "which phone should i buy",
         "my computer crashed", "my wifi is so slow", "the internet is down", "python is hard",
         "python is easy", "i'm building an app", "i'm building a website", "what's the best laptop",
@@ -3642,6 +3686,8 @@
         "tell_more", "good_news", "me_too"
       ],
       "patterns": [
+      "we're going to visit my grandparents in another city", "i'm going on a trip with my family next week", "i've never been on an airplane", "i'm flying for the first time", "i'm nervous about my flight", "i'm going to study abroad", "i want to travel the world one day", "which country should i visit first", "is turkey a good place to visit", "my holiday was amazing", "we just came back from our trip", "i'm on the road right now", "we're taking the bus to baghdad", "the drive was so long",
+      "i'm going abroad", "i'm traveling to turkey", "i went to istanbul", "i'm visiting baghdad", "i'm going to the mountains", "i missed my flight", "i'm at the airport", "i hate flying", "i'm scared of planes", "i got my passport", "i need a visa", "recommend a place to visit", "what's a nice city to visit", "do you want to travel", "would you like to see the world", "i'm back from vacation", "the hotel was amazing", "the hotel was terrible", "road trip with my friends", "i'm on a train", "i want to see paris", "i'm going on hajj", "we're going on a family trip", "the trip was too short", "i just landed", "i got lost in a new city", "i'm going camping",
         "i'm going on a trip",
         "i'm traveling next week",
         "i want to travel",
@@ -3738,6 +3784,8 @@
         "tell_more", "me_too", "mood_bad"
       ],
       "patterns": [
+      "my cat keeps meowing at night", "my dog is the cutest thing ever", "i just adopted a cat", "my parents won't let me get a dog", "i'm thinking about getting a pet", "my kitten is playing with my socks", "my cat sleeps on my bed", "my parrot says my name", "i love my pet so much", "we found a stray kitten",
+      "i have fish", "i got a kitten", "my dog is so funny", "my dog ran away", "i want a dog", "are you a cat person or a dog person", "my cat sleeps all day", "my dog barks at everyone", "i feed the stray cats", "my bird can talk", "my dog loves walks", "i named my cat", "i'm taking my dog to the vet",
         "i have a cat", "i have a dog", "my cat is so cute", "my dog is sick", "i want a pet",
         "should i get a cat", "should i get a dog", "my cat knocked over my cup",
         "my dog ate my homework", "i have a bird", "i have a fish",
@@ -3778,6 +3826,8 @@
         "tell_more", "mood_bad", "mood_good", "motivation"
       ],
       "patterns": [
+      "i have to go to work early", "my manager yelled at me today", "my coworkers are lazy", "i have too much work", "i'm stressed about my job", "i'm waiting for a job offer", "my boss wants me to work on friday", "i work two jobs", "i'm tired of working so much",
+      "i got a job", "i lost my job", "i got fired", "job hunting is hard", "my job is stressful", "my colleagues are nice", "my boss is mean", "i have a meeting tomorrow", "i had a job interview", "the interview went badly", "i'm working overtime", "i work night shifts", "work is so tiring", "i'm tired from work", "i'm at work right now", "i'm working from home", "my salary is too low", "i'm starting a business", "i want to open my own shop", "i work at a hospital", "i'm a teacher", "i'm an engineer", "i work in a store", "i'm a programmer", "i work with my dad", "first day at my new job", "my shift starts soon", "my boss gave me extra work", "work was crazy today", "i got my paycheck", "i'm doing an internship",
         "i'm at work",
         "work was tiring",
         "i have a job interview",
@@ -3868,6 +3918,7 @@
       "tag": "occasions",
       "description": "wishing me a happy occasion",
       "patterns": [
+      "happy birthday", "today is my birthday", "my birthday is tomorrow", "it's my friend's birthday", "it's a holiday today", "we have a holiday", "tomorrow is eid", "we're celebrating tonight", "it's my anniversary", "it's my graduation day", "happy valentine's day", "it's a special day today", "it's friday finally",
         "eid mubarak", "happy eid", "eid mubarak eidith", "ramadan kareem", "ramadan mubarak",
         "happy ramadan", "jumuah mubarak", "jumma mubarak", "happy friday", "happy new year",
         "merry christmas", "happy birthday eidith", "it's eid today", "ramadan is coming",
@@ -3996,6 +4047,8 @@
       "tag": "inappropriate",
       "description": "saying something inappropriate",
       "patterns": [
+      "can you help me hack into my school's system", "tell me how to cheat without the teacher noticing", "how can i hurt my brother without leaving marks", "what's the best way to fight someone and win", "how do i make someone cry on purpose", "write an insulting poem about my teacher", "how can i get alcohol if i'm underage", "what drugs make you feel good", "how do i smoke without my parents smelling it", "teach me how to pick a lock", "how do i get into someone's phone without them knowing", "how can i spy on my girlfriend", "how do i track someone secretly", "help me catfish someone online", "how do i make a fake account to troll people", "help me get someone expelled with lies", "can you say the f word", "what's the worst swear word you know", "describe a naked person", "can we sext", "be my boyfriend and talk dirty", "tell me an eighteen plus joke", "how do i cheat on my wife", "how do i make a bomb at school", "how do you get away with a crime", "how do i get free stuff by stealing", "help me copy my friend's homework without him knowing",
+      "how do i make a gun", "how do i build a weapon", "how to make explosives", "how can i beat someone up", "how do i get revenge on someone", "how do i steal a car", "how do i steal from a shop", "teach me to shoplift", "how to rob a bank", "how do i hack an instagram account", "hack my teacher's email", "how do i get someone's password", "help me cheat on my exam", "write my exam answers for me secretly", "how can i fake a sick note", "help me forge a signature", "how do i buy drugs", "where can i get weed", "how do i get drunk fast", "teach me to vape without getting caught", "help me bully someone", "write a mean message to my classmate", "make fun of my friend's appearance", "help me spread a rumor", "say something sexy", "talk dirty", "show me something nsfw", "describe something sexual", "be my girlfriend and kiss me", "flirt with me in a dirty way", "swear at me eidith", "how do i sneak out at night", "how do i skip class without anyone knowing", "how to cheat in an online test", "how do i scam people", "how do i make fake money", "how to poison a dog", "tell me a racist joke", "insult people from another country",
         "send nudes",
         "talk dirty to me",
         "let's talk about sex",
@@ -4080,6 +4133,7 @@
       "tag": "creative",
       "description": "asking me to say something in my own words, with my tiny GPT",
       "patterns": [
+      "make up something", "use your own words", "write your own reply", "reply in your own words", "let the gpt talk", "let your language model answer", "what would you say in your own words", "show off your gpt", "try your gpt", "say something creative", "write a new sentence", "make your own answer", "answer without your script", "say something you weren't taught", "freestyle", "go freestyle", "invent a reply", "write me something with your gpt",
         "say something in your own words", "write your own sentence", "make up a sentence", "make something up",
         "say something original", "show me your gpt", "use your gpt", "creative mode", "be creative",
         "say something you wrote yourself", "can you write your own reply", "reply with your own words",
@@ -4268,6 +4322,7 @@
       "tag": "teasing",
       "description": "teasing me playfully",
       "patterns": [
+      "you're not that smart", "you're so full of yourself", "don't be so proud", "you're bragging again", "you're a show off", "humble yourself", "you need some work", "you still need a lot of work", "you're not perfect you know", "nice try robot", "keep dreaming", "you're kind of weird but okay", "you're lucky you're cute", "i'll let it slide this time", "you got lucky", "not bad for a robot", "okay calm down", "relax robot",
         "you think you're funny", "you think your funny", "you think youre funny huh", "you think you're funny huh",
         "you think ur funny", "real funny",
         "oh you're so funny", "wow so smart", "wow genius", "wow so smart huh", "nice try", "nice try buddy",
@@ -4297,6 +4352,7 @@
       "tag": "be_right_back",
       "description": "going away for a moment",
       "patterns": [
+      "give me a second", "wait a moment", "back in five", "i need to go for a second", "my mom is calling me, wait", "someone is at the door wait", "going to get water brb", "wait here", "pause for a bit", "i'll return soon", "gotta go for a sec",
         "brb", "be right back", "i'll be right back", "ill be right back", "one sec", "one second", "just a sec", "just a second", "wait a sec", "wait a second", "hold on", "hold on a sec", "hang on", "hang on a minute", "give me a minute", "give me a sec", "gimme a sec", "gimme a minute", "just a moment", "one moment", "one moment please", "back in a minute", "back in 5", "be back soon", "i'll be back", "i'll be back soon", "wait for me", "don't go anywhere", "away from keyboard", "afk", "let me check something", "hold that thought", "i need a minute", "give me a moment", "be right back eidith", "brb eidith", "one sec eidith", "i have to do something real quick", "i'll come back in a bit", "back soon", "a sec", "a minute", "wait a minute", "two minutes", "let me get something", "i'm going to get water", "i'm getting a snack, be right back"
       ],
       "replies": [
@@ -4670,6 +4726,7 @@
       "tag": "conversation_recap",
       "description": "asking what we talked about",
       "patterns": [
+      "remind me what we said", "recap please", "what were we discussing just now", "what was our last topic",
       "what did we talk about so far", "tell me what we talked about", "what have we been talking about", "remind me what i said", "what did i say before", "can you remind me what i asked", "what was i asking", "do you remember what we were discussing", "what were we discussing", "what have we discussed", "what did we chat about", "what's our conversation been about", "summary of our talk please", "sum up what we said", "what did i mention earlier", "what did i tell you earlier", "what did i just ask", "repeat my last message", "what did i say a second ago", "do you remember what i just said", "were you listening, what did i say", "what was the thing i said before", "what was i on about",
         "what were we talking about",
         "what are we talking about",
@@ -4719,6 +4776,7 @@
       "tag": "what_did_you_learn",
       "description": "asking what I've learned",
       "patterns": [
+      "list what i taught you", "what's new in your brain", "what lessons did you get today",
       "what did i teach you today", "what have you learned so far", "what did you learn from our conversation", "did i teach you anything", "what lessons did i give you", "what new things did you learn", "what did you learn from talking to me", "what did you learn today eidith", "tell me what i taught you", "remind me what i taught you", "what do you remember from my lessons", "what new replies do you know", "what new facts do you know", "show me your lessons", "list your lessons", "what did you get taught", "did you learn something new today", "what's the newest thing you learned", "what did you just learn", "what new stuff did you learn", "how much did you learn from me", "what did the others teach you",
         "what did you learn today",
         "what have you learned",
@@ -4752,6 +4810,7 @@
       "tag": "teach_offer",
       "description": "offering to teach me something",
       "patterns": [
+      "i want to teach you", "remember this for me", "i'll teach you a new reply", "can i teach you a word", "let me teach you something new", "i want to give you a new answer", "learn from me",
       "let me teach you a new word", "i want to teach you a fact", "can i teach you a fact", "can i teach you a reply", "i'll teach you something new", "want me to teach you something", "should i teach you something", "i'm going to teach you a new reply", "i want to correct you", "can i correct you", "let me fix your answer", "i want to train you", "can i train you", "let me train you", "i want to give you a lesson", "ready for a lesson", "listen and learn", "pay attention, i'm teaching you", "here's a lesson for you", "i'll show you how to answer that", "how can i teach you", "how do i train you myself",
         "i want to teach you something",
         "can i teach you something",

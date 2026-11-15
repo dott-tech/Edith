@@ -14,6 +14,9 @@ stops listening when you're quiet (ears.py). Typing still works at any
 moment, so if the microphone ever fails during the demo, just type.
 (Typing 'quit' closes the program; saying "quit" doesn't, so a sentence
 like "don't quit" can never shut her down.)
+Phase 4: she has a FACE (face.py): a window with glowing eyes and a mouth
+that moves with her voice. Space bar in that window = push to talk,
+Esc or closing it = quit, F11 = full screen.
 Phase 6 will swap identify_user() for the camera, without touching the brain.
 """
 import queue
@@ -24,6 +27,7 @@ import time
 import config
 from brain import Brain
 from ears import Ears
+from face import Face, expression_for
 from memory import Memory
 from voice import Voice
 
@@ -31,6 +35,8 @@ from voice import Voice
 _inbox = queue.Queue()
 voice = None   # created in run()
 ears = None    # created in run()
+face = Face()  # started in run(); does nothing if there's no screen
+feeling = lambda text: "neutral"   # brain.composer.feeling, for the face's expression
 brain_lines = None   # brain.say_line, for "I didn't catch that"
 _ear_errors = 0
 _spoken = False      # was the last thing the person said spoken (not typed)?
@@ -53,7 +59,12 @@ def say(text, reply=None):
     print(f"{config.ROBOT_NAME}: {text}")
     if reply is not None and config.DEBUG:
         show_debug(reply)
+    if reply is not None:
+        face.show(text, expression_for(reply.intent, reply.source, feeling(text), text, face.heard))
+    else:
+        face.show(text, expression_for(feeling=feeling(text), text=text))
     voice.speak(text)   # waits until she's finished talking
+    face.done_talking()
 
 
 def listen(timeout=None):
@@ -105,15 +116,18 @@ def hear(give_up_after=None, announce=True):
     if announce:
         print("(listening... talk now. Press Enter when you're done)", flush=True)
     try:
+        face.set_listening(True)
         text, seconds = ears.listen(should_stop=lambda: not _inbox.empty(), give_up_after=give_up_after)
         _ear_errors = 0
     except Exception as error:                    # mic unplugged mid-demo, driver hiccup...
+        face.set_listening(False)
         _ear_errors += 1
         print(f"\n[ears] microphone problem: {error}. You can type instead.")
         if _ear_errors >= 2:
             ears.ready = False                    # stop trying: typing only from now on
             print("[ears off] typing only from now on.")
         return None
+    face.set_listening(False)
     if _inbox.queue and _inbox.queue[0] == "":
         _inbox.get()                              # the Enter that stopped the recording
     if text:
@@ -145,6 +159,7 @@ def identify_user(brain):
         text = listen()               # wait as long as it takes for someone to come
         if wants_to_quit(text):
             return None
+        face.you_said(text)
         name = brain.extract_name(text, allow_bare=True)
         if name:
             # Whisper may write "Sarah" today and "Sara" tomorrow: same person
@@ -174,6 +189,8 @@ def chat_with(brain, name):
             continue
         if wants_to_quit(text):
             return False
+        face.you_said(text)
+        face.set_thinking()           # eyes look up while the brain works
         reply = brain.respond(text)
         say(reply.text, reply)
         if reply.end_conversation:    # goodbye, or someone else wants to talk
@@ -184,13 +201,18 @@ def chat_with(brain, name):
 
 
 def run():
-    global voice, ears, brain_lines
+    global voice, ears, brain_lines, feeling
     sys.stdout.reconfigure(errors="replace")   # never crash on emoji the console can't show
     memory = Memory(config.MEMORY_FILE)
     brain = Brain(memory)
     voice = Voice()
     ears = Ears()
     brain_lines = brain.say_line
+    feeling = brain.composer.feeling
+    face.level = voice.level                 # the mouth follows her voice
+    if not face.start(on_quit=lambda: _inbox.put(config.QUIT_WORDS[0]),   # Esc / close window = quit
+                      on_talk=lambda: _inbox.put("")):                      # space bar = push to talk
+        print(f"[face off] {face.problem}")
     threading.Thread(target=_read_keyboard, daemon=True).start()
     if ears.ready and config.LISTEN_MODE == "auto":
         how = "Just talk (or type)"
@@ -214,3 +236,5 @@ if __name__ == "__main__":
         run()
     except (KeyboardInterrupt, EOFError):   # Ctrl+C or closed input
         print(f"\n{config.ROBOT_NAME}: Whoa, okay, shutting down! Bye!")
+    finally:
+        face.close()

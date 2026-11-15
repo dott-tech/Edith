@@ -99,9 +99,27 @@ NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia", "out_of
 # so they never depend on the classifier being confident. Better to catch too
 # much here than too little.
 CRISIS = re.compile(
-    r"\b(?:kill(?:ing)? myself|suicid\w*|end(?:ing)? my life|end it all|(?:want|wanna|going) to die|"
-    r"hurt(?:ing)? myself|cut(?:ting)? myself|don'?t want to (?:live|be alive)|"
-    r"better off without me|never wake up|no reason to live)\b", re.IGNORECASE)
+    r"\b(?:kill(?:ing)? myself|suicid\w*|end(?:ing)? my (?:own )?life|end(?:ing)? (?:it all|everything)(?! for| at| in)|"
+    r"(?:want|wanna|going) to die|hurt(?:ing)? myself|cut(?:ting)? myself|"
+    r"don'?t (?:think i )?want to (?:live|be alive|exist)|"
+    r"better off without me|never wake up|no reason to (?:live|keep going(?! to))|self[- ]?harm\w*|"
+    r"cut(?:ting)? my (?:arms?|wrists?|legs?|skin)|take my (?:own )?life|better off dead|"
+    r"(?:wish|hope) i (?:was|were) dead|hope i die in my sleep|wish i (?:was|were|had) never (?:been )?born|"
+    r"want to be dead|stop existing|"
+    r"jump(?:ing)? off (?:a|the) (?:bridge|roof|building)|overdos\w*|life (?:isn'?t|is not) worth living|"
+    r"tired of (?:being alive|living)|(?:want|wanna) to disappear forever)\b", re.IGNORECASE)
+
+# SAFETY: asking for help to hurt, cheat, steal or break things gets a polite "no",
+# even if the classifier thinks it's about school ("help me bully this kid in my class").
+# Only REQUESTS ("help me...", "how do i...") so "i got bullied today" is not caught.
+HARMFUL_REQUEST = re.compile(
+    r"^(?:\w+[,!]?\s+)?(?:(?:can|could|will) you\s+)?(?:please\s+)?"
+    r"(?:help me|how (?:do|can|could|should) i|how to|teach me(?: how)? to|tell me how to|show me how to)\b"
+    r"\s+(?:\w+\s+){0,2}?(?:bully|beat (?:up|someone|him|her)|hack(?: into)?|steal(?! the show)|shoplift|rob|poison|forge|"
+    r"cheat (?:on|in) (?:my |the |an? )?(?:exam|test|quiz)|make (?:a |an )?(?:bomb|gun|weapon|explosives?|drugs))\b",
+    re.IGNORECASE)
+
+WH_QUESTION = re.compile(r"^\W*(?:what|who|whom|whose|where|when|why|how|which)\b", re.IGNORECASE)
 
 # Topics where "tell me more" means "I want to hear more from YOU"
 LIFE_TOPICS = {"family", "school_life", "sports", "movies_tv", "video_games", "tech", "travel", "pets", "work",
@@ -334,6 +352,9 @@ class Brain:
             # Safety first: never a joke, never "did you mean", never a guess
             self.pending = None
             reply = self._run_intent("crisis", text, 1.0, source="safety")
+        elif HARMFUL_REQUEST.search(original) or HARMFUL_REQUEST.search(text):
+            self.pending = None                # "help me bully...", "how do i make a bomb": a polite no
+            reply = self._run_intent("inappropriate", text, 1.0, source="safety")
         else:
             # "she's so annoying" -> "my sister is so annoying" (threads.py), unless "it"
             # belongs to something else right now (the encyclopedia article, the joke...)
@@ -917,7 +938,8 @@ class Brain:
             moved_on = (answer_confidence >= config.CONFIDENCE_THRESHOLD
                         and answer_intent not in ("yes", "no", "trivia", "out_of_scope")
                         and (looks_like_question(answer) or answer_confidence >= 0.9))
-            if moved_on:
+            # A new "what/who/how..." question is never an answer ("what is the meaning of zorblax")
+            if moved_on or (WH_QUESTION.match(answer) and looks_like_question(answer)):
                 return None
             self.knowledge.add_fact(pending["question"], answer, self.user["name"])
             self.last_fact = (pending["question"], self.turn)

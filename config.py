@@ -65,6 +65,12 @@ TEACHERS = []
 ASK_THRESHOLD = 0.30
 # After asking "did you mean...?", wait at least this many messages before asking again
 ASK_COOLDOWN = 3
+# "no, I mean ..." corrections: the original sentence is learned only if the
+# correction is a rewording of it (at least this similar, 0..1).
+# Measured: rewordings sharing words score 0.46-0.71, new requests mostly <= 0.12.
+# (Rewordings with totally different words, like "whats ur age" vs "how old are
+# you", score ~0 and aren't learned: she just answers them.)
+CORRECTION_SIMILARITY = 0.4
 
 # Training settings (used by train.py)
 TEST_SIZE = 0.2       # 20% of examples are hidden from training and used as a final test

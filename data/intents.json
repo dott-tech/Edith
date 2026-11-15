@@ -723,6 +723,9 @@
     {
       "tag": "joke",
       "description": "asking for a joke",
+      "expect_next": [
+        "laugh", "compliment", "yes", "no", "acknowledge", "insult"
+      ],
       "patterns": [
         "tell me a joke", "make me laugh", "say something funny", "joke please", "i want a joke",
         "do you know any jokes", "tell me something funny", "another joke", "one more joke",
@@ -782,6 +785,9 @@
     {
       "tag": "fun_fact",
       "description": "asking for a fun fact",
+      "expect_next": [
+        "laugh", "compliment", "yes", "no", "acknowledge", "insult"
+      ],
       "patterns": [
         "tell me a fun fact",
         "fun fact",
@@ -991,7 +997,15 @@
         "your creator did a great job", "whoever made you is a genius", "you're smarter than siri",
         "you're better than alexa", "you're smarter than i thought", "you're getting smarter",
         "you learn fast", "you're a fast learner", "you sound nice", "i like your voice",
-        "your voice is nice", "you have a cute voice", "you're awesome eidith", "you rock eidith"
+        "your voice is nice", "you have a cute voice", "you're awesome eidith", "you rock eidith",
+        "i like the vibe", "i like your vibe", "i love the vibe", "i love your vibe", "love the vibe",
+        "love your vibe", "nice vibe", "nice vibes", "good vibes", "great vibes",
+        "you have good vibes", "you have a nice vibe", "you have great energy", "i like your energy",
+        "love your energy", "i like your style", "i like your personality", "i love your personality",
+        "you have a great personality", "i like how you talk", "i like the way you talk",
+        "i like your jokes", "i love your jokes", "your jokes are great", "your jokes are funny",
+        "i like that", "i like it", "love it", "i love that", "i love it", "that's my kind of humor",
+        "i like your humor"
       ],
       "replies": [
         "Wait, really? That's so nice! You're gonna make me overheat.",
@@ -2503,6 +2517,13 @@
     ],
     "taught_answer_self": [
       "You taught me this one! {answer}", "Ha, you told me this yourself! {answer}"
+    ],
+    "learned_correction": [
+      "Ohh, got it! I'll remember that one.",
+      "Ahh, that's what you meant! Noted for next time."
+    ],
+    "correction_ack": [
+      "Oops, my bad!", "Ah, sorry about that!"
     ]
   }
 }

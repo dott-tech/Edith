@@ -97,6 +97,11 @@ MINOR_INTENTS = {"yes", "no", "acknowledge"}
 YES_START = re.compile(r"^(?:yes|yeah|yea|yep|yup|ya|sure|ok|okay|of course|definitely|absolutely"
                        r"|kind of|kinda|sort of|i guess|why not|go ahead|please)\b", re.IGNORECASE)
 NO_START = re.compile(r"^(?:no|nope|nah|not really|not now|never)\b", re.IGNORECASE)
+# "no, i'm saying i like your vibe" -> "i like your vibe"
+CORRECTION = re.compile(
+    r"^(?:no|nope|nah)\b[\s,.!]*(?:(?:i'?m|im|i\s+am|i\s+was)\s+saying|i\s+said|i\s+mean|i\s+meant|what\s+i\s+mean\s+is"
+    r"|i'?m\s+talking\s+about)?"
+    r"[\s,:]*(.+)$", re.IGNORECASE)
 
 
 @dataclass
@@ -322,6 +327,10 @@ class Brain:
                 reply.text = self.say_line("learned_intent") + " " + reply.text
                 return reply
             if answer == "no" or text.lower().strip(" .!") in SKIP_WORDS:
+                # "no, I mean ..." -> they already said it another way: use that
+                correction = CORRECTION.match(text.strip())
+                if correction and len(correction.group(1).split()) >= 2:
+                    return self._learn_from_correction(pending["text"], correction.group(1))
                 # Wrong guess. If it was a question, offer to learn the answer instead.
                 if looks_like_question(pending["text"]) and self.learner.can_teach(self.user):
                     self.pending = {"type": "teach", "question": pending["text"]}
@@ -341,6 +350,28 @@ class Brain:
             return Reply(self.say_line("learned_fact", answer=answer), "teach", 1.0, "learning")
 
         return None
+
+    def _learn_from_correction(self, original, correction):
+        """
+        Eidith guessed wrong, and the person corrected her in the same breath:
+            "i like the vibe" -> "did you mean your hobby?" -> "no, i'm saying i like your vibe"
+        1. Understand the correction like a normal message, and answer it.
+        2. If the correction is a REWORDING of the original (similar words) and
+           she understood it, the original meant the same thing: learn it.
+           If it's a whole new request ("no, tell me a joke"), don't learn,
+           or "i like the vibe" would wrongly become a joke request.
+        """
+        reply = self._decide(correction)
+        understood = reply.source in ("intent", "one part") and reply.intent not in NEVER_CONFIRM
+        features, _ = self._index
+        similarity = float(cosine_similarity(features.transform([original]), features.transform([correction]))[0, 0])
+        if understood and similarity >= config.CORRECTION_SIMILARITY:
+            self.learner.learn_example(original, reply.intent, self.user)
+            reply.text = self.say_line("learned_correction") + " " + reply.text
+            reply.source = "learning"
+        else:
+            reply.text = self.say_line("correction_ack") + " " + reply.text
+        return reply
 
     def _trivia_reply(self, answer, score, teacher):
         """Answer a trivia question. Facts people taught get credited, since

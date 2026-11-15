@@ -1446,7 +1446,10 @@
           "Okay! Then tell me about your hobbies. I love learning about people.",
           "Alright! Maybe ask me a trivia question then?"
         ]
-      }
+      },
+      "questions": [
+        "What do you usually do for fun?"
+      ]
     },
     {
       "tag": "age",
@@ -1902,6 +1905,9 @@
         "I like anything with a good beat! Mostly the sound of a fan spinning. Very relaxing.",
         "Dance? I don't have legs, but my eyebrows are working on some moves.",
         "Beep beep boop, beep beep boop! That's my hit single. It's doing great."
+      ],
+      "questions": [
+        "What kind of music do you like?", "Who's your favorite singer?"
       ]
     },
     {
@@ -1944,6 +1950,9 @@
         "I'm an indoor robot! The weather in here is a cozy laptop temperature.",
         "I can't check the weather offline, but whatever it is, stay hydrated, {name}!",
         "Weather? I've only ever seen the inside of this laptop! Is it nice out?"
+      ],
+      "questions": [
+        "Do you like hot or cold weather better?", "What's your favorite season?"
       ]
     },
     {
@@ -1975,7 +1984,8 @@
         "give me a snack idea", "what's a good snack", "what's a healthy snack", "what should i drink",
         "is pizza healthy", "is coffee good for you", "what's healthy to eat", "i want to eat healthy",
         "i'm on a diet", "i'm trying to eat less", "mom made dinner", "my mom made dolma",
-        "we're having masgouf", "i had kebab today"
+        "we're having masgouf", "i had kebab today", "i'm cooking dinner", "i cooked lunch today",
+        "i made pizza today", "i'm making pasta", "i burned the food"
       ],
       "replies": [
         "I run on electricity, so I'm always full! As long as the charger's plugged in.",
@@ -1983,6 +1993,9 @@
         "Robots eat bytes! Get it? Bytes? ...I'll stop.",
         "If I could eat, I'd try kunafa first. Everyone says it's amazing!",
         "Food sounds like a great idea! Maybe some dolma? Or pizza? I'm not picky. I can't eat."
+      ],
+      "questions": [
+        "What's your favorite food?", "Do you cook?", "Sweet or salty?"
       ]
     },
     {
@@ -2041,7 +2054,10 @@
         "no": [
           "Okay! Go get 'em, {name}.", "Alright. Good luck! You'll do great."
         ]
-      }
+      },
+      "questions": [
+        "What subject is it?", "How do you usually study?"
+      ]
     },
     {
       "tag": "good_news",
@@ -2359,7 +2375,11 @@
         "i like watching youtube", "i like watching series", "i like listening to music",
         "i like listening to podcasts", "i like going out with friends", "i like going for walks",
         "i like riding my bike", "i like cycling", "i like doing math", "i like studying science",
-        "i like learning languages", "i like learning english"
+        "i like learning languages", "i like learning english", "i started learning guitar",
+        "i'm learning to play piano", "i started drawing again", "i'm learning to paint",
+        "i started a new hobby", "i'm learning photography", "i'm learning to cook",
+        "i'm learning how to cook", "i baked a cake", "my cooking is getting better",
+        "i tried a new recipe"
       ],
       "replies": [
         "{value}? That's so cool, {name}! I'll remember that.",
@@ -2368,6 +2388,9 @@
         "{value}! Okay, you're officially more interesting than my code.",
         "{value}? I'm jealous! I mostly just sit here. Saved to your file!",
         "That's awesome, {name}! {value} is now in your memory file."
+      ],
+      "questions": [
+        "How long have you been doing that?", "What got you into it?"
       ]
     },
     {
@@ -3364,6 +3387,11 @@
         "Aww, family. Annoying sometimes, but they're your people. What happened?",
         "Ooh, family news! How's everyone doing?",
         "Families are the best and the most chaotic. I hear that's how it works, anyway."
+      ],
+      "questions": [
+        "Do you have any brothers or sisters?",
+        "Are you close with your family?",
+        "Who's your favorite family member? You can tell me, I won't tell."
       ]
     },
     {
@@ -3404,6 +3432,9 @@
         "School stuff! Is it a good day or a 'when does this end' day?",
         "Ooh, campus news. How are your classes going?",
         "Student life is a whole adventure. What's going on?"
+      ],
+      "questions": [
+        "What are you studying?", "What's your favorite class?", "Do you like your teachers?"
       ]
     },
     {
@@ -3442,6 +3473,9 @@
         "Ooh, football! I hear people get very passionate about it. Like, very.",
         "I'm team whoever-you-support! Supportive robot, remember?",
         "I can't kick a ball, but I can scream 'GOAL' with the best of them."
+      ],
+      "questions": [
+        "Which team do you support?", "Do you play, or just watch?", "Who's your favorite player?"
       ]
     },
     {
@@ -3481,6 +3515,11 @@
         "Ooh, a movie fan! Something with robots in it, hopefully?",
         "If you want a recommendation: anything where the robot is the good guy. I'm biased.",
         "Tell me about it! But no spoilers. Wait, I can't watch it anyway. Spoil away!"
+      ],
+      "questions": [
+        "What kind of movies do you like?",
+        "What's the best thing you've watched lately?",
+        "Do you prefer movies or series?"
       ]
     },
     {
@@ -3517,6 +3556,10 @@
         "Ooh, games! I'd play too, but I don't have thumbs. Or a controller. Or a screen.",
         "Video games are basically training data for fun. Tell me more!",
         "GG! Wait, did you win? Tell me what happened."
+      ],
+      "questions": [
+        "What's your favorite game right now?", "Do you play on phone, PC, or console?",
+        "Do you play with friends?"
       ]
     },
     {
@@ -3554,6 +3597,9 @@
         "Oh, I love this topic. Computers are basically my extended family.",
         "Ooh, tech! Have you tried turning it off and on again? Classic robot advice.",
         "Robots taking over? Don't worry. I can barely tell a joke from a greeting sometimes."
+      ],
+      "questions": [
+        "Do you like programming?", "What phone do you have?", "Are you into tech stuff?"
       ]
     },
     {
@@ -3643,6 +3689,11 @@
         "Ooh, travel! Where to? I've only ever been to this laptop.",
         "If I could travel, I'd go to space. Or Babylon. Or both. Tell me about your trip!",
         "Traveling sounds amazing. Send me pictures! Wait, I can't see yet. Describe them!"
+      ],
+      "questions": [
+        "Where's the best place you've ever been?",
+        "Where do you want to go next?",
+        "Do you like traveling?"
       ]
     },
     {
@@ -3678,6 +3729,9 @@
         "Aww, animals! If I had a pet, it would be a cat. We'd ignore each other in peace.",
         "Pets are the best. Did you know cats sleep about 15 hours a day? Goals.",
         "Ooh, tell me about them! Cute? Chaotic? Both?"
+      ],
+      "questions": [
+        "What's their name?", "Do you have any pets?", "Cats or dogs?"
       ]
     },
     {
@@ -3766,6 +3820,9 @@
         "Jobs are tough. You've got this though! What do you do?",
         "My job is talking to you. Honestly, best job ever.",
         "Ooh, career talk. Tell me more!"
+      ],
+      "questions": [
+        "What do you do?", "Do you like your job?", "What's your dream job?"
       ]
     },
     {
@@ -4205,6 +4262,44 @@
     "good_news_event": [
       "Congrats on your {event}, {name}! I knew you could do it!",
       "Yes! Your {event} went well? That's amazing, {name}! I'm doing a little robot dance."
+    ],
+    "opener_positive": [
+      "Ooh!", "Oh nice!", "Yay!", "Oh, that's fun!", "Love that!"
+    ],
+    "opener_negative": [
+      "Aw.", "Oh no.", "Oh, {name}.", "Ugh, that's rough.", "Aww."
+    ],
+    "opener_neutral": [
+      "Oh!", "Hmm,", "Ooh,", "Oh, really?"
+    ],
+    "react_positive": [
+      "Ooh, that sounds great! Tell me more!",
+      "That's awesome, {name}! How did it go?",
+      "Nice! I love hearing good stuff like that. What happened?",
+      "Yay! That sounds really fun."
+    ],
+    "react_negative": [
+      "Oh no. That sounds rough, {name}. What happened?",
+      "Aw, I'm sorry. Do you want to talk about it?",
+      "Ugh, that doesn't sound fun. Are you okay?",
+      "Oh no! That must be annoying. What happened?"
+    ],
+    "react_neutral": [
+      "Oh really? How did that happen?", "Ooh, tell me more!", "Oh! What happened?",
+      "Hmm! And how do you feel about that?", "Oh, really? Tell me everything."
+    ],
+    "callback_food": [
+      "Still a {value} fan, by the way?", "Is {value} still your number one?"
+    ],
+    "callback_hobby": [
+      "Maybe some {value}? You told me you're into that!",
+      "What about {value}? You said you like it!"
+    ],
+    "callback_event": [
+      "Is your {event} stressing you out?", "Is it because of your {event}?"
+    ],
+    "callback_team": [
+      "Is {value} still your team?", "How's {value} doing these days?"
     ]
   }
 }

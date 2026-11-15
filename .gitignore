@@ -25,3 +25,5 @@ models/voices/
 # Downloaded datasets (large, re-download with tools/download_datasets.py)
 data/external/
 models/word_vectors*
+models/learned_replies*
+models/emotion_model.joblib

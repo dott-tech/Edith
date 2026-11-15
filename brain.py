@@ -38,9 +38,11 @@ from sklearn.metrics.pairwise import cosine_similarity
 import config
 import skills
 import train
+from composer import Composer
 from context import Conversation
 from knowledge import KnowledgeBase
 from learner import Learner
+from replies import LearnedReplies
 
 # Regex for "a word made of letters" (works for any alphabet, so Arabic later too)
 WORD = r"[^\W\d_]+"
@@ -68,7 +70,8 @@ FAVORITE_PATTERN = re.compile(
     rf"(?:favou?rite|fave?)\s+({WORD}(?:\s{WORD})?)\s+(?:is|are)\s+(.+)", re.IGNORECASE)
 HOBBY_PATTERN = re.compile(
     r"(?:my hobby is|my hobbies are|in my free time i|i like to|i love to|i enjoy|i like|i love"
-    r"|i'm into|im into|i play)\s+(.+)", re.IGNORECASE)
+    r"|i'm into|im into|i play|i started|i'm learning to|i'm learning|im learning|i've been learning)\s+(.+)",
+    re.IGNORECASE)
 ROBOT_FAVORITE_PATTERN = re.compile(rf"(?:favou?rite|fave?)\s+({WORD}(?:\s{WORD})?)", re.IGNORECASE)
 LIKES_PATTERN = re.compile(r"do you (?:like|love|enjoy)\s+(.+)", re.IGNORECASE)
 
@@ -99,6 +102,15 @@ LIFE_TOPICS = {"family", "school_life", "sports", "movies_tv", "video_games", "t
 ROBOT_OPINIONS = {"robot_favorites", "likes_question", "robot_hobbies", "feelings_robot", "would_you_rather",
                   "music", "age", "body", "languages", "where_live"}
 SAFE_TO_GUESS = {"out_of_scope", "politics_religion", "inappropriate"}
+# Replies to these get sentence building (opener, callback, follow-up question)
+COMPOSE_INTENTS = LIFE_TOPICS | {"music"}
+# These end the conversation, so they need extra confidence (config.ENDING_CONFIDENCE)
+ENDS_CONVERSATION = {"goodbye", "new_person"}
+# "I ...", "my ...", "we ...": telling Eidith about your life
+PERSONAL_STATEMENT = re.compile(r"^(?:i|i'm|im|i've|ive|i'd|i was|my|we|we're|we've|our|today|yesterday)\b",
+                                re.IGNORECASE)
+# Intents whose handlers save to memory or have special replies: always keep them
+KEEP_HANDLER = {"mood_good", "mood_bad", "favorite", "hobby", "name", "good_news", "crisis"}
 GIVE_UP = re.compile(r"\b(?:give up|i don'?t know|idk|no idea|tell me|skip|dunno|no clue)\b", re.IGNORECASE)
 
 # Where a message can be cut into separate parts:
@@ -188,6 +200,8 @@ class Brain:
             "goodbye": self._handle_goodbye,
         }
         self.context = Conversation()   # what's happening in THIS conversation (context.py)
+        self.composer = Composer(self.lines, self.intents)          # builds sentences (composer.py)
+        self.learned = LearnedReplies() if config.USE_LEARNED_REPLIES else None   # replies.py
 
     # ---------- Understanding ----------
 
@@ -235,6 +249,7 @@ class Brain:
         self.memory.start_visit(self.user)
         self.pending = None
         self.context = Conversation()                 # a fresh conversation
+        self.composer.new_conversation()
         self.expected = {"greeting", "how_are_you"}   # people usually start with these
 
         if is_new:
@@ -268,6 +283,11 @@ class Brain:
             reply = self._run_intent("crisis", text, 1.0, source="safety")
         else:
             reply = self._decide(text)
+            # Sentence building: opener + answer + callback/follow-up question.
+            # Not when she already asked something ("Want a joke?"): one question at a time.
+            if reply.source == "intent" and reply.intent in COMPOSE_INTENTS and not self.pending:
+                reply.text = self.composer.build(reply.text, reply.intent, text, self.user,
+                                                 self.context.mentions, self.say_line)
         reply.closeness = self.closeness(text)
         # Remember this exchange (topic, things mentioned) for the rest of the conversation
         self.context.add(text, reply.intent if reply.source not in ("fallback", "asking") else reply.source,
@@ -283,6 +303,10 @@ class Brain:
     def _decide(self, text):
         intent, confidence = self.classify(text)
         sure = self.trusts(confidence, text)
+        # Ending the conversation by mistake is the worst error ("my friend is moving
+        # away" is NOT "my friend wants to talk"), so it needs extra confidence
+        if intent in ENDS_CONVERSATION and confidence < config.ENDING_CONFIDENCE:
+            sure = False
 
         # 1. Eidith asked something last turn: is this the answer?
         #    (A question only waits for one answer, then it's forgotten.)
@@ -302,8 +326,23 @@ class Brain:
         if reply:
             return reply
 
-        # 4. Confident intent
+        # 4. Confident intent. For a statement about your life ("my phone fell in
+        #    water" -> tech), a closely matching human reply is more specific than
+        #    the general topic reply, so it gets the first chance.
         if sure:
+            statement = not looks_like_question(text) and len(text.split()) >= 3
+            if intent in LIFE_TOPICS and statement and self.learned:
+                human_reply, similarity = self.learned.find(text)
+                if human_reply and similarity >= config.LEARNED_REPLY_STRONG:
+                    return Reply(human_reply, intent, similarity, "learned-reply")
+            # A statement about your life ("i'm going to the gym") that only loosely
+            # fits a topic gets a mood-matching reaction instead of a topic reply that
+            # might not fit ("A trip! Take me with you."). Out-of-scope was trained on
+            # REQUESTS ("book me a flight"), so it never answers a statement.
+            if statement and PERSONAL_STATEMENT.match(text.strip()) and intent not in KEEP_HANDLER:
+                loose_topic = intent in LIFE_TOPICS | {"friendship"} and confidence < config.PERSONAL_TOPIC_CONFIDENCE
+                if loose_topic or intent == "out_of_scope":
+                    return Reply(self.composer.react(text, self.say_line), intent, confidence, "reaction")
             return self._run_intent(intent, text, confidence)
 
         # 5. Not sure what it is, maybe it's trivia. But if the question has
@@ -315,10 +354,19 @@ class Brain:
         #    (being asked "did you mean...?" every message gets annoying fast)
         # Some guesses are safe to act on even when unsure, because the reply is
         # harmless: "that's not something I can do" or "I stay out of politics"
-        if intent in SAFE_TO_GUESS and confidence >= config.ASK_THRESHOLD:
+        personal = PERSONAL_STATEMENT.match(text.strip()) and not looks_like_question(text)
+        if intent in SAFE_TO_GUESS and confidence >= config.ASK_THRESHOLD and not personal:
             return self._run_intent(intent, text, confidence)
 
         self._log_unknown(text, intent, confidence)
+        # Something she has no intent for, like "my car broke down" (a statement,
+        # not a question): reply like a human did in a real conversation (replies.py)
+        statement = not looks_like_question(text) and len(text.split()) >= 3
+        if statement and self.learned:
+            human_reply, similarity = self.learned.find(text)
+            if human_reply and similarity >= config.LEARNED_REPLY_MIN:
+                return Reply(human_reply, intent, similarity, "learned-reply")
+
         rested = self.turn - self.last_asked_turn > config.ASK_COOLDOWN
         if rested and self.learner.can_teach(self.user):
             if confidence >= config.ASK_THRESHOLD and intent not in NEVER_CONFIRM:
@@ -332,7 +380,12 @@ class Brain:
                 self.last_asked_turn = self.turn
                 return Reply(self.say_line("teach_ask"), intent, confidence, "asking")
 
-        # 7. Give up politely
+        # 7. A statement she didn't understand: build a safe, mood-matching reaction
+        #    ("Oh no. That sounds rough. What happened?") instead of "I didn't get that"
+        if statement:
+            return Reply(self.composer.react(text, self.say_line), intent, confidence, "reaction")
+
+        # 8. Give up politely
         return Reply(self.say_line("fallback"), intent, confidence, "fallback")
 
     def _search_trivia(self, text):
@@ -698,8 +751,10 @@ class Brain:
         return self._fill(template, **extra)
 
     def _fill(self, template, **extra):
-        """Replace {placeholders} like {name} and capitalize the first letter."""
+        """Replace {placeholders} like {name}, and capitalize the start of each sentence
+        ("Nice! playing chess is..." -> "Nice! Playing chess is...")."""
         text = template.format_map(SafeValues(self._values(**extra)))
+        text = re.sub(r"([.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
         return text[0].upper() + text[1:]
 
     def _values(self, **extra):

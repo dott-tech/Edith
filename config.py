@@ -20,6 +20,8 @@ WORD_MEANINGS_FILE = DATA_DIR / "word_meanings.json"   # synonyms + positive/neg
 CLINC_FILE = DATA_DIR / "clinc_examples.json"     # made by tools/import_clinc.py
 EXTERNAL_DIR = DATA_DIR / "external"              # downloaded datasets (tools/download_datasets.py)
 WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vectors.py
+LEARNED_REPLIES_FILE = MODELS_DIR / "learned_replies.joblib"   # made by tools/build_replies.py
+EMOTION_MODEL_FILE = MODELS_DIR / "emotion_model.joblib"       # made by tools/train_emotions.py
 LEARNED_FILE = DATA_DIR / "learned.json"          # sentences learned while talking
 TAUGHT_KNOWLEDGE_FILE = DATA_DIR / "taught_knowledge.json"   # trivia people taught her
 MODEL_FILE = MODELS_DIR / "intent_model.joblib"   # created by train.py
@@ -57,6 +59,29 @@ TWO_PART_THRESHOLD = 0.70
 KNOWLEDGE_STRONG_MATCH = 0.85   # this close to a stored question: answer it right away
 KNOWLEDGE_MATCH = 0.72          # classifier unsure + this close: answer it
 TRIVIA_INTENT_MATCH = 0.60      # classifier says "trivia question": a looser match is fine
+
+# ---------- Sentence building (composer.py) ----------
+OPENER_CHANCE = 0.35        # how often a mood-matching opener is added ("Aw.", "Ooh!")
+QUESTION_CHANCE = 0.5       # how often a follow-up question keeps the topic going
+CALLBACK_CHANCE = 0.3       # how often she brings back something she remembers about you
+# The mood classifier must be this sure, otherwise she reacts neutrally. It leans
+# toward "negative" (the most common mood in its data), so negative needs more:
+# measured, everyday news like "i cleaned my room" scored up to 0.79 negative,
+# real bad news ("my phone fell in water") 0.83+
+MOOD_CONFIDENCE = {"positive": 0.60, "negative": 0.80, "neutral": 0.0}
+
+# ---------- Learned replies (replies.py) ----------
+USE_LEARNED_REPLIES = True
+LEARNED_REPLY_MIN = 0.75    # how similar a stored message must be to use its human reply
+                            # (measured: ~82% of replies were good at 0.65; stricter is safer.
+                            # Below this she builds her own reaction instead: composer.py)
+LEARNED_REPLY_STRONG = 0.85 # for life-topic statements, a human reply this close beats the general topic reply
+# "bye" / "someone else wants to talk" end the conversation: only with this much confidence
+ENDING_CONFIDENCE = 0.85
+# A statement about your life ("i'm going to the gym") gets a topic reply only if the
+# classifier is at least this sure; otherwise a mood-matching reaction (measured:
+# wrong topic replies were 0.61-0.85 sure, right ones mostly 0.93+)
+PERSONAL_TOPIC_CONFIDENCE = 0.90
 
 # ---------- Learning from conversations ----------
 LEARNING_ENABLED = True

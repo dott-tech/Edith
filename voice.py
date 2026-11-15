@@ -155,7 +155,11 @@ def find_speaker(sd, name):
 
 def clean_for_speech(text):
     """Replies are written for reading; fix the bits that sound odd out loud."""
-    text = text.replace("...", ", ").replace(".exe", " dot exe")
+    text = text.replace("...", ", ").replace(".exe", " dot exe").replace("*", "")
+    # Math from skills.py: "12 × 7" -> "12 times 7"
+    for symbol, spoken in (("×", " times "), ("÷", " divided by "), ("^", " to the power of "),
+                           ("√", " the square root of "), ("=", " equals ")):
+        text = text.replace(symbol, spoken)
     for word, spoken in config.PRONUNCIATIONS.items():
         text = re.sub(rf"\b{re.escape(word)}\b", spoken, text)
     return re.sub(r"\s+", " ", text).strip(" ,")

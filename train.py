@@ -55,7 +55,8 @@ from features import MeaningFeatures, MeaningVectors
 from storage import load_json, save_json
 
 # Intents whose replies are built in code, so they may have an empty "replies" list
-CODE_REPLY_INTENTS = {"name", "about_me"}
+CODE_REPLY_INTENTS = {"name", "about_me", "riddle", "story", "would_you_rather", "tell_more", "why_question",
+                      "change_topic", "repeat", "me_too"}
 
 # The 5 kinds of model we compare, and the settings tried for each.
 # All of them learn from the same numbers (TF-IDF + meaning features).

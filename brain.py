@@ -36,7 +36,9 @@ import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
 import config
+import skills
 import train
+from context import Conversation
 from knowledge import KnowledgeBase
 from learner import Learner
 
@@ -81,6 +83,23 @@ SKIP_WORDS = {"skip", "i don't know", "i dont know", "idk", "no idea", "dunno", 
 # Intents Eidith never asks "did you mean...?" about
 # (for trivia she offers to learn the answer instead)
 NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia", "out_of_scope"}
+
+# SAFETY: messages about self-harm are caught by this rule BEFORE anything else,
+# so they never depend on the classifier being confident. Better to catch too
+# much here than too little.
+CRISIS = re.compile(
+    r"\b(?:kill(?:ing)? myself|suicid\w*|end(?:ing)? my life|end it all|(?:want|wanna|going) to die|"
+    r"hurt(?:ing)? myself|cut(?:ting)? myself|don'?t want to (?:live|be alive)|"
+    r"better off without me|never wake up|no reason to live)\b", re.IGNORECASE)
+
+# Topics where "tell me more" means "I want to hear more from YOU"
+LIFE_TOPICS = {"family", "school_life", "sports", "movies_tv", "video_games", "tech", "travel", "pets", "work",
+               "study", "mood_bad", "mood_good", "good_news", "hobby", "favorite", "food", "weather", "bored"}
+# Topics where Eidith gave her own opinion (so "why?" / "me too" are about her)
+ROBOT_OPINIONS = {"robot_favorites", "likes_question", "robot_hobbies", "feelings_robot", "would_you_rather",
+                  "music", "age", "body", "languages", "where_live"}
+SAFE_TO_GUESS = {"out_of_scope", "politics_religion", "inappropriate"}
+GIVE_UP = re.compile(r"\b(?:give up|i don'?t know|idk|no idea|tell me|skip|dunno|no clue)\b", re.IGNORECASE)
 
 # Where a message can be cut into separate parts:
 # "im good what should we talk about" -> "im good" + "what should we talk about"
@@ -147,7 +166,28 @@ class Brain:
             "likes_question": self._handle_likes,
             "trivia": self._handle_trivia,
             "out_of_scope": self._handle_out_of_scope,
+            "math": self._handle_math,
+            "coin_flip": lambda text, tag: self._pick("intent:" + tag, self.intents[tag]["replies"],
+                                                     result=skills.flip_coin()),
+            "dice_roll": lambda text, tag: self._pick("intent:" + tag, self.intents[tag]["replies"],
+                                                     result=skills.roll_dice(text)),
+            "pick_number": lambda text, tag: self._pick("intent:" + tag, self.intents[tag]["replies"],
+                                                       result=skills.pick_number(text)),
+            "riddle": self._handle_riddle,
+            "story": self._handle_story,
+            "would_you_rather": self._handle_would_you_rather,
+            "tell_more": self._handle_tell_more,
+            "why_question": self._handle_why,
+            "change_topic": lambda text, tag: self.say_line(
+                "change_topic", suggestion=random.choice(self.lines["topic_suggestions"])),
+            "repeat": self._handle_repeat,
+            "me_too": lambda text, tag: self.say_line(
+                "me_too_match" if self.context.topic in ROBOT_OPINIONS else "me_too_general"),
+            "study": self._handle_study,
+            "good_news": self._handle_good_news,
+            "goodbye": self._handle_goodbye,
         }
+        self.context = Conversation()   # what's happening in THIS conversation (context.py)
 
     # ---------- Understanding ----------
 
@@ -194,26 +234,50 @@ class Brain:
         self.user = self.memory.get_or_create(name)
         self.memory.start_visit(self.user)
         self.pending = None
+        self.context = Conversation()                 # a fresh conversation
         self.expected = {"greeting", "how_are_you"}   # people usually start with these
 
         if is_new:
             return self.say_line("welcome_new")
+        # Something from last time to follow up on? ("How did your exam go?")
+        follow_up = self.user.pop("follow_up", None)
+        if follow_up:
+            self.memory.save()
+            self.context.mentions["asked_about"] = follow_up   # so "i passed!" -> "congrats on your exam!"
+            self.expected = {"good_news", "mood_good", "mood_bad"}
+            return self.say_line("welcome_back_exam", event=follow_up)
         if self.user["last_mood_type"] == "bad":
             return self.say_line("welcome_back_mood_bad", mood=self.user["last_mood"])
         return self.say_line("welcome_back")
 
     def end_session(self):
-        """Forget who we're talking to (their memory stays saved on disk)."""
+        """Forget who we're talking to (their memory stays saved on disk).
+        An upcoming event they mentioned is saved, to ask about next visit."""
+        if self.user and self.context.mentions.get("event"):
+            self.user["follow_up"] = self.context.mentions["event"]
+            self.memory.save()
         self.user = None
         self.pending = None
+        self.context = Conversation()
 
     def respond(self, text):
         self.turn += 1
-        reply = self._decide(text)
+        if CRISIS.search(text):
+            # Safety first: never a joke, never "did you mean", never a guess
+            self.pending = None
+            reply = self._run_intent("crisis", text, 1.0, source="safety")
+        else:
+            reply = self._decide(text)
         reply.closeness = self.closeness(text)
+        # Remember this exchange (topic, things mentioned) for the rest of the conversation
+        self.context.add(text, reply.intent if reply.source not in ("fallback", "asking") else reply.source,
+                         reply.text)
         # Context for the next message: which intents does this reply make likely?
         last_intent = reply.intent.split(" + ")[-1]
         self.expected = set(self.intents.get(last_intent, {}).get("expect_next", []))
+        # Conversations tend to stay on topic: "i have an exam" -> "wish me luck"
+        if self.context.topic in LIFE_TOPICS:
+            self.expected.add(self.context.topic)
         return reply
 
     def _decide(self, text):
@@ -249,9 +313,9 @@ class Brain:
 
         # 6. Learning: ask the human instead of giving up, but not too often
         #    (being asked "did you mean...?" every message gets annoying fast)
-        # An unsure "out_of_scope" guess is still safe to act on: the reply is
-        # just an honest "that's not something I can do"
-        if intent == "out_of_scope" and confidence >= config.ASK_THRESHOLD:
+        # Some guesses are safe to act on even when unsure, because the reply is
+        # harmless: "that's not something I can do" or "I stay out of politics"
+        if intent in SAFE_TO_GUESS and confidence >= config.ASK_THRESHOLD:
             return self._run_intent(intent, text, confidence)
 
         self._log_unknown(text, intent, confidence)
@@ -320,6 +384,22 @@ class Brain:
         """Handle the answer to a question Eidith asked. Returns None if the
         person just moved on to something else."""
         answer = yes_or_no(text, intent, sure)
+        if pending["type"] == "riddle":             # "What has keys but can't open locks?"
+            riddle = pending["riddle"]
+            if GIVE_UP.search(text):
+                line = self.say_line("riddle_give_up", answer=riddle["a"])
+            elif any(word in text.lower() for word in riddle["answers"]):
+                line = self.say_line("riddle_right", answer=riddle["a"])
+            else:
+                line = self.say_line("riddle_wrong", answer=riddle["a"])
+            return Reply(self._offer_another(line, "riddle", "another_riddle"), "riddle", 1.0, "game")
+
+        if pending["type"] == "would_you_rather":   # "Fly or be invisible?"
+            item = pending["item"]
+            line = self.say_line("wyr_react", pick=item["pick"], why=item["why"])
+            return Reply(self._offer_another(line, "would_you_rather", "another_wyr"),
+                         "would_you_rather", 1.0, "game")
+
         if pending["type"] == "follow_up":          # "Want another joke?"
             if answer == "yes":
                 return self._run_intent(pending["yes"], text, confidence, source="follow-up")
@@ -501,6 +581,95 @@ class Brain:
             self.pending = {"type": "teach", "question": text}
             return self.say_line("teach_ask")
         return self._pick("intent:trivia", self.intents[tag]["replies"])
+
+    # ---------- Skills and games ----------
+
+    def _handle_math(self, text, tag):
+        try:
+            solved = skills.solve_math(text)
+        except ZeroDivisionError:
+            return self.say_line("math_zero")
+        if solved is None:
+            return self.say_line("math_fail")
+        expression, result = solved
+        return self._pick("intent:math", self.intents[tag]["replies"], expression=expression, result=result)
+
+    def _choose(self, key, items):
+        """Pick a random item, but not the same one as last time."""
+        choices = [item for item in items if item != self.last_said.get(key)] or items
+        choice = random.choice(choices)
+        self.last_said[key] = choice
+        return choice
+
+    def _offer_another(self, text, tag, ask_line):
+        """Add 'Want another one?' and wait for yes/no."""
+        self.pending = {"type": "follow_up", "yes": tag, "no": self.intents["no"]["replies"]}
+        return text + " " + self.say_line(ask_line)
+
+    def _handle_riddle(self, text, tag):
+        riddle = self._choose("riddle", self.intents[tag]["riddles"])
+        self.pending = {"type": "riddle", "riddle": riddle}    # wait for their guess
+        return self.say_line("riddle_ask", question=riddle["q"])
+
+    def _handle_story(self, text, tag):
+        story = self._choose("story", self.intents[tag]["stories"])
+        return self._offer_another(self.say_line("story_intro") + " " + story, "story", "another_story")
+
+    def _handle_would_you_rather(self, text, tag):
+        item = self._choose("wyr", self.intents[tag]["questions"])
+        self.pending = {"type": "would_you_rather", "item": item}   # wait for their choice
+        return self.say_line("wyr_ask", question=item["q"])
+
+    # ---------- Conversation moves (they use the conversation context) ----------
+
+    def _handle_tell_more(self, text, tag):
+        """'Tell me more' about... whatever we were just talking about."""
+        topic = self.context.topic
+        if topic in ("fun_fact", "joke"):
+            prefix = self.say_line("tell_more_" + topic)
+            return prefix + " " + self._run_intent(topic, text, 1.0).text
+        if topic in ("story", "riddle", "would_you_rather"):
+            return self._run_intent(topic, text, 1.0).text
+        if topic in ("knowledge", "trivia"):
+            return self.say_line("tell_more_trivia")
+        if topic in LIFE_TOPICS:
+            return self.say_line("tell_more_topic")
+        return self.say_line("tell_more_none")
+
+    def _handle_why(self, text, tag):
+        topic = self.context.topic
+        if topic in ROBOT_OPINIONS:
+            return self.say_line("why_robot")
+        if topic in ("fun_fact", "knowledge", "trivia"):
+            return self.say_line("why_fact")
+        return self.say_line("why_general" if topic else "why_none")
+
+    def _handle_repeat(self, text, tag):
+        last = self.context.last_reply()
+        return self.say_line("repeat", last=last) if last else self.say_line("repeat_none")
+
+    def _handle_study(self, text, tag):
+        """Exams & homework. 'Wish me luck' uses what they told us earlier."""
+        if "luck" in text.lower():
+            event = self.context.mentions.get("event")
+            return self.say_line("luck_exam", event=event) if event else self.say_line("luck_general")
+        return self._pick("intent:" + tag, self.intents[tag]["replies"])
+
+    def _handle_good_news(self, text, tag):
+        """'I passed!' -> if we know what it was about, say so."""
+        event = self.context.mentions.get("event") or self.context.mentions.get("asked_about")
+        if event:
+            return self.say_line("good_news_event", event=event)
+        return self._pick("intent:" + tag, self.intents[tag]["replies"])
+
+    def _handle_goodbye(self, text, tag):
+        """Say bye, and bring back something from this conversation."""
+        parts = [self._pick("intent:" + tag, self.intents[tag]["replies"])]
+        if self.context.mentions.get("event"):
+            parts.append(self.say_line("goodbye_callback_exam", event=self.context.mentions["event"]))
+        elif self.context.mentions.get("mood_bad"):
+            parts.append(self.say_line("goodbye_callback_mood"))
+        return " ".join(parts)
 
     def _handle_out_of_scope(self, text, tag):
         """She recognized the message is outside what she does (banking, errands,

@@ -1,6 +1,6 @@
 {
-  "model": "svm",
+  "model": "logistic_regression",
   "params": {
-    "estimator__C": 1.0
+    "C": 30
   }
 }

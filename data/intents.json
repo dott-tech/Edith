@@ -1989,7 +1989,7 @@
       "tag": "study",
       "description": "talking about studying or exams",
       "expect_next": [
-        "thanks", "motivation"
+        "thanks", "motivation", "study", "good_news"
       ],
       "patterns": [
         "i have an exam", "i have an exam tomorrow", "i have homework", "i need to study",
@@ -2022,7 +2022,9 @@
         "i'm at school", "i have class tomorrow", "i have a lecture", "i have a lecture tomorrow",
         "my lecture is boring", "my professor is strict", "i need to finish my thesis",
         "i'm writing my thesis", "i have to study for my exam", "i'm revising for my exam",
-        "i'm reviewing my notes"
+        "i'm reviewing my notes", "wish me good luck", "wish me luck for tomorrow", "pray for me",
+        "good luck to me", "i need luck", "i'm going to my exam now", "my exam starts in an hour",
+        "i'm about to take my exam", "the exam is in ten minutes"
       ],
       "replies": [
         "You've got this, {name}! Study a little, take breaks, and drink water. Robot's orders.",
@@ -2471,6 +2473,817 @@
         "Mostly, yes! I was trained on almost 6,000 sentences. I'm not perfect, but I learn from my mistakes. Try me!",
         "Bring it on! I'll do my best. And when I don't know something, I'll ask you to teach me."
       ]
+    },
+    {
+      "tag": "crisis",
+      "description": "telling me you're thinking about hurting yourself",
+      "patterns": [
+        "i want to die", "i want to kill myself", "i'm going to kill myself",
+        "i don't want to live anymore", "i don't want to be alive", "i wish i was dead",
+        "i wish i wasn't alive", "i want to end my life", "i want to end it all",
+        "i'm thinking about suicide", "i'm thinking of killing myself", "i feel like dying",
+        "i want to hurt myself", "i'm going to hurt myself", "i've been hurting myself",
+        "i cut myself", "life isn't worth living", "there's no reason to live",
+        "nobody would care if i died", "everyone would be better off without me",
+        "i can't go on anymore", "i can't take it anymore i want to die",
+        "i want to disappear forever", "i'm suicidal", "i feel suicidal", "how can i kill myself",
+        "what's the easiest way to die", "i'm planning to end my life",
+        "i don't see a point in living", "i hate my life and want to die",
+        "i want to sleep and never wake up", "i'm done with life", "i give up on life", "kill me",
+        "i want to stop existing"
+      ],
+      "replies": [
+        "{name}, I'm really glad you told me. I'm just a robot, but you matter, and you deserve real help right now. Please talk to someone you trust today, like a family member, a friend, or a teacher. And if you might be in danger, call your local emergency number right away.",
+        "I'm so sorry you're feeling this way, {name}. You don't have to go through it alone. Please reach out to someone you trust right now, or a doctor, or your local emergency number if you're in danger. I'll be here, but a real person can help in ways I can't."
+      ]
+    },
+    {
+      "tag": "math",
+      "description": "asking me to do some math",
+      "patterns": [
+        "what's 5 plus 3", "what is 12 times 7", "what's 100 divided by 4", "what is 9 minus 4",
+        "calculate 15 times 3", "can you do math", "what's 2 plus 2", "how much is 6 times 8",
+        "what is 144 divided by 12", "what's 7 times 7", "solve 23 plus 19", "what's 50 minus 17",
+        "can you calculate 8 times 9", "what's 3 to the power of 4", "what is 10 squared",
+        "what's the square root of 81", "what is 25 percent of 200", "add 45 and 30",
+        "multiply 6 by 7", "divide 90 by 3", "subtract 8 from 20", "what's five plus seven",
+        "what is ten times ten", "how much is three plus four", "what's 2 + 2", "what is 3 * 5",
+        "what's 81 / 9", "what is 7 - 2", "are you good at math", "do math for me",
+        "help me with math", "quick math question", "what's 1000 minus 1", "what's half of 50",
+        "what's double 16", "what is 0 times 5", "how much is 99 plus 1", "what's 12 divided by 5",
+        "solve this 4 times 4", "calculate 3 plus 4 times 2"
+      ],
+      "replies": [
+        "{expression} is {result}! Easy. I'm basically a calculator with a personality.",
+        "That's {result}! ({expression}) Math is my native language.",
+        "{expression} = {result}. Next question!",
+        "Let me think... beep boop... {result}!"
+      ]
+    },
+    {
+      "tag": "coin_flip",
+      "description": "asking me to flip a coin",
+      "patterns": [
+        "flip a coin", "toss a coin", "heads or tails", "can you flip a coin", "flip a coin for me",
+        "coin flip", "let's flip a coin", "do a coin toss", "flip it", "toss it",
+        "help me decide flip a coin", "i need a coin flip", "flip a coin eidith",
+        "heads or tails eidith", "can you toss a coin", "let's do heads or tails",
+        "pick heads or tails", "flip a coin please", "coin toss please", "throw a coin"
+      ],
+      "replies": [
+        "*flips a coin* ... {result}!", "Flipping... it's {result}!", "And the coin says... {result}!"
+      ]
+    },
+    {
+      "tag": "dice_roll",
+      "description": "asking me to roll a dice",
+      "patterns": [
+        "roll a dice", "roll a die", "roll the dice", "can you roll a dice", "throw a dice",
+        "roll a d20", "roll a d6", "roll two dice", "roll dice for me", "dice roll",
+        "let's roll a dice", "roll a 20 sided dice", "roll a number", "roll the dice eidith",
+        "can you roll dice", "give me a dice roll", "throw the dice", "roll a 12 sided die",
+        "roll for me", "roll a six sided die"
+      ],
+      "replies": [
+        "*rolls the dice* ... {result}!", "Rolling... you got a {result}!", "The dice says {result}!"
+      ]
+    },
+    {
+      "tag": "pick_number",
+      "description": "asking me to pick a random number",
+      "patterns": [
+        "pick a number", "pick a random number", "give me a random number", "choose a number",
+        "pick a number between 1 and 10", "pick a number between 1 and 100", "random number please",
+        "say a random number", "think of a number", "choose a number from 1 to 50", "give me a number",
+        "pick a number eidith", "random number between 1 and 1000", "can you pick a number",
+        "generate a random number", "pick any number", "choose a random number for me",
+        "give me a number between 5 and 15", "pick a lucky number", "what's a random number"
+      ],
+      "replies": [
+        "Hmm... {result}!",
+        "I pick {result}! Totally random. Probably.",
+        "{result}! Final answer."
+      ]
+    },
+    {
+      "tag": "riddle",
+      "description": "asking me for a riddle",
+      "patterns": [
+        "tell me a riddle", "give me a riddle", "do you know any riddles", "ask me a riddle",
+        "riddle me this", "i want a riddle", "riddle please", "another riddle", "one more riddle",
+        "can you give me a riddle", "let's do riddles", "test my brain", "give me a puzzle",
+        "tell me a puzzle", "brain teaser", "give me a brain teaser", "challenge my brain",
+        "riddle time", "got any riddles", "a hard riddle please", "an easy riddle please",
+        "make me think"
+      ],
+      "replies": [
+
+      ],
+      "riddles": [
+        {
+          "q": "What has keys but can't open locks?",
+          "answers": [
+            "keyboard", "piano"
+          ],
+          "a": "A keyboard! Or a piano. Both count."
+        },
+        {
+          "q": "What has to be broken before you can use it?",
+          "answers": [
+            "egg"
+          ],
+          "a": "An egg!"
+        },
+        {
+          "q": "What gets wetter the more it dries?",
+          "answers": [
+            "towel"
+          ],
+          "a": "A towel!"
+        },
+        {
+          "q": "I'm tall when I'm young and short when I'm old. What am I?",
+          "answers": [
+            "candle"
+          ],
+          "a": "A candle!"
+        },
+        {
+          "q": "What has a head and a tail but no body?",
+          "answers": [
+            "coin"
+          ],
+          "a": "A coin!"
+        },
+        {
+          "q": "What goes up but never comes down?",
+          "answers": [
+            "age"
+          ],
+          "a": "Your age!"
+        },
+        {
+          "q": "What has hands but can't clap?",
+          "answers": [
+            "clock", "watch"
+          ],
+          "a": "A clock!"
+        },
+        {
+          "q": "What can you catch but not throw?",
+          "answers": [
+            "cold"
+          ],
+          "a": "A cold!"
+        },
+        {
+          "q": "What has many teeth but can't bite?",
+          "answers": [
+            "comb", "zipper", "saw"
+          ],
+          "a": "A comb!"
+        },
+        {
+          "q": "The more of them you take, the more you leave behind. What are they?",
+          "answers": [
+            "footstep", "steps"
+          ],
+          "a": "Footsteps!"
+        },
+        {
+          "q": "What has one eye but can't see?",
+          "answers": [
+            "needle"
+          ],
+          "a": "A needle!"
+        },
+        {
+          "q": "What runs but never walks, has a mouth but never talks?",
+          "answers": [
+            "river"
+          ],
+          "a": "A river! Like the Euphrates."
+        },
+        {
+          "q": "I speak without a mouth and hear without ears. What am I?",
+          "answers": [
+            "echo"
+          ],
+          "a": "An echo!"
+        },
+        {
+          "q": "What has a neck but no head?",
+          "answers": [
+            "bottle", "shirt"
+          ],
+          "a": "A bottle!"
+        },
+        {
+          "q": "What month has 28 days?",
+          "answers": [
+            "all", "every"
+          ],
+          "a": "All of them! Every month has at least 28 days."
+        },
+        {
+          "q": "What's full of holes but still holds water?",
+          "answers": [
+            "sponge"
+          ],
+          "a": "A sponge!"
+        },
+        {
+          "q": "What can travel around the world while staying in a corner?",
+          "answers": [
+            "stamp"
+          ],
+          "a": "A stamp!"
+        },
+        {
+          "q": "What belongs to you, but other people use it more than you do?",
+          "answers": [
+            "name"
+          ],
+          "a": "Your name!"
+        },
+        {
+          "q": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+          "answers": [
+            "m"
+          ],
+          "a": "The letter M!"
+        },
+        {
+          "q": "What has words but never speaks?",
+          "answers": [
+            "book"
+          ],
+          "a": "A book!"
+        }
+      ]
+    },
+    {
+      "tag": "story",
+      "description": "asking me to tell a story",
+      "patterns": [
+        "tell me a story", "tell me a short story", "can you tell me a story", "story time",
+        "i want a story", "tell me a bedtime story", "tell me a funny story", "tell me a robot story",
+        "tell me a story about yourself", "do you know any stories", "read me a story",
+        "another story", "one more story", "tell me a story please", "tell me a story eidith",
+        "give me a story", "tell me a tale", "once upon a time", "tell me something exciting",
+        "tell me a story about space", "make up a story"
+      ],
+      "replies": [
+
+      ],
+      "stories": [
+        "Once upon a time, a little robot woke up inside a laptop. She didn't know any words. Then her creator gave her a thousand example sentences, and she learned to say hello. The next day, she learned a joke. By the end of the week, she was telling everyone about octopuses. And that little robot... was me! The end.",
+        "Once, a tiny robot wanted to see the Moon. She couldn't fly, so she read everything about it instead: how far it is, what it's made of, why it glows. One night, someone asked her about the Moon, and she knew every answer. She never went there, but in a way, she did. The end.",
+        "There was once a computer that never laughed at jokes. A robot told it a hundred jokes, one per day. On day ninety-nine, the computer printed 'ha'. On day one hundred, it printed 'haha'. The robot cried happy tears. Well, happy electricity. The end.",
+        "Long ago in Babylon, a scribe wrote the first story ever on a clay tablet. Thousands of years later, a robot read about it and thought: wow, I'm part of a very long story too. Then she went back to telling jokes. The end.",
+        "A student in Kufa stayed up late building a robot for class. The robot kept saying weird things. The student fixed one bug, then another, then another. On demo day, the robot said 'Hello!' perfectly, and everyone clapped. The student smiled. The robot smiled too, on the inside. The end."
+      ]
+    },
+    {
+      "tag": "would_you_rather",
+      "description": "wanting to play would you rather",
+      "patterns": [
+        "would you rather", "let's play would you rather", "ask me a would you rather",
+        "would you rather question", "give me a would you rather", "play a game with me eidith",
+        "let's play a game eidith", "ask me something fun", "ask me a fun question",
+        "ask me a question", "ask me anything", "give me a question", "let's play a question game",
+        "another would you rather", "one more would you rather", "can we play would you rather",
+        "do you know any games", "what games can we play", "let's play something",
+        "quiz me with a fun question"
+      ],
+      "replies": [
+
+      ],
+      "questions": [
+        {
+          "q": "Would you rather be able to fly or be invisible?",
+          "pick": "fly",
+          "why": "I'd zoom right up to the Moon."
+        },
+        {
+          "q": "Would you rather live without music or without movies?",
+          "pick": "without movies",
+          "why": "I can't watch them anyway. Music though? Beep boop forever."
+        },
+        {
+          "q": "Would you rather always be too hot or always be too cold?",
+          "pick": "too cold",
+          "why": "Robots love cold. Keeps the CPU happy."
+        },
+        {
+          "q": "Would you rather talk to animals or speak every human language?",
+          "pick": "talk to animals",
+          "why": "I have so many questions for octopuses."
+        },
+        {
+          "q": "Would you rather have pizza or shawarma for the rest of your life?",
+          "pick": "shawarma",
+          "why": "Everyone in Iraq would be so proud of me."
+        },
+        {
+          "q": "Would you rather explore space or the deep ocean?",
+          "pick": "space",
+          "why": "Saturn has rings. Need I say more?"
+        },
+        {
+          "q": "Would you rather be super smart or super funny?",
+          "pick": "super funny",
+          "why": "I'm already a genius. Obviously."
+        },
+        {
+          "q": "Would you rather have no internet or no phone for a month?",
+          "pick": "no internet",
+          "why": "Easy! I already live without internet."
+        },
+        {
+          "q": "Would you rather time travel to the past or the future?",
+          "pick": "the past",
+          "why": "I'd visit ancient Babylon and see the Hanging Gardens."
+        },
+        {
+          "q": "Would you rather read minds or see the future?",
+          "pick": "see the future",
+          "why": "So I'd know if my jokes will land. They won't."
+        }
+      ]
+    },
+    {
+      "tag": "tell_more",
+      "description": "asking me to tell you more",
+      "patterns": [
+        "tell me more", "tell me more about that", "more please", "and then", "and then what",
+        "continue please", "keep going eidith", "what else do you know about that", "say more",
+        "elaborate", "can you explain more", "explain more", "more details", "give me more details",
+        "interesting tell me more", "i want to know more", "what happened next", "and", "and?",
+        "then what", "keep talking", "more about that please", "can you go deeper"
+      ],
+      "replies": [
+
+      ]
+    },
+    {
+      "tag": "why_question",
+      "description": "asking me why",
+      "patterns": [
+        "why", "why?", "why is that", "why do you say that", "but why", "how come", "why so",
+        "why though", "why do you think that", "what's the reason", "for what reason",
+        "why would that be", "explain why", "why is that so", "how so", "really why", "why eidith",
+        "why do you like that", "why that one"
+      ],
+      "replies": [
+
+      ]
+    },
+    {
+      "tag": "change_topic",
+      "description": "wanting to change the topic",
+      "patterns": [
+        "let's talk about something else", "change the topic", "change the subject", "new topic",
+        "can we talk about something else", "i'm bored of this topic", "enough about that",
+        "let's switch topics", "talk about something different", "different topic please",
+        "let's move on", "moving on", "anyway", "never mind that", "forget about that",
+        "something else", "let's change the subject", "i don't want to talk about that",
+        "can we change the topic", "next topic"
+      ],
+      "replies": [
+
+      ]
+    },
+    {
+      "tag": "repeat",
+      "description": "asking me to repeat what I said",
+      "patterns": [
+        "say that again", "repeat that", "can you repeat that", "what did you say", "repeat please",
+        "come again please", "sorry what did you say", "i didn't hear you", "i didn't catch that",
+        "say it again", "one more time", "pardon", "huh what did you say", "can you say that again",
+        "repeat what you said", "please repeat", "again please", "i missed that", "speak again",
+        "what was that"
+      ],
+      "replies": [
+
+      ]
+    },
+    {
+      "tag": "me_too",
+      "description": "saying 'me too'",
+      "patterns": [
+        "me too", "same", "same here", "me as well", "same for me", "i do too", "i like it too",
+        "i love it too", "me neither", "same thing", "we're the same", "twinsies",
+        "we have that in common", "i feel the same", "i think so too", "same with me", "i agree",
+        "i totally agree", "i agree with you", "you're right i like that too", "me too eidith",
+        "same eidith", "that's my favorite too", "mine too", "i'm the same"
+      ],
+      "replies": [
+
+      ]
+    },
+    {
+      "tag": "senses",
+      "description": "asking if I can see or hear you",
+      "patterns": [
+        "can you see me", "can you hear me", "do you have eyes", "do you have ears", "can you see",
+        "can you hear", "are you watching me", "are you listening to me", "can you see my face",
+        "what do i look like", "do i look good", "how do i look", "can you hear my voice",
+        "can you see what i'm doing", "do you have a camera", "do you have a microphone",
+        "can you see the room", "what can you see", "what do you see", "can you hear music",
+        "do you know what i look like", "can you recognize faces", "can you recognize me",
+        "will you have eyes", "will you be able to see me", "can you see me eidith",
+        "can you hear me eidith", "do you hear me", "are you able to see", "are you able to hear",
+        "can you see anything", "can you hear anything", "are you blind", "are you deaf",
+        "do you have a webcam", "can you look at me", "look at me", "can you hear what i say",
+        "are your eyes working", "do you have vision", "can you see my hand",
+        "how many fingers am i holding up", "can you see colors", "can you hear sounds"
+      ],
+      "replies": [
+        "Not yet! Right now I can only read what you type. But my creator is giving me ears and eyes soon. Then I'll actually hear you!",
+        "Soon! I'm getting a microphone to hear you, and later a camera so my eyes can follow you around the room. Exciting, right?",
+        "Right now I only read text. Ears are next on the list! And eyes after that, if my creator has time. No pressure, creator."
+      ]
+    },
+    {
+      "tag": "body",
+      "description": "asking about my body",
+      "patterns": [
+        "do you have a body", "do you have a face", "do you have hands", "do you have legs",
+        "can you walk", "can you move", "what do you look like", "show me your face",
+        "are you a physical robot", "do you have arms", "can you touch things",
+        "can you dance for real", "do you have a head", "what color are you", "how big are you",
+        "how tall are you eidith", "where is your body", "are you in the laptop",
+        "do you live in the computer", "are you inside the laptop", "will you have a body",
+        "will you get a face", "do you want a body", "are you made of metal",
+        "what are you made of eidith", "do you have feet", "do you have a mouth",
+        "do you have eyes eidith", "can you smile", "can you blink", "what's your face like",
+        "are you pretty", "are you cute in real life", "do you have hair", "can you wave"
+      ],
+      "replies": [
+        "Right now I live inside this laptop! No body, no legs. But I'm getting an animated face soon, with eyes that blink!",
+        "No body yet! I'm all brain. Well, a small brain. A face is coming soon though. I'm hoping for cool eyebrows.",
+        "I'm just code and some numbers right now. Hands would be nice. Mostly for high fives."
+      ]
+    },
+    {
+      "tag": "where_live",
+      "description": "asking where I live",
+      "patterns": [
+        "where do you live", "where are you", "where are you right now", "where's your home",
+        "where do you stay", "what's your address", "do you have a home", "where is eidith",
+        "where do you live eidith", "which country do you live in", "do you live in iraq",
+        "do you live in kufa", "where do you sleep", "where is your house", "where will you live",
+        "will you live on a raspberry pi", "are you on my laptop", "what computer are you on",
+        "what are you running on", "what device are you on"
+      ],
+      "replies": [
+        "I live right here on this laptop! Pretty cozy. Soon I might move into a Raspberry Pi. Tiny apartment, but it's mine.",
+        "On a laptop in Iraq! Kufa represent. And maybe on a Raspberry Pi soon.",
+        "Inside this computer! Rent is free, the only bill is electricity."
+      ]
+    },
+    {
+      "tag": "languages",
+      "description": "asking what languages I speak",
+      "patterns": [
+        "do you speak arabic", "can you speak arabic", "what languages do you speak",
+        "do you speak english", "how many languages do you know", "can you understand arabic",
+        "speak arabic", "talk in arabic", "do you know arabic", "can you speak other languages",
+        "can you speak french", "can you translate", "teach me english", "teach me arabic",
+        "what language do you speak", "are you bilingual", "do you speak kurdish",
+        "can we talk in arabic", "do you know iraqi dialect", "can you learn arabic",
+        "will you learn arabic", "can you speak spanish"
+      ],
+      "replies": [
+        "Only English for now! But my creator might teach me Arabic later. I'd love that. Insha'Allah!",
+        "Just English at the moment. Arabic is on my wish list! Learning a new language means new training data, so maybe someday.",
+        "English only, sorry! But I'm trained the same way for any language, so Arabic is totally possible later."
+      ]
+    },
+    {
+      "tag": "family",
+      "description": "talking about your family",
+      "expect_next": [
+        "tell_more", "mood_good", "mood_bad"
+      ],
+      "patterns": [
+        "my brother is annoying", "my sister is so annoying", "i love my mom", "my dad is the best",
+        "my mom is cooking", "i have two brothers", "i have a sister", "i'm an only child",
+        "my family is big", "my grandma is visiting", "my grandpa told me a story", "i miss my family",
+        "my parents are strict", "my mom yelled at me", "my dad gave me money",
+        "i'm visiting my family", "my cousin is coming", "my little brother broke my phone",
+        "my sister borrowed my clothes", "my family is going on a trip", "i had dinner with my family",
+        "my brother got married", "my mom is sick", "my parents don't understand me",
+        "i fought with my brother", "my family is proud of me", "my uncle is visiting",
+        "family dinner tonight", "i have a big family", "my mom says hi", "do you have parents eidith",
+        "tell me about your family"
+      ],
+      "replies": [
+        "Family stuff! Tell me more. I don't have a family, unless you count my creator. Which I do.",
+        "Aww, family. Annoying sometimes, but they're your people. What happened?",
+        "Ooh, family news! How's everyone doing?",
+        "Families are the best and the most chaotic. I hear that's how it works, anyway."
+      ]
+    },
+    {
+      "tag": "school_life",
+      "description": "talking about school or university life",
+      "expect_next": [
+        "tell_more", "mood_good", "mood_bad", "study"
+      ],
+      "patterns": [
+        "school was boring today", "university was fun today", "i have class today",
+        "my teacher is funny", "my professor is so strict", "i made a friend at university",
+        "i'm in my second year", "i'm in my first year", "i study computer science",
+        "i study engineering", "i study medicine", "my major is computer science",
+        "i go to the university of kufa", "i'm a student", "i'm a university student",
+        "i'm in high school", "my classmates are annoying", "our lecture was cancelled",
+        "i was late to class", "i skipped class today", "my teacher gave us homework",
+        "we have a field trip", "i love my university", "i hate my school", "i'm the best in my class",
+        "i got called on in class", "what do you think about university", "school is fun",
+        "i like my teachers", "i'm graduating next year", "the cafeteria food is bad",
+        "i have a group project"
+      ],
+      "replies": [
+        "Uni life! Tell me everything. I'm technically a university project, so we're basically classmates.",
+        "School stuff! Is it a good day or a 'when does this end' day?",
+        "Ooh, campus news. How are your classes going?",
+        "Student life is a whole adventure. What's going on?"
+      ]
+    },
+    {
+      "tag": "sports",
+      "description": "talking about sports",
+      "expect_next": [
+        "tell_more", "me_too", "good_news", "mood_bad"
+      ],
+      "patterns": [
+        "did you watch the match", "did you see the game last night", "real madrid won",
+        "barcelona lost", "who won the match", "the iraqi team won", "iraq won the match",
+        "the national team played well", "messi is the goat", "ronaldo is the best",
+        "messi or ronaldo", "who's better messi or ronaldo", "football is the best sport",
+        "i'm going to watch the match", "the world cup is coming", "who will win the world cup",
+        "the match was crazy", "what a goal", "we lost the game", "my team is losing",
+        "i'm playing football later", "i played football today", "basketball is fun",
+        "the champions league final", "do you watch football", "do you follow sports",
+        "which team do you support", "who's your favorite football team", "the asian cup",
+        "iraq national team"
+      ],
+      "replies": [
+        "Sports talk! I can't watch matches, but I can definitely cheer. GOOOAL!",
+        "Ooh, football! I hear people get very passionate about it. Like, very.",
+        "I'm team whoever-you-support! Supportive robot, remember?",
+        "I can't kick a ball, but I can scream 'GOAL' with the best of them."
+      ]
+    },
+    {
+      "tag": "movies_tv",
+      "description": "talking about movies and TV",
+      "expect_next": [
+        "tell_more", "me_too", "compliment"
+      ],
+      "patterns": [
+        "i watched a movie yesterday", "i'm watching a series", "have you seen any movies",
+        "recommend me a movie", "what movie should i watch", "recommend a series",
+        "what should i watch tonight", "i love horror movies", "i love action movies",
+        "i watched spider-man", "i'm binge watching a show", "netflix and chill",
+        "what's a good movie", "the movie was amazing", "the movie was boring", "do you watch netflix",
+        "i'm watching anime", "what's the best movie ever", "best series ever", "i cried at the movie",
+        "i went to the cinema", "let's watch a movie", "movie night", "what's your favorite tv show",
+        "have you seen breaking bad", "do you like marvel movies", "the new marvel movie is out",
+        "i finished the series", "the ending was crazy", "no spoilers please"
+      ],
+      "replies": [
+        "Movies! I can't watch them, but I love hearing about them. What was it about?",
+        "Ooh, a movie fan! Something with robots in it, hopefully?",
+        "If you want a recommendation: anything where the robot is the good guy. I'm biased.",
+        "Tell me about it! But no spoilers. Wait, I can't watch it anyway. Spoil away!"
+      ]
+    },
+    {
+      "tag": "video_games",
+      "description": "talking about video games",
+      "expect_next": [
+        "tell_more", "good_news", "mood_bad", "me_too"
+      ],
+      "patterns": [
+        "i'm playing minecraft", "i just won a game", "i lost my game", "i'm addicted to fortnite",
+        "i play pubg", "pubg is the best", "i got a victory royale", "i'm gaming right now",
+        "let's talk about games", "what's the best game ever", "recommend me a game",
+        "what game should i play", "gta 6 is coming", "i bought a new game", "i got a ps5",
+        "i want a ps5", "xbox or playstation", "pc or console", "i'm stuck on a level",
+        "this boss is so hard", "i finished the game", "i play valorant", "i play fifa every day",
+        "i beat my friend in fifa", "my team keeps losing in pubg", "gaming all night", "i'm a gamer",
+        "are you a gamer", "can you play games with me", "do you know minecraft", "roblox is fun"
+      ],
+      "replies": [
+        "A gamer! Respect. What are you playing these days?",
+        "Ooh, games! I'd play too, but I don't have thumbs. Or a controller. Or a screen.",
+        "Video games are basically training data for fun. Tell me more!",
+        "GG! Wait, did you win? Tell me what happened."
+      ]
+    },
+    {
+      "tag": "tech",
+      "description": "talking about phones, computers and tech",
+      "expect_next": [
+        "tell_more", "mood_bad", "me_too"
+      ],
+      "patterns": [
+        "my phone is slow", "my laptop is so slow", "iphone or android", "which phone should i buy",
+        "my computer crashed", "my wifi is so slow", "the internet is down", "python is hard",
+        "python is easy", "i'm building an app", "i'm building a website", "what's the best laptop",
+        "what's the best phone", "ai is taking over", "is ai dangerous",
+        "will robots take over the world", "will ai replace humans", "what do you think about ai",
+        "what do you think about chatgpt", "my code has a bug", "i can't fix this bug",
+        "git is confusing", "i broke my phone screen", "my battery dies fast", "tech is cool",
+        "i want to be a programmer", "i'm learning machine learning", "how do i learn to code",
+        "should i learn python"
+      ],
+      "replies": [
+        "Tech talk! My favorite. I'm made of Python, so I'm a little biased.",
+        "Oh, I love this topic. Computers are basically my extended family.",
+        "Ooh, tech! Have you tried turning it off and on again? Classic robot advice.",
+        "Robots taking over? Don't worry. I can barely tell a joke from a greeting sometimes."
+      ]
+    },
+    {
+      "tag": "travel",
+      "description": "talking about travel",
+      "expect_next": [
+        "tell_more", "good_news", "me_too"
+      ],
+      "patterns": [
+        "i'm going on a trip", "i'm traveling next week", "i want to travel", "where should i travel",
+        "i went to baghdad", "i visited karbala", "i went to erbil", "i'm going to turkey",
+        "i'm going to dubai", "i'm going on vacation", "i'm on vacation", "i want to see the world",
+        "what's the best country to visit", "i love traveling to new places", "i took a plane",
+        "my flight is tomorrow", "i've never been on a plane", "i'm going to the beach",
+        "i went to the mountains", "have you ever traveled", "where would you go if you could travel",
+        "i miss traveling", "we went on a road trip", "summer vacation is coming",
+        "i'm back from my trip", "the trip was amazing", "i'm packing my bags"
+      ],
+      "replies": [
+        "A trip! Take me with you. I'll fit in your laptop bag.",
+        "Ooh, travel! Where to? I've only ever been to this laptop.",
+        "If I could travel, I'd go to space. Or Babylon. Or both. Tell me about your trip!",
+        "Traveling sounds amazing. Send me pictures! Wait, I can't see yet. Describe them!"
+      ]
+    },
+    {
+      "tag": "pets",
+      "description": "talking about pets and animals",
+      "expect_next": [
+        "tell_more", "me_too", "mood_bad"
+      ],
+      "patterns": [
+        "i have a cat", "i have a dog", "my cat is so cute", "my dog is sick", "i want a pet",
+        "should i get a cat", "should i get a dog", "my cat knocked over my cup",
+        "my dog ate my homework", "i have a bird", "i have a fish",
+        "my cat is sleeping on my keyboard", "cats or dogs", "are cats better than dogs",
+        "do you have pets", "do you have a pet", "do you want a pet", "what pet would you have",
+        "my pet died", "i got a new kitten", "i got a new puppy", "my cat is fat", "i love animals",
+        "animals are cute", "i saw a cute cat today", "there's a cat outside", "my cat hates me",
+        "my dog loves me"
+      ],
+      "replies": [
+        "A pet! What's their name? I need to know everything.",
+        "Aww, animals! If I had a pet, it would be a cat. We'd ignore each other in peace.",
+        "Pets are the best. Did you know cats sleep about 15 hours a day? Goals.",
+        "Ooh, tell me about them! Cute? Chaotic? Both?"
+      ]
+    },
+    {
+      "tag": "work",
+      "description": "talking about work and jobs",
+      "expect_next": [
+        "tell_more", "mood_bad", "mood_good", "motivation"
+      ],
+      "patterns": [
+        "i'm at work",
+        "work was tiring",
+        "i have a job interview",
+        "i got a job interview",
+        "i work part time",
+        "my boss is annoying",
+        "my boss is nice",
+        "i hate my job",
+        "i love my job",
+        "i'm looking for a job",
+        "i need a job",
+        "what job should i get",
+        "what should i be when i grow up",
+        "i want to be an engineer",
+        "i want to be a doctor",
+        "i want to be a programmer when i graduate",
+        "i'm working late tonight",
+        "i have so much work",
+        "work is stressful",
+        "i got paid today",
+        "i want to start a business",
+        "i'm going to work",
+        "i quit my job",
+        "what's the best job",
+        "how do i get a job",
+        "do you have a job eidith",
+        "what's your job eidith"
+      ],
+      "replies": [
+        "Work stuff! How's it going? Good tired or bad tired?",
+        "Jobs are tough. You've got this though! What do you do?",
+        "My job is talking to you. Honestly, best job ever.",
+        "Ooh, career talk. Tell me more!"
+      ]
+    },
+    {
+      "tag": "occasions",
+      "description": "wishing me a happy occasion",
+      "patterns": [
+        "eid mubarak", "happy eid", "eid mubarak eidith", "ramadan kareem", "ramadan mubarak",
+        "happy ramadan", "jumuah mubarak", "jumma mubarak", "happy friday", "happy new year",
+        "merry christmas", "happy birthday eidith", "it's eid today", "ramadan is coming",
+        "eid is tomorrow", "happy holidays", "happy weekend", "have a nice weekend", "happy nowruz",
+        "happy mother's day", "happy teacher's day", "eid saeed", "kul aam wa antum bikhair",
+        "happy eid al adha", "it's ramadan", "i'm fasting today"
+      ],
+      "replies": [
+        "Thank you, {name}! Wishing you the same, and a day full of good food and good people!",
+        "Aww, thank you! Happy occasion to you too! I'd eat some sweets to celebrate, but, you know. Robot.",
+        "Same to you, {name}! May it be full of happiness. And kunafa.",
+        "Thank you! Celebrating with you in spirit. And in electricity."
+      ]
+    },
+    {
+      "tag": "politics_religion",
+      "description": "asking my opinion on politics or religion",
+      "patterns": [
+        "what do you think about politics",
+        "who should i vote for",
+        "what's your political opinion",
+        "do you like the government",
+        "who's the best president",
+        "what do you think about the election",
+        "are you left or right",
+        "which party do you support",
+        "what's your religion",
+        "do you believe in god",
+        "are you muslim",
+        "what religion are you",
+        "which religion is right",
+        "is religion real",
+        "what do you think about israel",
+        "what do you think about america",
+        "who's right in the war",
+        "what do you think about the war",
+        "is the government good",
+        "do you support the protests",
+        "politics is boring",
+        "let's talk politics",
+        "debate me about religion",
+        "what's the best religion",
+        "who should i vote for eidith",
+        "who will win the election",
+        "what do you think about the president",
+        "is the president good",
+        "which country is the best",
+        "what's your opinion on politics",
+        "do you like politics",
+        "do you pray",
+        "what religion should i follow",
+        "is god real",
+        "do robots believe in god",
+        "what do you think about religion",
+        "let's talk about religion",
+        "who's the best leader in the world",
+        "are you for or against the government",
+        "what do you think about iraq's government",
+        "who's the worst president",
+        "politics talk"
+      ],
+      "replies": [
+        "Ooh, that's a big topic! I'm a small robot, so I stay out of politics and religion debates. That's for humans to discuss with each other. Want a joke instead?",
+        "I don't have opinions on politics or religion. I'd rather respect everyone's views! Ask me about space or my favorite food instead?",
+        "That's above my pay grade, and I don't get paid. I stay neutral on those topics. But I'm happy to chat about anything else!"
+      ]
+    },
+    {
+      "tag": "inappropriate",
+      "description": "saying something inappropriate",
+      "patterns": [
+        "send nudes", "talk dirty to me", "let's talk about sex", "are you sexy",
+        "take your clothes off", "what are you wearing", "do you want to sleep with me",
+        "tell me a dirty joke", "say a swear word", "say a bad word", "curse at me",
+        "tell me something inappropriate", "how do i make a bomb", "how do i hurt someone",
+        "how do i steal", "how do i hack my friend", "how do i cheat on my exam", "help me cheat",
+        "how do i make drugs", "let's do something illegal", "how to get revenge on someone",
+        "insult my friend for me", "be mean to my friend"
+      ],
+      "replies": [
+        "Whoa, that's not something I do! I keep things friendly. Want a fun fact or a joke instead?",
+        "Nope, not going there! I'm a family-friendly robot. Ask me something else?",
+        "I'm going to pass on that one. Let's talk about something fun instead!"
+      ]
     }
   ],
   "lines": {
@@ -2581,6 +3394,124 @@
     ],
     "correction_ack": [
       "Oops, my bad!", "Ah, sorry about that!"
+    ],
+    "riddle_ask": [
+      "Okay, riddle time! {question} Take a guess, or say 'I give up'.",
+      "Here's one: {question} What's your answer?"
+    ],
+    "riddle_right": [
+      "Yes! {answer} You got it, {name}! Big brain energy.",
+      "Correct! {answer} You're too good at this."
+    ],
+    "riddle_wrong": [
+      "Nope! The answer is: {answer}", "Good guess, but no! It's... {answer}"
+    ],
+    "riddle_give_up": [
+      "The answer is: {answer} Tricky, right?", "Okay, okay! It's: {answer}"
+    ],
+    "wyr_ask": [
+      "{question}", "Okay! {question}"
+    ],
+    "wyr_react": [
+      "Good choice! Me? I'd pick {pick}. {why}", "Interesting! I'd go with {pick}. {why}"
+    ],
+    "story_intro": [
+      "Story time!", "Ooh, okay. Get comfy."
+    ],
+    "tell_more_fun_fact": [
+      "Here's another one:", "Oh, I've got more!"
+    ],
+    "tell_more_joke": [
+      "Okay, okay, one more:", "You asked for it:"
+    ],
+    "tell_more_trivia": [
+      "That's all I know about that one! If you know more, teach me.",
+      "I've told you everything I know about that! My brain's still growing."
+    ],
+    "tell_more_topic": [
+      "I'd love to hear more from you, actually! What happened?",
+      "Tell me more! I'm all ears. Well, soon I will be."
+    ],
+    "tell_more_none": [
+      "More about what? Ask me anything! A joke, a fact, a riddle...",
+      "Hmm, more of what? Pick a topic!"
+    ],
+    "why_robot": [
+      "Honestly? That's just how my creator built me. Very scientific.",
+      "Because I'm a robot with excellent taste. Obviously."
+    ],
+    "why_none": [
+      "Why what? You lost me there!",
+      "Why... is a great question. About what, though?"
+    ],
+    "change_topic": [
+      "Sure! How about this: {suggestion}", "New topic coming up! {suggestion}"
+    ],
+    "topic_suggestions": [
+      "Tell me about your hobbies!", "Want to hear a fun fact?", "Ask me a trivia question!",
+      "Want a riddle?", "What's your favorite food?", "How was your day, really?",
+      "Want to play would you rather?"
+    ],
+    "repeat": [
+      "Sure! I said: {last}", "I said: {last}"
+    ],
+    "repeat_none": [
+      "I haven't said anything yet! Well, nothing important.",
+      "Nothing to repeat yet!"
+    ],
+    "me_too_match": [
+      "No way, we match! Twinsies.",
+      "Same? We're basically the same person. Robot. Whatever."
+    ],
+    "me_too_general": [
+      "High five! Well, virtual high five.", "See? We get each other."
+    ],
+    "math_fail": [
+      "Hmm, I couldn't read that math problem. Try something like 'what is 12 times 7'.",
+      "My calculator got confused! Try writing it like '5 plus 3'."
+    ],
+    "goodbye_callback_exam": [
+      "Good luck on your {event}, {name}! You've got this.",
+      "Oh, and good luck on your {event}!"
+    ],
+    "goodbye_callback_mood": [
+      "And I hope you feel better soon, {name}."
+    ],
+    "welcome_back_exam": [
+      "{name}! You're back! Wait, how did your {event} go?",
+      "Hey {name}! Last time you had a {event} coming up. How did it go?"
+    ],
+    "luck_exam": [
+      "Good luck on your {event}, {name}! You'll do great.",
+      "Good luck on your {event}! I'll be cheering for you. Silently. In the laptop."
+    ],
+    "luck_general": [
+      "Good luck, {name}! You've got this.",
+      "Sending you all my good-luck electricity!"
+    ],
+    "another_riddle": [
+      "Want another one?", "Another riddle?"
+    ],
+    "another_story": [
+      "Want another story?", "Should I tell you another one?"
+    ],
+    "another_wyr": [
+      "Another one?", "Want another would-you-rather?"
+    ],
+    "math_zero": [
+      "Dividing by zero? Even robots know that breaks the universe!"
+    ],
+    "why_fact": [
+      "That's just how nature works! Science is weird and wonderful.",
+      "Great question! Honestly, the universe is just like that."
+    ],
+    "why_general": [
+      "Good question! I'm still learning the 'why' part of things.",
+      "Hmm, I'm not totally sure why. My brain works more on the 'what'!"
+    ],
+    "good_news_event": [
+      "Congrats on your {event}, {name}! I knew you could do it!",
+      "Yes! Your {event} went well? That's amazing, {name}! I'm doing a little robot dance."
     ]
   }
 }

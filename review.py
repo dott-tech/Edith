@@ -135,6 +135,7 @@ def review_learned():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")   # never crash on emoji the console can't show
     if "--learned" in sys.argv:
         review_learned()
     else:

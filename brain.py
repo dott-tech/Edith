@@ -105,7 +105,7 @@ GIVE_UP = re.compile(r"\b(?:give up|i don'?t know|idk|no idea|tell me|skip|dunno
 # "im good what should we talk about" -> "im good" + "what should we talk about"
 CLAUSE_BREAK = re.compile(
     r"[.!?;,]+\s*"                                           # punctuation
-    r"|\s+(?:but|and|so|also|plus|anyway)\s+"                 # joining words
+    r"|\s+(?:but|and|also|plus|anyway)\s+"                    # joining words ("so" left out: "so tired")
     r"|\s+(?=(?:what|how|who|where|when|why)\b)",            # a new question starts
     re.IGNORECASE)
 # Small reactions that don't need their own answer in a two-part message

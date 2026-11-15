@@ -122,6 +122,7 @@ def chat_with(brain, name):
 
 def run():
     global voice
+    sys.stdout.reconfigure(errors="replace")   # never crash on emoji the console can't show
     memory = Memory(config.MEMORY_FILE)
     brain = Brain(memory)
     voice = Voice()

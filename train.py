@@ -33,6 +33,7 @@ import json
 import os
 import random
 import re
+import sys
 from collections import Counter
 
 import joblib
@@ -336,6 +337,9 @@ def save_confusion_chart(tags, predictions, labels):
 
 
 def main():
+    # Windows consoles can't show some characters (like emoji in the training
+    # sentences): print a "?" instead of crashing after minutes of training
+    sys.stdout.reconfigure(errors="replace")
     data = load_intents()
     check_intents(data)
     sentences, tags = get_examples(data)
@@ -419,9 +423,9 @@ def main():
             lines.append(f"  '{sentence}'  ->  guessed {guess}, should be {true_tag}")
 
     report = "\n".join(lines)
-    print("\n" + report)
     config.REPORTS_DIR.mkdir(exist_ok=True)
-    (config.REPORTS_DIR / "training_report.txt").write_text(report, encoding="utf-8")
+    (config.REPORTS_DIR / "training_report.txt").write_text(report, encoding="utf-8")   # save first
+    print("\n" + report)
     save_confusion_chart(test_y, predictions, labels=sorted(set(tags)))
 
     # Final model: the winner, trained on ALL examples (+ augmented versions)

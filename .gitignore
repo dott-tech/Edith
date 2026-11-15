@@ -29,3 +29,4 @@ models/learned_replies*
 models/emotion_model.joblib
 models/tiny_gpt.pt
 models/encyclopedia.db
+models/whisper/

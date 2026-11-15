@@ -4694,6 +4694,11 @@
     ],
     "welcome_back_thread": [
       "Hey {name}! How are things with {label}?"
+    ],
+    "didnt_hear": [
+      "Hmm, I didn't catch that. Try again, or type it!",
+      "Sorry, my ears missed that one. Say it again?",
+      "Wait, I heard something but not the words. One more time?"
     ]
   }
 }

@@ -29,6 +29,15 @@ class Memory:
     def knows(self, name):
         return name.lower() in self.people
 
+    def closest(self, name):
+        """A SPOKEN name may be spelled differently each time ("Sara" / "Sarah"):
+        if it's almost the same as someone she knows, it's probably them."""
+        import difflib
+        if self.knows(name):
+            return name
+        match = difflib.get_close_matches(name.lower(), list(self.people), n=1, cutoff=0.8)
+        return self.people[match[0]]["name"] if match else name
+
     def get_or_create(self, name):
         """Return this person's profile, creating a new one if needed."""
         key = name.lower()

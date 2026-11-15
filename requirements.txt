@@ -22,7 +22,10 @@ torch>=2.2
 pyarrow>=15        # reads the Wikipedia file
 nltk>=3.8          # reads WordNet
 
+# Phase 3: listening (Whisper speech-to-text on the CPU)
+faster-whisper>=1.0
+scipy>=1.10        # resampling for mics that can't record at 16 kHz
+
 # Added in later phases:
-# faster-whisper   (phase 3: listening)
 # pygame           (phase 4: face)
 # opencv-contrib-python, mediapipe   (phase 6: camera)

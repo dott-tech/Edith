@@ -158,6 +158,18 @@ PIPER_NOISE = 0.6            # expressiveness: higher = livelier, lower = smooth
 # Words the voice says wrong: write how they should sound
 PRONUNCIATIONS = {"Eidith": "Ee-dith"}
 
+# ---------- Listening (phase 3: ears.py) ----------
+LISTENING_ENABLED = True     # False = typing only
+WHISPER_MODEL = "base.en"    # tiny.en / base.en / small.en (tools/download_whisper.py)
+WHISPER_DIR = MODELS_DIR / "whisper"
+MIC_NAME = None              # part of the microphone's name, e.g. "USB"; None = system default
+LISTEN_MODE = "push"         # "push": press Enter to talk / "auto": she listens all the time
+SILENCE_SECONDS = 1.0        # this much quiet after you speak = you're done
+MAX_LISTEN_SECONDS = 15      # longest she records at once
+NO_SPEECH_SECONDS = 6        # push mode: if you say nothing for this long, she stops listening
+# Words Whisper might hear instead of her name
+HEARD_AS_NAME = ["edith", "idith", "eadith", "e dith", "ee dith", "edith's"]   # not "edit": that's a real word
+
 # ---------- Chat ----------
 DEBUG = True                        # show [intent, confidence] after each reply
 # If the person says nothing for this long, Eidith assumes they left

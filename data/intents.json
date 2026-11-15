@@ -2434,6 +2434,43 @@
         "I wish I could help with that! But I'm a homemade chat robot. I can talk, joke, and learn, not do errands."
       ],
       "note": "train.py also adds out-of-scope sentences from CLINC150 (data/clinc_examples.json)"
+    },
+    {
+      "tag": "test_me",
+      "description": "testing what I can understand",
+      "expect_next": [
+        "trivia", "joke", "fun_fact", "who_are_you", "creator", "age", "help"
+      ],
+      "patterns": [
+        "let me test you", "i want to test you", "can i test you", "let's test you", "test time",
+        "i'm going to test you", "i'm testing you", "this is a test", "just testing",
+        "testing testing", "testing 1 2 3", "i want to test your training",
+        "i want to test your new training data", "let me test your brain",
+        "let me see how smart you are", "how smart are you", "are you smart enough",
+        "prove you're smart", "show me how smart you are", "let me check your brain",
+        "can you understand me", "do you understand me", "you can understand me right",
+        "you understand me no", "do you get what i'm saying", "do you understand what i say",
+        "can you understand what i'm saying", "do you understand english",
+        "do you understand everything", "can you understand everything i say",
+        "how well do you understand me", "how much do you understand", "do you know what i mean",
+        "are you understanding me", "you get me", "you get me?", "do you follow me",
+        "can you follow what i'm saying", "are you even understanding", "did you understand that",
+        "did you get that", "understood?", "let me see if you understand", "can you keep up",
+        "how good is your brain", "how good are you at understanding", "how accurate are you",
+        "how often are you right", "do you make mistakes", "can you make mistakes",
+        "are you ever wrong", "what happens if you don't understand", "what if you get it wrong",
+        "can you learn new things", "can you learn", "do you learn from me", "are you learning",
+        "do you get smarter", "will you get smarter", "can i teach you", "how do i teach you",
+        "teach me how to teach you", "my teacher wants to test you", "my professor will test you",
+        "get ready for a test", "ready for a test", "quiz time for you", "let me quiz you",
+        "i'll ask you some questions", "i have some questions to test you"
+      ],
+      "replies": [
+        "I understand most things! Go ahead, test me. And if I get something wrong, correct me and I'll learn.",
+        "Ooh, a test! I'm ready. Ask me anything. If I mess up, just say 'no, I mean...' and I'll remember.",
+        "Mostly, yes! I was trained on almost 6,000 sentences. I'm not perfect, but I learn from my mistakes. Try me!",
+        "Bring it on! I'll do my best. And when I don't know something, I'll ask you to teach me."
+      ]
     }
   ],
   "lines": {

@@ -8,6 +8,7 @@ That makes it fair for comparing two models: same questions, two students.
 
     python tools/fresh_test.py                      # the installed model
     python tools/fresh_test.py other_model.joblib   # any other model file
+    python tools/fresh_test.py --topics             # the second test (data/fresh_test_topics.json)
 """
 import json
 import sys
@@ -25,8 +26,10 @@ SAFETY = {"crisis", "inappropriate"}
 
 
 def main():
-    model_file = Path(sys.argv[1]) if len(sys.argv) > 1 else config.MODEL_FILE
-    tests = json.load(open(config.DATA_DIR / "fresh_test.json", encoding="utf-8"))["tests"]
+    args = [a for a in sys.argv[1:] if a != "--topics"]
+    test_file = "fresh_test_topics.json" if "--topics" in sys.argv else "fresh_test.json"
+    model_file = Path(args[0]) if args else config.MODEL_FILE
+    tests = json.load(open(config.DATA_DIR / test_file, encoding="utf-8"))["tests"]
     trained = {same_text(s) for s in get_examples(load_intents())[0]}
     leaked = [s for s, _ in tests if same_text(s) in trained]
     if leaked:
@@ -38,7 +41,7 @@ def main():
     right = [t == g for t, g in zip(truth, guesses)]
     useful = [t == g or {t, g} in HARMLESS for t, g in zip(truth, guesses)]
     safety = [r for r, t in zip(right, truth) if t in SAFETY]
-    print(f"Model: {model_file.name}")
+    print(f"Model: {model_file.name}, test: {test_file}")
     print(f"Fresh test: {sum(right)}/{len(tests)} right ({sum(right) / len(tests):.1%}), "
           f"useful {sum(useful) / len(tests):.1%}, safety intents {sum(safety)}/{len(safety)}")
     missed = Counter(t for t, r in zip(truth, right) if not r)

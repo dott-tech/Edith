@@ -39,8 +39,9 @@ import torch
 import torch.nn.functional as F
 
 import config
-from build_replies import pairs_dailydialog, pairs_empathetic, pairs_personachat, tidy
-from gpt import END, MSG, PAD, REP, SPECIAL, UNK, Eidith_GPT, TinyGPT, tokenize
+from build_replies import (pairs_dailydialog, pairs_empathetic, pairs_personachat, tidy, triples_blended_skill_talk,
+                           triples_classic, triples_soda, triples_topical_chat, triples_wizard_of_wikipedia)
+from gpt import CTX, END, MSG, PAD, REP, SPECIAL, UNK, Eidith_GPT, TinyGPT, tokenize
 
 VOCAB_SIZE = 6000         # measured: 8,000 words made each step ~3x slower on a laptop CPU
 MAX_LENGTH = 64           # tokens per example: <msg> message <rep> reply <end>
@@ -70,19 +71,48 @@ def load_pairs():
     return pairs
 
 
+def load_triples():
+    """--context: (earlier line, message, reply) from ALL the conversation datasets,
+    so the GPT learns what fits the whole exchange, not just the last message."""
+    triples = []
+    for source in (triples_classic, triples_topical_chat, triples_blended_skill_talk, triples_wizard_of_wikipedia):
+        for before, message, reply, _ in source():
+            triples.append((tidy(before) if before else "", tidy(message), tidy(reply)))
+    soda = 0
+    for before, message, reply, _ in triples_soda(every=config.GPT_SODA_EVERY):
+        triples.append((tidy(before) if before else "", tidy(message), tidy(reply)))
+        soda += 1
+    own = [("", message, reply) for message, reply in own_style_pairs()]
+    print(f"{len(triples) + len(own):,} examples ({soda:,} from SODA, {len(own):,} from Eidith's own intents)")
+    return triples + own
+
+
+def own_style_pairs():
+    data = json.loads(config.INTENTS_FILE.read_text(encoding="utf-8"))
+    rng = random.Random(config.RANDOM_SEED)
+    for intent in data["intents"]:
+        replies = [r for r in intent.get("replies", []) if "{" not in r]
+        for pattern in intent["patterns"]:
+            for reply in rng.sample(replies, min(2, len(replies))):
+                yield pattern, reply
+
+
 def build_vocab(pairs):
     counts = Counter()
-    for message, reply in pairs:
-        counts.update(tokenize(message))
-        counts.update(tokenize(reply))
+    for row in pairs:
+        for text in row:
+            counts.update(tokenize(text))
     return SPECIAL + [w for w, _ in counts.most_common(VOCAB_SIZE - len(SPECIAL))]
 
 
 def encode(pairs, vocab):
     index = {w: i for i, w in enumerate(vocab)}
     rows = []
-    for message, reply in pairs:
+    for row in pairs:
+        before, message, reply = row if len(row) == 3 else ("", *row)
         m = [index.get(t, UNK) for t in tokenize(message)][-24:]
+        if before:
+            m = [index.get(t, UNK) for t in tokenize(before)][-12:] + [CTX] + m
         r = [index.get(t, UNK) for t in tokenize(reply)][:MAX_LENGTH - len(m) - 3]
         if not m or not r:
             continue
@@ -114,6 +144,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--size", choices=SIZES, default="small")
     parser.add_argument("--out", default=None, help="where to save (default: depends on --size)")
+    parser.add_argument("--context", action="store_true", help="train on 'earlier line <ctx> message -> reply'")
     args = parser.parse_args()
     size, layers, heads, top_rate = SIZES[args.size]
     out = Path(args.out) if args.out else (config.GPT_FILE if args.size == "small"
@@ -121,7 +152,10 @@ def main():
     torch.manual_seed(config.RANDOM_SEED)
     torch.set_num_threads(os.cpu_count() // 2 or 1)     # real cores only
 
-    pairs = load_pairs()
+    global MAX_LENGTH
+    if args.context:
+        MAX_LENGTH = 80                   # room for the earlier line too
+    pairs = load_triples() if args.context else load_pairs()
     vocab = build_vocab(pairs)
     data = encode(pairs, vocab)
     data = data[torch.randperm(len(data))]
@@ -170,7 +204,7 @@ def main():
                     best = valid_loss
                     temp = out.with_suffix(".tmp")
                     torch.save({"vocab": vocab, "settings": model.settings, "weights": model.state_dict(),
-                                "valid_loss": best}, temp)
+                                "valid_loss": best, "context": args.context}, temp)
                     os.replace(temp, out)
                 if minutes > args.minutes:
                     done = True

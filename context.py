@@ -51,7 +51,7 @@ class Conversation:
         if main_intent not in NOT_A_TOPIC and main_intent not in ("fallback", "asking"):
             self.topic = main_intent
         self._notice(text, main_intent)
-        if main_intent in ("encyclopedia", "tell_more"):
+        if main_intent in ("encyclopedia", "tell_more", "knowledge"):
             self.subject_age = 0
         else:
             self.subject_age += 1

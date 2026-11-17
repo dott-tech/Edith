@@ -38,8 +38,9 @@ try:
 except ImportError:          # PyTorch is optional: without it Eidith simply skips the GPT parts
     torch = None
 
-PAD, UNK, MSG, REP, END = 0, 1, 2, 3, 4
-SPECIAL = ["<pad>", "<unk>", "<msg>", "<rep>", "<end>"]
+PAD, UNK, MSG, REP, END, CTX = 0, 1, 2, 3, 4, 5
+# <ctx> separates the earlier line from the message (only in models trained with --context)
+SPECIAL = ["<pad>", "<unk>", "<msg>", "<rep>", "<end>", "<ctx>"]
 TOKEN = re.compile(r"[a-z0-9]+(?:'[a-z]+)?|[.,!?;:]")
 
 
@@ -120,14 +121,20 @@ class Eidith_GPT:
         self.model.load_state_dict(saved["weights"])
         self.model.eval()
         self.max_length = saved["settings"]["max_length"]
+        self.uses_context = saved.get("context", False)     # trained on "earlier line <ctx> message"?
 
     def encode(self, text, limit):
         return [self.index.get(t, UNK) for t in tokenize(text)][-limit:]
 
+    def prompt(self, message, before=None):
+        """<msg> [earlier line <ctx>] message <rep>: what the model sees before the reply."""
+        earlier = self.encode(before, 12) + [CTX] if before and self.uses_context else []
+        return [MSG] + earlier + self.encode(message, 24) + [REP]
+
     @torch.no_grad() if torch is not None else (lambda f: f)
-    def log_prob(self, message, reply):
+    def log_prob(self, message, reply, before=None):
         """Average log-probability of the reply's words, given the message (higher = more natural)."""
-        context = [MSG] + self.encode(message, 24) + [REP]
+        context = self.prompt(message, before)
         answer = self.encode(reply, 24) + [END]
         tokens = torch.tensor([context + answer])[:, -self.max_length:]
         logits = self.model(tokens[:, :-1])
@@ -136,22 +143,25 @@ class Eidith_GPT:
         picked = log_probs.gather(2, targets.unsqueeze(-1)).squeeze(-1)[0]
         return float(picked[-len(answer):].mean())
 
-    def judge(self, message, reply):
+    def judge(self, message, reply, before=None):
         """How well does `reply` fit `message`? Returns (fit, fluency).
         fit = log P(reply | message) - log P(reply | nothing): positive means the
-        message made this reply MORE likely, i.e. it's a reply TO this message."""
-        with_message = self.log_prob(message, reply)
+        message made this reply MORE likely, i.e. it's a reply TO this message.
+        before: the earlier line of the conversation (used by --context models)."""
+        with_message = self.log_prob(message, reply, before)
         without = self.log_prob("", reply)
         return with_message - without, with_message
 
     @torch.no_grad() if torch is not None else (lambda f: f)
-    def write(self, message, temperature=0.8, top_k=40, max_words=25):
+    def write(self, message, temperature=0.8, top_k=40, max_words=25, before=None):
         """Write a new reply, one word at a time: pick among the likely next words."""
-        tokens = [MSG] + self.encode(message, 24) + [REP]
+        tokens = self.prompt(message, before)
         out = []
         for _ in range(max_words):
             logits = self.model(torch.tensor([tokens[-self.max_length:]]))[0, -1] / temperature
             logits[UNK] = logits[PAD] = logits[MSG] = logits[REP] = -math.inf
+            if self.uses_context:
+                logits[CTX] = -math.inf
             top = torch.topk(logits, top_k)
             choice = top.indices[torch.multinomial(F.softmax(top.values, dim=-1), 1)].item()
             if choice == END:
@@ -160,15 +170,15 @@ class Eidith_GPT:
             tokens.append(choice)
         return detokenize(out)
 
-    def write_best(self, message, accept, tries=None):
+    def write_best(self, message, accept, tries=None, before=None):
         """Creative mode: write several replies and keep the best one that `accept`
         allows (the safety + mood filter, in brain.py). Best = fits the message
         and reads naturally (fit + fluency). Returns None if none passed:
         at this size, roughly 1 in 3 sentences passes."""
         best, best_score = None, -math.inf
         for _ in range(tries or config.GPT_CREATIVE_TRIES):
-            sentence = self.write(message)
-            fit, fluency = self.judge(message, sentence)
+            sentence = self.write(message, before=before)
+            fit, fluency = self.judge(message, sentence, before)
             if fit < 0.1 or fluency < -3.8 or not accept(sentence):
                 continue       # measured: below these, sentences are mostly random or broken
             if fit + fluency > best_score:

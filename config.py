@@ -21,7 +21,10 @@ WORD_MEANINGS_FILE = DATA_DIR / "word_meanings.json"   # synonyms + positive/neg
 CLINC_FILE = DATA_DIR / "clinc_examples.json"     # made by tools/import_clinc.py
 EXTERNAL_DIR = DATA_DIR / "external"              # downloaded datasets (tools/download_datasets.py)
 WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vectors.py
-LEARNED_REPLIES_FILE = MODELS_DIR / "learned_replies.joblib"   # made by tools/build_replies.py
+# made by tools/build_replies.py: v2 = 587,675 replies from 7 datasets (2026-11-17) if it's there,
+# else the first version (93,571 replies from 3 datasets)
+LEARNED_REPLIES_FILE = next((f for f in (MODELS_DIR / "learned_replies_v2.joblib", MODELS_DIR / "learned_replies.joblib")
+                             if f.exists()), MODELS_DIR / "learned_replies.joblib")
 EMOTION_MODEL_FILE = MODELS_DIR / "emotion_model.joblib"       # made by tools/train_emotions.py
 # made by tools/train_gpt.py: the medium GPT (6.3M parameters, valid loss 3.51) if it's
 # there, else the small one (1.6M parameters, valid loss 3.73)
@@ -74,11 +77,12 @@ TRIVIA_INTENT_MATCH = 0.60      # classifier says "trivia question": a looser ma
 OPENER_CHANCE = 0.35        # how often a mood-matching opener is added ("Aw.", "Ooh!")
 QUESTION_CHANCE = 0.5       # how often a follow-up question keeps the topic going
 CALLBACK_CHANCE = 0.3       # how often she brings back something she remembers about you
-# The mood classifier must be this sure, otherwise she reacts neutrally. It leans
-# toward "negative" (the most common mood in its data), so negative needs more:
-# measured, everyday news like "i cleaned my room" scored up to 0.79 negative,
-# real bad news ("my phone fell in water") 0.83+
-MOOD_CONFIDENCE = {"positive": 0.60, "negative": 0.80, "neutral": 0.0}
+ECHO_CHANCE = 0.6           # how often an unsure reaction says your words back ("Your exam didn't go well? Oh no.")
+# Mood: mood words decide first (data/word_meanings.json). Without mood words, the
+# mood classifier must be this sure, otherwise she reacts neutrally. It learned
+# from long stories and was often confidently wrong on short sentences
+# ("i think i have the flu" = 91% positive): 0.95 gave the fewest opposite moods.
+MOOD_MODEL_SURE = 0.95
 
 # ---------- Learned replies (replies.py) ----------
 USE_LEARNED_REPLIES = True
@@ -189,3 +193,8 @@ FACE_FPS = 30                       # frames per second (voice.level() also chan
 FACE_COLOR = (0, 190, 255)          # electric blue, her favorite color
 FACE_SUBTITLES = True               # show what she says (and what she heard) under the face
 FACE_HOLD_SECONDS = 4.0             # how long an expression stays after she finishes talking
+DISCUSSION_TURNS = 3          # discussion.py: a discussion stays open this many messages after her last move
+PROFILE_CALLBACK_CHANCE = 0.5   # profile.py: how often a returning person is greeted with something she learned about them
+SODA_EVERY = 4                # tools/build_replies.py: use every 4th SODA conversation (it has 1.2 million)
+CONTEXT_REPLY_BONUS = 0.1     # replies.py: bonus for a human reply whose earlier turn looked like ours
+GPT_SODA_EVERY = 16           # tools/train_gpt.py --context: use every 16th SODA conversation (fits one night of training)

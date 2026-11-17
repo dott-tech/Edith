@@ -40,7 +40,12 @@ THINGS = ["phone", "laptop", "computer", "car", "bike", "watch", "headphones", "
 EVENTS = ["exam", "test", "quiz", "presentation", "project", "assignment", "interview", "finals", "midterm",
           "midterms", "trip", "vacation", "holiday", "match", "party", "wedding", "birthday", "appointment",
           "flight", "concert", "surgery", "meeting", "competition", "tournament", "race", "recital", "show",
-          "homework", "essay", "deadline", "game"]
+          "homework", "essay", "deadline", "game", "graduation", "engagement", "operation", "audition", "exam results",
+          "results", "date", "performance", "speech", "defense", "driving test"]
+# Celebrations: news about these is happy ("my sister is getting married" -> wedding)
+CELEBRATIONS = {"wedding", "birthday", "graduation", "engagement", "party", "trip", "vacation", "holiday", "concert"}
+EVENT_WORDS = [(re.compile(r"\b(?:getting|get|got) married\b"), "wedding"), (re.compile(r"\b(?:getting|got) engaged\b"), "engagement"),
+               (re.compile(r"\bgraduat(?:e|es|ing)\b"), "graduation")]
 SUBJECTS = ["math", "maths", "physics", "chemistry", "biology", "history", "english", "arabic", "science",
             "geography", "programming", "python", "computer science", "art", "music", "french", "statistics",
             "calculus", "economics", "football", "basketball", "driving"]
@@ -85,10 +90,12 @@ class Thread:
     turn: int = 0                 # when it last came up
     asked: bool = False           # has she followed up on it already?
     done: bool = False            # finished ("i passed!")
+    outcome: str = None           # "good" / "bad": how it went ("it didn't go well")
 
     @property
     def label(self):
-        return "your " + self.name
+        owner = self.details.get("of")                     # "your sister's wedding"
+        return f"your {owner}'s {self.name}" if owner else "your " + self.name
 
     def matches(self, pronoun):
         """Can this pronoun ("she", "it"...) mean this thread?"""
@@ -136,7 +143,11 @@ class Life:
             touched.append(self._get("thing", thing, "it"))
         event = self._event_in(lower)
         if event:
-            touched.append(self._get("event", event, "it", similar=True))
+            thread = self._get("event", event, "it", similar=True)
+            people = [t for t in touched if t.kind == "person"]
+            if people and not re.search(rf"\bmy {re.escape(event.split()[-1])}", lower):
+                thread.details["of"] = people[0].name           # "my sister is getting married" -> her wedding
+            touched.append(thread)
         for thread in touched:
             thread.turn = turn
             thread.done = False
@@ -152,6 +163,9 @@ class Life:
         return touched
 
     def _event_in(self, lower):
+        for pattern, name in EVENT_WORDS:                # "getting married" -> "wedding"
+            if pattern.search(lower):
+                return name
         match = re.search(r"\b(?:my|an?|the|our)\s+((?:[a-z]+\s)?(?:" + "|".join(EVENTS) + r"))s?\b", lower)
         if not match:
             return None

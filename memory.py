@@ -54,6 +54,12 @@ class Memory:
             }
         return self.people[key]
 
+    def forget(self, name):
+        """'Forget me': delete everything about this person (only after they confirmed)."""
+        removed = self.people.pop(name.lower(), None) is not None
+        self.save()
+        return removed
+
     def start_visit(self, profile):
         """Call once at the start of each conversation."""
         profile["times_talked"] += 1

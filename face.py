@@ -61,10 +61,11 @@ PINK = (255, 90, 160)
 WHITE = (255, 255, 255)
 
 # Which expression goes with a reply (the intent she answered, or the reply's mood)
-HAPPY_INTENTS = {"laugh", "thanks", "greeting", "mood_good", "friendship", "me_too", "creator", "robot_favorites"}
+HAPPY_INTENTS = {"laugh", "thanks", "greeting", "mood_good", "friendship", "me_too", "creator", "robot_favorites",
+                 "good_night", "robot_goals", "play_game"}
 EXCITED_INTENTS = {"good_news", "occasions"}
 WINK_INTENTS = {"joke", "teasing"}
-SAD_INTENTS = {"mood_bad", "crisis", "my_fault"}
+SAD_INTENTS = {"mood_bad", "crisis", "my_fault", "health", "lonely"}
 LOVE = re.compile(r"\b(?:love|luv)\s+(?:you|u)\b|\bi\s+love\s+eidith\b", re.IGNORECASE)
 THINKING_INTENTS = {"math", "riddle", "quiz", "why_question", "how_i_work", "confused"}
 FACT_SOURCES = {"encyclopedia", "knowledge"}

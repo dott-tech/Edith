@@ -83,7 +83,7 @@
       "worried"
     ]
   ],
-  "positive": [
+  "positive": [ "dope", "lit", "stoked", "thrilled", "grateful", "relieved", "accepted", "enjoy", "enjoyed", "loved", "promoted", "delicious",
     "smart",
     "clever",
     "brilliant",
@@ -137,7 +137,7 @@
     "congrats",
     "yay"
   ],
-  "negative": [
+  "negative": [ "shitty", "crappy", "meh", "bummed", "gutted", "devastated", "depressing", "sucked", "horrid", "dreadful", "disappointed", "disappointing", "frustrated", "frustrating", "embarrassed", "stuck", "died", "dead", "death", "funeral", "flu", "fever", "headache", "hurts", "aching", "pain", "painful", "rejected", "dumped", "ignored", "cried", "crying", "depressed", "miserable", "sore",
     "dumb",
     "stupid",
     "idiot",

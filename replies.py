@@ -96,6 +96,9 @@ GOOD_LISTENER = re.compile(r"\b(?:you|your|you're|that's|that|sounds|wow|oh|aw|n
                            re.IGNORECASE)
 SYMPATHY = re.compile(r"\b(?:sorry|oh no|sucks|tough|hard|terrible|awful|hope|hang in|that's bad|too bad|poor|ugh)\b",
                       re.IGNORECASE)
+# Pet names from family conversations (many SODA dialogues are parent and child)
+PET_NAME = re.compile(r"(?:,|^)\s*(?:honey|sweetie|sweetheart|dear|darling|babe|baby|son|kiddo|mom|mommy|dad|daddy|sis|"
+                      r"grandma|grandpa|my love|love|young man|young lady)\b[!.?,]?", re.IGNORECASE)
 DISMISSIVE = re.compile(r"\b(?:is that all|so what|who cares|whatever|big deal)\b", re.IGNORECASE)
 NAME = re.compile(r"(?<!^)(?<![.!?] )\b[A-Z][a-z]+\b")   # a capitalized word that doesn't start a sentence
 # General words that don't change the subject
@@ -123,25 +126,36 @@ class LearnedReplies:
             data = pickle.load(f)
         self.vectorizer, self.matrix = data["vectorizer"], data["matrix"]
         self.replies, self.messages = data["replies"], data["messages"]
+        self.befores = data.get("befores")     # what was said BEFORE each message (newer files only)
         self.meanings = np.load(config.LEARNED_REPLIES_FILE.with_suffix(".meanings.npy"), mmap_mode="r")
         self.meaning = MeaningVectors()
         self.mood = MeaningFeatures().fit([])
         self.last = None
 
-    def find(self, text, judge=None):
+    def find(self, text, judge=None, before=None):
         """Return (reply, score) for the best human reply to `text`, or (None, 0).
         judge(message, reply) -> fit: Eidith's own tiny GPT (gpt.py). With it, a reply
         that adds a new subject ("Did you go shopping?" for the market) can still be
-        used if the GPT says it really fits the message."""
+        used if the GPT says it really fits the message.
+        before: what Eidith said just before `text`. Replies whose conversation also
+        had something similar before get a small bonus: the reply fits the WHOLE
+        exchange, not just the last message."""
         if not self.ready:
             return None, 0.0
-        words = linear_kernel(self.vectorizer.transform([text.lower()]), self.matrix)[0]
+        # shared words: one sparse matrix product (5x faster than linear_kernel on 600k rows)
+        words = (self.matrix @ self.vectorizer.transform([text.lower()]).T).toarray().ravel()
         top = np.argpartition(words, -200)[-200:]                 # 200 best by shared words...
         meaning = self.meaning.transform([text]).toarray()[0].astype(np.float32)
         sims = (words[top] + np.asarray(self.meanings[top], dtype=np.float32) @ meaning) / 2   # ...then add meaning
         best = top[np.argsort(sims)[::-1][:20]]
         negative = self.mood._score(text)[1] > 0          # does the person sound sad/upset?
         mentioned = text.lower()
+        context = {}
+        if before and self.befores:
+            earlier = [self.befores[i] for i in best]
+            if any(earlier):
+                similar = linear_kernel(self.vectorizer.transform([before.lower()]), self.vectorizer.transform(earlier))[0]
+                context = {i: s for i, s in zip(best, similar)}
         scored = []
         for index, sim in zip(best, np.sort(sims)[::-1][:20]):
             reply = self.replies[index]
@@ -149,6 +163,8 @@ class LearnedReplies:
                 continue                                   # made-up details ("Wow, Brazil?")
             if negative and DISMISSIVE.search(reply):
                 continue                                   # "Oh, is that all?" to a sad message
+            if PET_NAME.search(reply):
+                continue                                   # "That's amazing, honey!": she's not your mom
             bonus = 0.05 * bool(GOOD_LISTENER.search(reply)) + 0.05 * reply.endswith("?")
             if new_subject_words(reply, text):
                 # the human may have changed the subject ("Let's go swimming."):
@@ -159,6 +175,7 @@ class LearnedReplies:
                 bonus -= 0.02                              # slightly prefer replies that needed no judge
             if negative and SYMPATHY.search(reply):
                 bonus += 0.1
+            bonus += config.CONTEXT_REPLY_BONUS * context.get(index, 0.0)   # the earlier turn matched too
             scored.append((sim + bonus, sim, reply))
         if not scored:
             return None, 0.0

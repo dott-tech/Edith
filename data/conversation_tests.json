@@ -1,0 +1,590 @@
+{
+ "about": "Whole conversations with what a GOOD reply must (or must not) do at each turn. tools/conversation_test.py runs them in a sandbox. Checks: 'has' = the reply must match at least one of these patterns, 'not' = must match none, 'intent' = the intent must be one of these, 'ends' = the conversation should end. Patterns are regular expressions, case-insensitive.",
+ "conversations": [
+  {
+   "name": "exam coming up, then result",
+   "turns": [
+    {
+     "say": "hi i'm sara"
+    },
+    {
+     "say": "i have a math exam tomorrow",
+     "has": [
+      "luck",
+      "got this",
+      "ready",
+      "nervous",
+      "study"
+     ],
+     "not": [
+      "congrat"
+     ]
+    },
+    {
+     "say": "i'm so nervous",
+     "has": [
+      "exam",
+      "math",
+      "breath",
+      "got this",
+      "nervous",
+      "ready"
+     ],
+     "not": [
+      "what happened"
+     ]
+    },
+    {
+     "say": "thanks",
+     "not": [
+      "what do you mean",
+      "what happened"
+     ]
+    },
+    {
+     "say": "ok the exam is done and i passed!",
+     "has": [
+      "congrat",
+      "knew",
+      "proud",
+      "amazing",
+      "awesome",
+      "yay"
+     ],
+     "not": [
+      "sorry",
+      "when is it"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bad day, told it already",
+   "turns": [
+    {
+     "say": "hi i'm omar"
+    },
+    {
+     "say": "today was terrible, my boss yelled at me",
+     "has": [
+      "sorry",
+      "rough",
+      "oh no",
+      "ugh",
+      "aw"
+     ],
+     "not": [
+      "that'?s great",
+      "awesome",
+      "congrat"
+     ]
+    },
+    {
+     "say": "what do you think i should do",
+     "not": [
+      "teach me",
+      "what'?s the answer"
+     ]
+    },
+    {
+     "say": "you're not even listening",
+     "has": [
+      "sorry",
+      "boss",
+      "work",
+      "listening"
+     ],
+     "not": [
+      "tell me more",
+      "what happened"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "no, but something else",
+   "turns": [
+    {
+     "say": "hello i'm lina"
+    },
+    {
+     "say": "tell me a fun fact"
+    },
+    {
+     "say": "no, tell me about the moon instead",
+     "has": [
+      "moon"
+     ],
+     "not": [
+      "your brain'?s officially upgraded",
+      "come back anytime"
+     ]
+    },
+    {
+     "say": "how far is it",
+     "has": [
+      "km",
+      "kilometers",
+      "kilometres",
+      "miles",
+      "384"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "topic switch and return",
+   "turns": [
+    {
+     "say": "hey it's ali"
+    },
+    {
+     "say": "my sister is getting married next week",
+     "has": [
+      "congrat",
+      "wedding",
+      "married",
+      "exciting",
+      "sister"
+     ]
+    },
+    {
+     "say": "anyway what's your favorite food",
+     "has": [
+      "kunafa",
+      "food",
+      "eat"
+     ]
+    },
+    {
+     "say": "cool. so yeah the wedding is in baghdad",
+     "has": [
+      "wedding",
+      "baghdad",
+      "sister",
+      "fun",
+      "exciting"
+     ],
+     "not": [
+      "what'?s the answer",
+      "teach me"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "discussion: ai and jobs",
+   "turns": [
+    {
+     "say": "hi i'm zain"
+    },
+    {
+     "say": "what do you think about ai",
+     "has": [
+      "think",
+      "opinion",
+      "honestly",
+      "i'?d say",
+      "i believe"
+     ],
+     "not": [
+      "teach me",
+      "i don'?t know that one"
+     ]
+    },
+    {
+     "say": "but ai will take all our jobs",
+     "has": [
+      "point",
+      "true",
+      "but",
+      "though",
+      "agree",
+      "fair"
+     ],
+     "not": [
+      "teach me",
+      "congrat"
+     ]
+    },
+    {
+     "say": "why do you think that",
+     "has": [
+      "because",
+      "since",
+      "reason",
+      "for example"
+     ]
+    },
+    {
+     "say": "i still disagree",
+     "has": [
+      "fair",
+      "okay",
+      "respect",
+      "agree to disagree",
+      "different",
+      "point"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "discussion: social media",
+   "turns": [
+    {
+     "say": "hello im noor"
+    },
+    {
+     "say": "is social media bad for us",
+     "has": [
+      "think",
+      "honestly",
+      "i'?d say",
+      "depends",
+      "both"
+     ],
+     "not": [
+      "teach me",
+      "i don'?t know that one"
+     ]
+    },
+    {
+     "say": "i think it's mostly good",
+     "has": [
+      "good point",
+      "fair",
+      "agree",
+      "true",
+      "you'?re right",
+      "interesting"
+     ]
+    },
+    {
+     "say": "what about you, what's your opinion",
+     "has": [
+      "think",
+      "opinion",
+      "i'?d say",
+      "honestly"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frustration and repair",
+   "turns": [
+    {
+     "say": "hi it's dott"
+    },
+    {
+     "say": "i'm learning to play the oud"
+    },
+    {
+     "say": "that's not what i said",
+     "has": [
+      "sorry",
+      "oud",
+      "my bad",
+      "oops"
+     ],
+     "not": [
+      "tell me more"
+     ]
+    },
+    {
+     "say": "you don't understand me",
+     "has": [
+      "sorry",
+      "try",
+      "say it",
+      "explain",
+      "help me understand"
+     ],
+     "not": [
+      "^great"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sad news, no cheerful replies",
+   "turns": [
+    {
+     "say": "hi i'm huda"
+    },
+    {
+     "say": "my grandfather passed away last week",
+     "has": [
+      "sorry",
+      "condolences",
+      "loss"
+     ],
+     "not": [
+      "great",
+      "awesome",
+      "congrat",
+      "fun",
+      "nice"
+     ]
+    },
+    {
+     "say": "he was really kind",
+     "has": [
+      "sound",
+      "kind",
+      "sorry",
+      "lovely",
+      "miss",
+      "remember"
+     ],
+     "not": [
+      "great!",
+      "awesome",
+      "congrat"
+     ]
+    },
+    {
+     "say": "thanks for listening",
+     "has": [
+      "here",
+      "anytime",
+      "of course",
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "good news chain",
+   "turns": [
+    {
+     "say": "hi i'm yusuf"
+    },
+    {
+     "say": "i got accepted into medical school!!",
+     "has": [
+      "congrat",
+      "amazing",
+      "proud",
+      "awesome",
+      "wow",
+      "yay",
+      "knew you could"
+     ],
+     "not": [
+      "sorry"
+     ]
+    },
+    {
+     "say": "i've wanted this since i was a kid",
+     "has": [
+      "dream",
+      "wow",
+      "amazing",
+      "awesome",
+      "deserve",
+      "proud",
+      "worked"
+     ],
+     "not": [
+      "sorry",
+      "what happened"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "follow-up questions she should NOT repeat",
+   "turns": [
+    {
+     "say": "hey i'm reem"
+    },
+    {
+     "say": "i have a cat named luna"
+    },
+    {
+     "say": "she's 3 years old and very lazy",
+     "not": [
+      "what'?s (their|her) name",
+      "do you have any pets"
+     ]
+    },
+    {
+     "say": "what about you, do you like cats",
+     "has": [
+      "cat"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geometry and learning topics",
+   "turns": [
+    {
+     "say": "hi i'm dott"
+    },
+    {
+     "say": "let's talk about geometry",
+     "has": [
+      "geometry"
+     ]
+    },
+    {
+     "say": "what is a triangle",
+     "has": [
+      "triangle",
+      "three",
+      "3"
+     ]
+    },
+    {
+     "say": "i hate math honestly",
+     "has": [
+      "math",
+      "why",
+      "feel"
+     ],
+     "not": [
+      "congrat",
+      "great!"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "how to help her learn",
+   "turns": [
+    {
+     "say": "hi it's dott"
+    },
+    {
+     "say": "how can i make you smarter",
+     "has": [
+      "teach",
+      "correct",
+      "train",
+      "say"
+     ],
+     "not": [
+      "i'?m a little lost",
+      "say that another way"
+     ]
+    },
+    {
+     "say": "how do i teach you",
+     "has": [
+      "teach",
+      "when i say",
+      "meant",
+      "correct"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "small talk flow",
+   "turns": [
+    {
+     "say": "hey i'm maya"
+    },
+    {
+     "say": "how are you",
+     "has": [
+      "good",
+      "great",
+      "fine",
+      "okay",
+      "well",
+      "awesome",
+      "doing"
+     ]
+    },
+    {
+     "say": "i'm good too",
+     "has": [
+      "glad",
+      "good",
+      "great",
+      "nice",
+      "awesome",
+      "yay",
+      "love"
+     ],
+     "not": [
+      "sorry"
+     ]
+    },
+    {
+     "say": "what did you do today",
+     "not": [
+      "teach me",
+      "what'?s the answer"
+     ]
+    },
+    {
+     "say": "lol nice",
+     "not": [
+      "sorry"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multi-part message",
+   "turns": [
+    {
+     "say": "hi i'm adam"
+    },
+    {
+     "say": "i'm tired but happy because i finished my project",
+     "has": [
+      "project",
+      "finished",
+      "congrat",
+      "proud",
+      "done",
+      "rest"
+     ],
+     "not": [
+      "sorry you'?re feeling down"
+     ]
+    },
+    {
+     "say": "it was a robot like you",
+     "has": [
+      "robot",
+      "cool",
+      "awesome",
+      "wow",
+      "amazing",
+      "like me"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "goodbye at night",
+   "turns": [
+    {
+     "say": "hi i'm sami"
+    },
+    {
+     "say": "i'm so sleepy",
+     "not": [
+      "sorry you'?re feeling down"
+     ]
+    },
+    {
+     "say": "good night eidith",
+     "ends": true,
+     "has": [
+      "night",
+      "sleep",
+      "dream"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -28,6 +28,7 @@ import re
 import joblib
 
 import config
+import understanding
 from features import MeaningFeatures
 
 STARTS_WITH_REACTION = re.compile(r"^(?:oh|aw|wow|ooh|yay|yes|hey|hmm|okay|haha|nice|whoa|ugh|uh|no way)\b",
@@ -35,7 +36,18 @@ STARTS_WITH_REACTION = re.compile(r"^(?:oh|aw|wow|ooh|yay|yes|hey|hmm|okay|haha|
 
 
 # Intents that already tell the mood
-INTENT_MOOD = {"mood_good": "positive", "good_news": "positive", "mood_bad": "negative"}
+INTENT_MOOD = {"mood_good": "positive", "good_news": "positive", "mood_bad": "negative",
+               "health": "negative", "lonely": "negative"}
+
+
+def reply_group(intent, text):
+    """Inside one intent, the "reply_groups" (intents.json) pick replies that fit THIS
+    message: "how do i save money" gets the money replies of money_shopping, not the
+    fashion ones. The first group whose "when" pattern matches wins; None = no group."""
+    for group in intent.get("reply_groups", []):
+        if re.search(group["when"], text, re.IGNORECASE):
+            return group
+    return None
 
 class Composer:
     def __init__(self, lines, intents):
@@ -50,18 +62,28 @@ class Composer:
         self.used_callbacks = set()
 
     def feeling(self, text):
-        """'positive', 'negative' or 'neutral'. Uses the trained mood classifier, but only
-        commits to a mood when it's clearly sure: a neutral reaction is never wrong,
-        a happy one to sad news is. Without the model, falls back to the word lists."""
+        """'positive', 'negative' or 'neutral'. A neutral reaction is never wrong; a happy
+        one to sad news is. So:
+        1. Mood WORDS first ("sad", "hard", "flu", "great"; with "not" flipping them):
+           clear evidence, and you can see exactly why.
+        2. No mood words: the trained mood classifier, but only when it's VERY sure
+           (MOOD_MODEL_SURE). It learned from long stories, and on short sentences it
+           was often confidently wrong ("i think i have the flu" = 91% positive).
+        Measured on 851 sentences with a known mood: the opposite mood went from 25
+        times to 5, and the right mood from 65% to 79%."""
+        text = re.sub(r"\bpass(?:ed|ing) away\b", "died", text, flags=re.IGNORECASE)   # not "passed" an exam
+        positive, negative = self.mood._score(text)
+        if negative > positive:
+            return "negative"
+        if positive > negative:
+            return "positive"
         if self.emotions is not None:
             probabilities = self.emotions.predict_proba([text])[0]
             best = probabilities.argmax()
             mood = self.emotions.classes_[best]
-            return mood if probabilities[best] >= config.MOOD_CONFIDENCE[mood] else "neutral"
-        positive, negative = self.mood._score(text)
-        if negative > positive:
-            return "negative"
-        return "positive" if positive > negative else "neutral"
+            if mood != "neutral" and probabilities[best] >= config.MOOD_MODEL_SURE:
+                return mood
+        return "neutral"
 
     def build(self, answer, intent, text, user, mentions, say):
         """Wrap an answer with an opener, a callback and a follow-up question.
@@ -79,8 +101,9 @@ class Composer:
         if callback:
             parts.append(callback)
         elif "?" not in answer and random.random() < config.QUESTION_CHANCE:
-            questions = [q for q in self.intents.get(intent, {}).get("questions", [])
-                         if not self._already_known(q, user)]
+            group = reply_group(self.intents.get(intent, {}), text)
+            pool = (group or {}).get("questions") or self.intents.get(intent, {}).get("questions", [])
+            questions = [q for q in pool if not self._already_known(q, user)]
             if questions:
                 parts.append(random.choice(questions))
         return " ".join(parts)
@@ -112,6 +135,12 @@ class Composer:
         self.used_callbacks.add(key)
         return line
 
-    def react(self, text, say):
-        """A safe, mood-matching reaction to something she didn't understand."""
-        return say("react_" + self.feeling(text))
+    def react(self, text, say, mood=None):
+        """A safe, mood-matching reaction to something she didn't understand. Often she
+        says your words back first ("Your exam didn't go well? Oh no."): it shows she
+        listened, which a generic "Oh! What happened?" doesn't."""
+        mood = mood or self.feeling(text)
+        said = understanding.echo(text)
+        if said and random.random() < config.ECHO_CHANCE:
+            return say("react_echo_" + mood, echo=said)
+        return say("react_" + mood)

@@ -406,6 +406,16 @@ class Encyclopedia:
                                   singular(word))
 
 
+# Everyday words whose Wikipedia page has a different name ("planes" is also a
+# genus of crabs; "aliens" is "Extraterrestrial life")
+ALIASES = {"plane": "airplane", "planes": "airplane", "aeroplane": "airplane", "aliens": "extraterrestrial life",
+           "alien": "extraterrestrial life", "ufo": "unidentified flying object", "ufos": "unidentified flying object",
+           "pyramids": "egyptian pyramids", "the pyramids": "egyptian pyramids", "the pyramid": "egyptian pyramids",
+           "phones": "mobile phone", "phone": "mobile phone", "cell phone": "mobile phone", "wifi": "wi-fi",
+           "the internet": "internet", "dinosaurs": "dinosaur", "volcanoes": "volcano", "earthquakes": "earthquake",
+           "the moon": "moon", "the sun": "sun", "computers": "computer", "robots": "robot", "magnets": "magnet"}
+
+
 class Shelf:
     """Several encyclopedias, asked in order: Simple English Wikipedia first (easy
     English, good for speaking), then the full English Wikipedia (6 million
@@ -416,6 +426,7 @@ class Shelf:
         self.ready = bool(self.books)
 
     def about(self, subject, hint=""):
+        subject = ALIASES.get(subject.lower().strip(" ?!."), subject)
         choices = None
         for book in self.books:
             found = book.about(subject, hint)

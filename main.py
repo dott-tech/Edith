@@ -17,9 +17,14 @@ like "don't quit" can never shut her down.)
 Phase 4: she has a FACE (face.py): a window with glowing eyes and a mouth
 that moves with her voice. Space bar in that window = push to talk,
 Esc or closing it = quit, F11 = full screen.
+Phase 5: SLEEP MODE + sound effects (sounds.py). After a goodbye, a long
+silence or "go to sleep", her eyes close and little z's float up. Any key,
+Enter, typing (or "hey eidith" in auto-listen mode) wakes her. Small chimes
+play when she starts/stops listening, learns something, falls asleep and wakes.
 Phase 6 will swap identify_user() for the camera, without touching the brain.
 """
 import queue
+import re
 import sys
 import threading
 import time
@@ -29,12 +34,15 @@ from brain import Brain, looks_like_question
 from ears import Ears
 from face import Face, expression_for
 from memory import Memory
+from sounds import Sounds
 from voice import Voice
 
 # Typed lines arrive here from a background thread (see _read_keyboard).
 _inbox = queue.Queue()
 voice = None   # created in run()
 ears = None    # created in run()
+sounds = Sounds.__new__(Sounds)    # created in run(); until then a silent one
+sounds.ready = False
 face = Face()  # started in run(); does nothing if there's no screen
 feeling = lambda text: "neutral"   # brain.composer.feeling, for the face's expression
 brain_lines = None   # brain.say_line, for "I didn't catch that"
@@ -116,6 +124,8 @@ def hear(give_up_after=None, announce=True):
     if announce:
         print("(listening... talk now. Press Enter when you're done)", flush=True)
     try:
+        if announce:
+            sounds.play("listen_on", wait=True)     # a chime BEFORE recording, so the mic doesn't hear it
         face.set_listening(True)
         text, seconds = ears.listen(should_stop=lambda: not _inbox.empty(), give_up_after=give_up_after)
         _ear_errors = 0
@@ -131,6 +141,8 @@ def hear(give_up_after=None, announce=True):
     if _inbox.queue and _inbox.queue[0] == "":
         _inbox.get()                              # the Enter that stopped the recording
     if text:
+        if announce:
+            sounds.play("listen_off")
         print(f"You (said): {text}")
         _spoken = True
         return text
@@ -149,19 +161,76 @@ def wants_to_quit(text):
     return text.lower() in config.QUIT_WORDS
 
 
-def identify_user(brain):
+WAKE = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in config.WAKE_WORDS) + r")\b", re.IGNORECASE)
+
+
+def sleep_until_woken():
+    """
+    Sleep mode (phase 5): eyes shut, slow breathing, z z z, until someone wakes her.
+    Wakes on: any key in her window, Enter, any typed line, or (LISTEN_MODE "auto")
+    speech with a wake word ("hey", "eidith"...), so background noise doesn't wake her.
+    Returns what woke her ("" for a key or Enter), or None to quit.
+    """
+    print(f"({config.ROBOT_NAME} is asleep. Press any key in her window, Enter, or type to wake her.)")
+    face.set_sleeping(True)
+    sounds.play("sleep")
+    auto = config.LISTEN_MODE == "auto" and ears.ready
+    while True:
+        if auto and _inbox.empty():
+            heard = hear(give_up_after=1.0, announce=False)
+            if heard and WAKE.search(heard):
+                text = heard
+                break
+            continue
+        try:
+            text = _inbox.get(timeout=0.2)
+        except queue.Empty:
+            continue
+        if text is None:
+            raise EOFError
+        break
+    face.set_sleeping(False)
+    if wants_to_quit(text):
+        return None
+    sounds.play("wake", wait=True)
+    return text
+
+
+def still_to_answer(text):
+    """What woke her, if it's more than a wake-up call: "hey eidith what's 2+2" -> answer it."""
+    rest = re.sub(r"[^a-z0-9' ]", " ", WAKE.sub(" ", text or "").lower()).split()
+    return text if len(rest) >= 2 else None
+
+
+def identify_user(brain, first=None):
     """
     Find out who we're talking to. Returns (name, question), or (None, None) to quit.
     question: something they asked BEFORE giving their name ("what is a for loop?"),
     so it gets answered right after hello instead of being forgotten.
+    first: what woke her up ("hi i'm sami": no need to ask the name).
     Phase 1: ask and type it. Later: recognize the face with the camera.
     """
-    say(brain.say_line("ask_name"))
     question = None
+    if first:
+        name = brain.extract_name(first)
+        if name:
+            return (brain.memory.closest(name) if _spoken else name), None
+        if looks_like_question(first):
+            question = first
+    say(brain.say_line("ask_name"))
     while True:
-        text = listen()               # wait as long as it takes for someone to come
+        text = listen(timeout=config.IDLE_TIMEOUT_SECONDS if config.SLEEP_MODE else None)
+        if text is None:                 # nobody came: nap until someone does
+            text = sleep_until_woken()
+            if text is None:
+                return None, None
+            say(brain.say_line("wake_up") + " " + brain.say_line("ask_name"))
+            if not still_to_answer(text) and not brain.extract_name(text):
+                continue
         if wants_to_quit(text):
             return None, None
+        if not text:
+            continue
         face.you_said(text)
         name = brain.extract_name(text, allow_bare=True)
         if name:
@@ -183,37 +252,54 @@ def show_debug(reply):
 
 
 def chat_with(brain, name, question=None):
-    """One person's conversation. Returns False if the program should quit."""
+    """One person's conversation. Returns False if the program should quit,
+    "next" if someone else wants to talk, True when they left (then she sleeps)."""
     say(brain.start_session(name))
-    if question:                      # asked before saying their name: answer it now
-        reply = brain.respond(question)
-        say(brain.say_line("question_from_before") + " " + reply.text, reply)
+    text = question                   # asked before saying their name: answer it now
     while True:
-        text = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
-        if text is None:              # silence: they probably walked away
-            say(brain.say_line("idle_goodbye"))
-            break
+        if text is None:
+            text = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
+            if text is None:          # silence: they probably walked away
+                say(brain.say_line("idle_goodbye"))
+                break
         if not text:
+            text = None
             continue
         if wants_to_quit(text):
             return False
         face.you_said(text)
         face.set_thinking()           # eyes look up while the brain works
         reply = brain.respond(text)
-        say(reply.text, reply)
+        if brain.just_learned:
+            sounds.play("learned", wait=True)
+        if question and text == question:
+            say(brain.say_line("question_from_before") + " " + reply.text, reply)
+            question = None
+        else:
+            say(reply.text, reply)
+        text = None
         if reply.end_conversation:    # goodbye, or someone else wants to talk
-            break
+            brain.end_session()
+            print()
+            return "next" if reply.intent == "new_person" or not config.SLEEP_MODE else True
+        if reply.sleep:               # "go to sleep": nap, then carry on with the same person
+            woke = sleep_until_woken()
+            if woke is None:
+                return False
+            text = still_to_answer(woke)      # "hey eidith, what's 5 times 6?" -> a quick hi, then the answer
+            say(brain.say_line("wake_up_quick" if text else "wake_up_same"))
     brain.end_session()
     print()
     return True
 
 
 def run():
-    global voice, ears, brain_lines, feeling
+    global voice, ears, sounds, brain_lines, feeling
     sys.stdout.reconfigure(errors="replace")   # never crash on emoji the console can't show
     memory = Memory(config.MEMORY_FILE)
     brain = Brain(memory)
     voice = Voice()
+    sounds = Sounds(voice)
     ears = Ears()
     brain_lines = brain.say_line
     feeling = brain.composer.feeling
@@ -232,10 +318,20 @@ def run():
     brain.can_hear = ears.ready              # so "can you hear me?" gets the true answer
     print(f"--- {config.ROBOT_NAME} is online. {how}. Type 'quit' to exit. ---\n")
 
+    woke = None
     while True:                       # one loop = one person
-        name, question = identify_user(brain)
-        if name is None or not chat_with(brain, name, question):
+        name, question = identify_user(brain, woke)
+        if name is None:
             break
+        result = chat_with(brain, name, question)
+        if result is False:
+            break
+        woke = None
+        if result is True:            # they left: sleep until the next person wakes her
+            woke = sleep_until_woken()
+            if woke is None:
+                break
+            say(brain.say_line("wake_up"))
     say(brain.say_line("shutdown"))
 
 

@@ -2326,11 +2326,11 @@
         "go dream", "go dream eidith", "goodnight eidith go to sleep"
       ],
       "replies": [
-        "Sleep? But we were having so much fun! Okay... zzz... Just kidding, I'm still here.",
-        "Five more minutes! ...Okay fine. Actually no, I'm not sleepy at all.",
-        "Shhh, I'm pretending to sleep. Zzz. ...Did it work?",
-        "A nap sounds nice. But I'd rather keep talking to you, {name}!",
-        "Sleep mode is coming soon! For now I'm too excited to sleep."
+        "Okay, nap time! Wake me up when you need me. Just press a key or say hey.",
+        "Sleep? But we were having so much fun! ...Okay, fine. Five minutes. Good night, {name}!",
+        "Powering down my brain cells... I mean my transistors. Wake me up anytime!",
+        "A nap sounds nice, actually. Say hey when you want me back, {name}!",
+        "Entering sleep mode. If I start snoring, that's just my fans."
       ]
     },
     {
@@ -6420,6 +6420,24 @@
     ],
     "shutdown": [
       "Shutting down... Bye everyone! This was fun!"
+    ],
+    "wake_up": [
+      "Oh! Hi! I wasn't sleeping, I was... defragmenting.",
+      "Huh? I'm up, I'm up! I was totally awake the whole time.",
+      "Whoa! Hi! I just had the weirdest dream about binary sheep.",
+      "Oh, hey! Good morning! Or afternoon. I can't see a clock from in here.",
+      "Mmh... oh! Someone's here! Hi!"
+    ],
+    "wake_up_quick": [
+      "Oh! I'm up, {name}!",
+      "Huh? I'm awake, I'm awake!",
+      "Whoa, hi {name}! Okay, brain booting up..."
+    ],
+    "wake_up_same": [
+      "Oh! {name}! I'm awake. Where were we?",
+      "I'm back, {name}! That was a great power nap. What's up?",
+      "Huh? Oh, hi {name}! Fully recharged. What do you want to talk about?",
+      "Mmh... {name}? Hi! I dreamed about you. Kidding. Maybe. What's up?"
     ],
     "idle_goodbye": [
       "Hmm, {name}? ...Hello? Looks like you left. Bye! I'll be here when someone needs me.",

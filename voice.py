@@ -9,15 +9,21 @@ Two engines, both run locally on the CPU:
 If neither works (no speaker, missing files...), Eidith just keeps chatting
 in text. The voice must never crash the robot.
 
-A reply is made in ONE piece, because Kokoro shapes the intonation of each
-sentence from the sentences around it. Making sentences separately sounded
-flatter (we compared both by ear). Only very long replies are cut into chunks
-of a few sentences (VOICE_CHUNK_CHARS): she starts saying the first chunk
-while the next one is made in a background thread.
+Speed: on the laptop's CPU, Kokoro makes speech at about 0.6x real time
+(3 seconds of work for 5 seconds of speech). A long reply made in one piece
+meant a 3-second silence before she said anything. So a reply is cut into
+chunks of whole sentences: a SHORT first chunk (VOICE_FIRST_CHUNK_CHARS, she
+starts talking after about a second), then each chunk may be a bit longer than
+the one before (VOICE_CHUNK_GROWTH), because it's made in a background thread
+WHILE the previous one plays, and must be ready before that one ends. Only a
+very long sentence is cut at a comma. Kokoro gets VOICE_THREADS CPU threads,
+not all of them, so the face keeps its 30 frames per second while she talks
+(measured: 6 threads is as fast as 12 on this laptop).
 
 While talking, `is_speaking` is True and `level()` gives how loud she is
 right now (0.0 to 1.0). The face (phase 4) will use these to move the mouth.
 """
+import os
 import queue
 import re
 import threading
@@ -63,15 +69,22 @@ class Voice:
 
     def _load(self, name):
         if name == "kokoro":
+            import onnxruntime
             from kokoro_onnx import Kokoro
-            self._kokoro = Kokoro(str(config.KOKORO_MODEL), str(config.KOKORO_VOICES))
+            options = onnxruntime.SessionOptions()
+            options.intra_op_num_threads = config.VOICE_THREADS or max(2, (os.cpu_count() or 4) // 2)
+            session = onnxruntime.InferenceSession(str(config.KOKORO_MODEL), options,
+                                                   providers=["CPUExecutionProvider"])
+            self._kokoro = Kokoro.from_session(session, str(config.KOKORO_VOICES))
             first, second = (self._kokoro.get_voice_style(v) for v in config.KOKORO_BLEND)
             # Each voice is an array of numbers describing its style; mixing
             # the arrays gives a brand-new voice.
             mix = config.KOKORO_MIX
             self._style = mix * first + (1 - mix) * second
             # Warm-up: the very first run is always slow, so do it now, not mid-conversation
-            self._kokoro.create("Hi.", voice=self._style, lang="en-us")
+            # (a full sentence: a short "Hi." left the first long reply with a 1.4 s freeze)
+            self._kokoro.create("Hi! I'm warming up my voice, one sentence at a time, just for you.",
+                                voice=self._style, lang="en-us")
         else:
             from piper import PiperVoice, SynthesisConfig
             self._piper = PiperVoice.load(str(config.PIPER_MODEL))
@@ -97,7 +110,8 @@ class Voice:
             self.is_speaking = False
 
     def _speak(self, text):
-        parts = make_chunks(text, config.VOICE_CHUNK_CHARS)
+        parts = make_chunks(text, config.VOICE_FIRST_CHUNK_CHARS, config.VOICE_CHUNK_GROWTH,
+                            config.VOICE_CHUNK_CHARS)
         clips = queue.Queue()
 
         def make_clips():            # runs in the background while we play
@@ -112,7 +126,7 @@ class Voice:
             audio = np.concatenate([audio, np.zeros(int(config.VOICE_PAUSE * rate), np.float32)])
             self._levels = loudness_per_frame(audio, rate)
             self._started = time.monotonic()
-            self._sd.play(audio, rate, device=self._device)
+            self._sd.play(audio, rate, device=self._device, latency="high")   # a bigger buffer: no crackles
             self._sd.wait()
 
     def _synthesize(self, text):
@@ -170,15 +184,34 @@ def split_sentences(text):
     return [p for p in re.split(r"(?<=[.!?])\s+", text) if p.strip()]
 
 
-def make_chunks(text, max_chars):
-    """Group whole sentences into chunks of at most `max_chars` characters.
-    A normal reply fits in one chunk; only long ones get split."""
-    chunks = []
-    for sentence in split_sentences(text):
-        if chunks and len(chunks[-1]) + len(sentence) < max_chars:
-            chunks[-1] += " " + sentence
+def split_long(sentence, limit):
+    """A sentence longer than `limit`: cut it after commas, colons or semicolons."""
+    if len(sentence) <= limit:
+        return [sentence]
+    parts = []
+    for piece in re.split(r"(?<=[,;:])\s+", sentence):
+        if parts and len(parts[-1]) + len(piece) < limit:
+            parts[-1] += " " + piece
         else:
-            chunks.append(sentence)
+            parts.append(piece)
+    return parts
+
+
+def make_chunks(text, first_chars, growth=1.4, max_chars=200):
+    """Cut a reply into chunks of whole sentences: the first one short (so she starts
+    talking soon), each next one up to `growth` times longer (it's made while the
+    previous one plays). A short reply stays in one piece."""
+    if len(text) <= first_chars:
+        return [text]
+    chunks, limit = [], first_chars
+    for sentence in split_sentences(text):
+        for piece in split_long(sentence, max(limit, 70)):
+            if chunks and len(chunks[-1]) + len(piece) < limit:
+                chunks[-1] += " " + piece
+            else:
+                if chunks:
+                    limit = min(max_chars, int(max(limit, len(chunks[-1])) * growth))
+                chunks.append(piece)
     return chunks
 
 

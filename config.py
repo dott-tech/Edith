@@ -104,6 +104,10 @@ PERSONAL_TOPIC_CONFIDENCE = 0.90
 
 # ---------- Eidith's tiny GPT (gpt.py) ----------
 USE_GPT = True              # needs PyTorch + tools/train_gpt.py; Eidith works without it
+# Where her GPT and reader run: "auto" = the graphics card if PyTorch can use one
+# (the eidith-gpu venv), otherwise the CPU. "cpu" or "cuda" to force one.
+# On the GPU the CPU stays free for her voice and face, so they don't stutter.
+DEVICE = "auto"
 # The reader (reader.py): the GPT fine-tuned to read intents, made by tools/train_reader.py --all.
 # Its probabilities are averaged with the classifier's: READER_WEIGHT = the reader's share.
 USE_READER = True
@@ -159,9 +163,11 @@ VOICES_DIR = MODELS_DIR / "voices"
 VOICE_SPEED = 1.1            # higher = faster
 VOICE_PITCH = 1.05           # 1.0 = natural; higher = younger/brighter
 VOICE_PAUSE = 0.30           # seconds of pause between sentences
-# Replies are spoken in one piece (better intonation). Longer than this
-# (in characters) and they're cut into chunks, so she starts talking sooner.
-VOICE_CHUNK_CHARS = 100      # 90% of Eidith's replies are shorter, so they stay in one piece
+# Replies are cut into chunks of whole sentences so she starts talking sooner (voice.py):
+VOICE_FIRST_CHUNK_CHARS = 60 # the first chunk: about 1.5 s of work before she starts talking
+VOICE_CHUNK_GROWTH = 1.4     # each next chunk can be this much longer (made while the last one plays)
+VOICE_CHUNK_CHARS = 200      # the longest chunk
+VOICE_THREADS = 6            # CPU threads for Kokoro (None = half the cores); the rest stay free for the face
 
 KOKORO_MODEL = VOICES_DIR / "kokoro-v1.0.int8.onnx"
 KOKORO_VOICES = VOICES_DIR / "voices-v1.0.bin"
@@ -190,9 +196,17 @@ HEARD_AS_NAME = ["edith", "idith", "eadith", "e dith", "ee dith", "edith's"]   #
 
 # ---------- Chat ----------
 DEBUG = True                        # show [intent, confidence] after each reply
-# If the person says nothing for this long, Eidith assumes they left
-# and waits for the next person. (Phase 5's sleep mode builds on this.)
+# If the person says nothing for this long, Eidith assumes they left,
+# says bye and falls asleep until someone wakes her (phase 5).
 IDLE_TIMEOUT_SECONDS = 120
+
+# ---------- Sleep mode + sound effects (phase 5) ----------
+SLEEP_MODE = True        # after goodbye / silence / "go to sleep": eyes close, z z z, until woken
+# While asleep: any typed line, Enter or the space bar wakes her. With LISTEN_MODE = "auto",
+# speech wakes her only if it has one of these (so background noise doesn't)
+WAKE_WORDS = ["wake up", "hey", "hi", "hello", "eidith", "edith", "good morning", "are you there", "yo"]
+SOUNDS = True            # little chimes (sounds.py): listening, learned something, falling asleep, waking up
+SOUND_VOLUME = 0.25      # 0..1, compared to her voice
 QUIT_WORDS = ["quit", "exit"]       # typing one of these closes the program
 
 # ---------- Face (phase 4: face.py) ----------

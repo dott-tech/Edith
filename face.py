@@ -55,7 +55,7 @@ EXPRESSIONS = {
     "surprised": dict(width=0.85, height=1.2, round=1.0, smile=0.0, o=1.0),
     "thinking":  dict(height=0.75, smile=-0.1, look_x=0.6, look_y=-0.6),
     "listening": dict(width=1.1, height=1.1, smile=0.35),
-    "sleepy":    dict(height=0.12, smile=0.1, look_y=0.4),      # for phase 5's sleep mode
+    "sleepy":    dict(height=0.06, width=1.1, smile=0.1, look_y=0.5),   # sleep mode (phase 5): eyes shut
 }
 PINK = (255, 90, 160)
 WHITE = (255, 255, 255)
@@ -121,6 +121,7 @@ class Face:
         self.until = 0.0                # when the expression goes back to neutral
         self.listening = False
         self.thinking = False
+        self.sleeping = False           # phase 5: eyes shut, slow breathing, z z z
         self.said = ""                  # subtitles
         self.heard = ""
         self.on_quit = lambda: None     # main.py: window closed / Esc
@@ -169,6 +170,13 @@ class Face:
     def set_thinking(self, on=True):
         self.thinking = on
 
+    def set_sleeping(self, on):
+        """Sleep mode: eyes close, she breathes slowly, little z's float up. Waking up = eyes open."""
+        self.sleeping = on
+        if on:
+            self.said, self.heard, self.listening, self.thinking = "", "", False, False
+            self._fell_asleep = time.monotonic()
+
     def close(self):
         self._stop = True
 
@@ -195,6 +203,8 @@ class Face:
                         self.on_quit()
                     elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                         self.on_talk()
+                    elif event.type == pygame.KEYDOWN and self.sleeping and event.key != pygame.K_F11:
+                        self.on_talk()          # asleep: any key wakes her
                     elif event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
                         pygame.display.toggle_fullscreen()
                 self.draw(screen, time.monotonic())
@@ -210,7 +220,9 @@ class Face:
 
     def _target(self, now):
         """The numbers the face should move towards right now."""
-        if self.listening:
+        if self.sleeping:
+            name = "sleepy"
+        elif self.listening:
             name = "listening"
         elif self.thinking:
             name = "thinking"
@@ -247,10 +259,11 @@ class Face:
 
         screen.fill(BLACK)
         size = min(width, height * 1.6)
-        breath = math.sin(now * 2 * math.pi / 4)                   # one slow "breath" every 4 seconds
+        breath = math.sin(now * 2 * math.pi / (7 if self.sleeping else 4))   # a slow "breath" (slower asleep)
         self._glow = 1.0 + 0.35 * breath                           # the glow gets brighter and dimmer
         eye_w = size * 0.17 * f["width"]
-        eye_h = size * 0.24 * f["height"] * self._blink(now) * (1 + 0.015 * breath)
+        blink = 1.0 if self.sleeping else self._blink(now)            # no blinking with closed eyes
+        eye_h = size * 0.24 * f["height"] * blink * (1 + 0.015 * breath)
         eye_y = height * 0.40 - loud * size * 0.012                # eyes bounce a little as she talks
         eye_y -= f["bounce"] * abs(math.sin(now * 7)) * size * 0.025   # excited: hop hop hop
         shift_x, shift_y = f["look_x"] * size * 0.04, f["look_y"] * size * 0.03
@@ -271,8 +284,26 @@ class Face:
                 cheek.center = (width / 2 + side * size * 0.27 + shift_x, eye_y + size * 0.17)
                 pygame.draw.ellipse(cheeks, (*PINK, int(160 * f["blush"])), cheek)
             screen.blit(cheeks, (0, 0))
+        if self.sleeping:
+            self._zzz(screen, width, height, now)
         if config.FACE_SUBTITLES:
             self._subtitles(screen, width, height)
+
+    def _zzz(self, screen, width, height, now):
+        """Little z's that float up from beside her head, grow, and fade (one every 1.2 s)."""
+        if not hasattr(self, "_z_font"):
+            self._z_font = pygame.font.Font(None, max(24, height // 9))
+        asleep = now - getattr(self, "_fell_asleep", now)
+        for i in range(3):
+            t = (asleep - i * 1.2) % 3.6 / 3.6           # 0 -> 1: this z's life
+            if asleep < i * 1.2 + 1.0:                    # the first z's appear one by one
+                continue
+            image = self._z_font.render("z", True, config.FACE_COLOR)
+            image = pygame.transform.rotozoom(image, 15, 0.6 + t * 0.9)
+            image.set_alpha(int(255 * math.sin(math.pi * t)))      # fade in, then out
+            x = width * 0.72 + math.sin(t * 5) * 12 + t * width * 0.06
+            y = height * 0.38 - t * height * 0.3
+            screen.blit(image, (x, y))
 
     def _eye(self, layer, center, w, h, side, f):
         """One eye on `layer` (the glow layer or the screen)."""
@@ -382,4 +413,7 @@ if __name__ == "__main__":
         face.show(f"This is my {name} face!", name)
         time.sleep(2.5)
     face.done_talking()
+    if not face._stop:
+        face.set_sleeping(True)          # and the sleep mode (phase 5)
+        time.sleep(6)
     time.sleep(1)

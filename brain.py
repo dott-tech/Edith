@@ -301,6 +301,7 @@ class Reply:
     confidence: float      # how sure it was (0.0 to 1.0)
     source: str = "intent"   # intent, follow-up, knowledge, learning, asking or fallback
     end_conversation: bool = False   # True when the user said goodbye
+    sleep: bool = False              # True: she falls asleep after saying this ("go to sleep", phase 5)
     closeness: float = None          # second opinion: similarity to the nearest training example
 
 
@@ -514,6 +515,7 @@ class Brain:
 
     def respond(self, text):
         self.turn += 1
+        self.just_learned = False              # True when this message taught her something (main.py: a sparkle)
         original = text
         text = language.normalize(text)        # "wyd" -> "what are you doing", "sooo" -> "so"
         self.typed = text                      # as typed (for facts people teach her: "zorb city" stays)
@@ -1329,7 +1331,7 @@ class Brain:
             return None
         return Reply(" ".join(a.text for a in answers), " + ".join(a.intent for a in answers),
                      min(a.confidence for a in answers), "multi-question",
-                     end_conversation=any(a.end_conversation for a in answers))
+                     end_conversation=any(a.end_conversation for a in answers), sleep=any(a.sleep for a in answers))
 
     # ---------- Threads: the people, events and things in your life (threads.py) ----------
 
@@ -1440,7 +1442,7 @@ class Brain:
             first, second = answer(other_tag, other, other_conf, False), answer(main_tag, main, main_conf, True)
             return Reply(first.text + " " + second.text, f"{first.intent} + {second.intent}",
                          min(first.confidence, second.confidence), "compound",
-                         end_conversation=second.end_conversation)
+                         end_conversation=second.end_conversation, sleep=second.sleep)
         if main_tag in LIFE_TOPICS - {"mood_bad", "mood_good", "good_news", "bored"} and \
                 self.composer.feeling(main) == "negative":
             # "i love football but my team lost": the sports reply ("GOAL!") is cheerful,
@@ -1513,7 +1515,8 @@ class Brain:
         reply2 = self._run_intent(second[0], second[2], second[1])
         return Reply(reply1.text + " " + reply2.text, f"{first[0]} + {second[0]}",
                      min(first[1], second[1]), "two-part",
-                     end_conversation=reply1.end_conversation or reply2.end_conversation)
+                     end_conversation=reply1.end_conversation or reply2.end_conversation,
+                     sleep=reply1.sleep or reply2.sleep)
 
     def _answer_pending(self, pending, text, intent, confidence, sure):
         """Handle the answer to a question Eidith asked. Returns None if the
@@ -1672,6 +1675,7 @@ class Brain:
             if moved_on or (WH_QUESTION.match(answer) and looks_like_question(answer)):
                 return None
             self.knowledge.add_fact(pending["question"], answer, self.user["name"])
+            self.just_learned = True
             self.last_fact = (pending["question"], self.turn)
             return Reply(self.say_line("learned_fact", answer=answer), "teach", 1.0, "learning")
 
@@ -1879,6 +1883,7 @@ class Brain:
     def _learn_intent(self, text, tag):
         """She now knows `text` means `tag`: right away (lesson memory) and after retraining."""
         self.learner.learn_example(text, tag, self.user)
+        self.just_learned = True
         self.lessons[train.same_text(text)] = tag
         self.last_lesson = (text, tag, self.turn)
 
@@ -1939,6 +1944,7 @@ class Brain:
         if not said or not reply_text:
             return None
         self.knowledge.add_fact(said, reply_text, self.user["name"], kind="reply")
+        self.just_learned = True
         self.last_fact = (said, self.turn)               # "no, wrong" right after = forget it
         return Reply(self.say_line("learned_reply", said=said, reply=reply_text), "teach", 1.0, "learning")
 
@@ -2070,7 +2076,8 @@ class Brain:
             self.pending = {"type": "follow_up", **follow_up}
 
         ends = tag in ENDS_CONVERSATION
-        return Reply(answer, tag, confidence, source, end_conversation=ends)
+        sleeps = tag == "sleep_command" and config.SLEEP_MODE
+        return Reply(answer, tag, confidence, source, end_conversation=ends, sleep=sleeps)
 
     # ---------- Special intents ----------
 

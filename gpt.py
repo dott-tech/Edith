@@ -44,6 +44,15 @@ SPECIAL = ["<pad>", "<unk>", "<msg>", "<rep>", "<end>", "<ctx>"]
 TOKEN = re.compile(r"[a-z0-9]+(?:'[a-z]+)?|[.,!?;:]")
 
 
+def pick_device():
+    """config.DEVICE: "auto" = the graphics card if PyTorch can use one, else the CPU."""
+    if torch is None:
+        return None
+    if config.DEVICE == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    return config.DEVICE
+
+
 def tokenize(text):
     """'Hi, how are you?' -> ['hi', ',', 'how', 'are', 'you', '?']"""
     return TOKEN.findall(text.lower())
@@ -118,13 +127,13 @@ class Eidith_GPT:
         self.ready = torch is not None and path.exists()
         if not self.ready:
             return
-        torch.set_num_threads(max(1, torch.get_num_threads()))
+        self.device = pick_device()
         saved = torch.load(path, map_location="cpu", weights_only=False)
         self.vocab = saved["vocab"]
         self.index = {word: i for i, word in enumerate(self.vocab)}
         self.model = TinyGPT(**saved["settings"])
         self.model.load_state_dict(saved["weights"])
-        self.model.eval()
+        self.model.to(self.device).eval()
         self.max_length = saved["settings"]["max_length"]
         self.uses_context = saved.get("context", False)     # trained on "earlier line <ctx> message"?
 
@@ -141,7 +150,7 @@ class Eidith_GPT:
         """Average log-probability of the reply's words, given the message (higher = more natural)."""
         context = self.prompt(message, before)
         answer = self.encode(reply, 24) + [END]
-        tokens = torch.tensor([context + answer])[:, -self.max_length:]
+        tokens = torch.tensor([context + answer], device=self.device)[:, -self.max_length:]
         logits = self.model(tokens[:, :-1])
         log_probs = F.log_softmax(logits, dim=-1)
         targets = tokens[:, 1:]
@@ -163,7 +172,7 @@ class Eidith_GPT:
         tokens = self.prompt(message, before)
         out = []
         for _ in range(max_words):
-            logits = self.model(torch.tensor([tokens[-self.max_length:]]))[0, -1] / temperature
+            logits = self.model(torch.tensor([tokens[-self.max_length:]], device=self.device))[0, -1] / temperature
             logits[UNK] = logits[PAD] = logits[MSG] = logits[REP] = -math.inf
             if self.uses_context:
                 logits[CTX] = -math.inf

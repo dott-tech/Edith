@@ -26,7 +26,7 @@ from gpt import CTX, MSG, REP, UNK, tokenize
 try:
     import torch
     import torch.nn as nn
-    from gpt import TinyGPT
+    from gpt import TinyGPT, pick_device
 except ImportError:              # no PyTorch: Eidith works without the reader
     torch = None
 
@@ -86,14 +86,16 @@ class Reader:
         self.classes = list(saved["classes"])
         self.model = IntentReader(saved["settings"], len(self.classes))
         self.model.load_state_dict(saved["weights"])
-        self.model.eval()
+        self.device = pick_device()
+        self.model.to(self.device).eval()
 
     def predict_proba(self, text, before=None):
         """Probability of each intent (in the order of self.classes)."""
         tokens = encode(self.index, text, before)
         with torch.no_grad():
-            scores = self.model(torch.tensor([tokens]), torch.tensor([len(tokens) - 1]))[0]
-        return torch.softmax(scores, dim=-1).numpy().astype(np.float64)
+            scores = self.model(torch.tensor([tokens], device=self.device),
+                                torch.tensor([len(tokens) - 1], device=self.device))[0]
+        return torch.softmax(scores, dim=-1).cpu().numpy().astype(np.float64)
 
     def aligned(self, text, classes, before=None):
         """Probabilities in the order of another model's `classes` (the classifier's)."""

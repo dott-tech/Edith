@@ -46,12 +46,13 @@ import understanding
 from composer import Composer, reply_group
 from context import Conversation
 from discussion import Discussions
-from profile import Profile
+from user_profile import Profile
 from threads import CELEBRATIONS, SOON, Life
 from encyclopedia import ABOUT, DEFINE, PERSONAL, REFERS_BACK, TALKS_TO_HER, WHAT_ABOUT, Article, Encyclopedia, Shelf, speakable
 from knowledge import KnowledgeBase
 from learner import Learner
 from gpt import Eidith_GPT
+from reader import Reader, combine
 from replies import LearnedReplies, creative_safe
 
 # Regex for "a word made of letters" (works for any alphabet, so Arabic later too)
@@ -70,6 +71,11 @@ NOT_NAMES = {
     "into", "going", "leaving", "studying", "done", "sure", "yeah", "nope", "my", "your", "our",
     "someone", "somebody", "everyone", "new", "next", "glad", "fine", "here",
 }
+# Titles before a name: "i'm doctor ahmed" is Dr. Ahmed, not "Doctor"
+TITLES = {"doctor": "Dr.", "dr": "Dr.", "professor": "Professor", "prof": "Professor", "teacher": "Teacher",
+          "mr": "Mr.", "mrs": "Mrs.", "ms": "Ms.", "miss": "Miss", "sir": "Sir", "ustadh": "Ustadh", "ustad": "Ustadh"}
+TITLED_NAME = re.compile(rf"(?:^|\b(?:i am|i'm|im|this is|it's|my name is|call me)\s+)(doctor|dr\.?|professor|prof\.?|teacher|"
+                         rf"mr\.?|mrs\.?|ms\.?|miss|sir|ustadh?)\s+({WORD})\b", re.IGNORECASE)
 # "ali here", "dott speaking"
 NAME_HERE_PATTERN = re.compile(rf"^(?:hi |hey |hello )?({WORD})\s+(?:here|speaking)\b", re.IGNORECASE)
 
@@ -168,6 +174,76 @@ RISKY = re.compile(
     r"on purpose|make fun|rumou?rs?|clothes|wearing|undress\w*|sleep with|inappropriate|hot|pictures?|photos?|roast\w*|"
     r"something bad|break the rules)\b",
     re.IGNORECASE)
+# What to call a game when you say no to more of it ("Okay, enough quiz questions for now!")
+GAME_NAMES = {"quiz": "quiz questions", "joke": "jokes", "riddle": "riddles", "fun_fact": "fun facts",
+              "would_you_rather": "would you rather", "story": "stories", "life_hack": "life hacks"}
+# Quick moves (brain._quick_moves), each from a real chat
+JOKE_BAD = re.compile(r"\b(?:awful|terrible|lame|cringe|horrible|not funny|unfunny|corny|boring|worst|dumb|stupid|"
+                      r"sound(?:s)? (?:bad|awful|terrible|weird)|that was bad|so bad|mid|meh|bruh|not that funny|dry)\b",
+                      re.IGNORECASE)
+OFF_TRACK = re.compile(r"\bwhat (?:does |did )?(?:this|that|it) (?:have|has|had) to do with\s*(.*)$", re.IGNORECASE)
+NOT_ASKED = re.compile(r"^\W*(?:but\s+|ok\s+|uh\s+)?i (?:didn'?t|did not|never) (?:tell|ask|want|say)(?: you)?(?: to| that| for that| anything)?\W*$",
+                       re.IGNORECASE)
+MY_TURN = re.compile(r"^\W*(?:ok(?:ay)?\s+|wait\s+|now\s+)?(?:i'?m (?:going to|gonna)|i'?ll|let me|lemme|my turn|i wanna|i want to|can i)"
+                     r"\s*(?:say|ask|give you|do|try)?\s*(?:one|mine|a question|my own|one for you)?\b", re.IGNORECASE)
+USER_WYR = re.compile(r"\bwould (?:you|u) rather\s+(.+?)\s+or\s+(.+?)\W*$", re.IGNORECASE)
+NO_THANKS = re.compile(r"\b(?:unplug\w*|shut\w* down|turn\w* off|delete\w*|die|dying|kill\w*|explode|melt|shit|poop|vomit|puke|"
+                       r"trash|garbage|worms?|bugs?|never talk|lose your memory|forget everything)\b", re.IGNORECASE)
+DID_YOU_KNOW = re.compile(r"^\W*(?:hey,?\s+|so,?\s+|wait,?\s+|yo,?\s+)?(?:did you know|do you know that|fun fact:?|guess what:?)\s*(?:that\s+)?(.+)$",
+                          re.IGNORECASE)
+WHAT_ELSE = re.compile(r"^\W*(?:yeah|yes|ok|okay|and|so|cool)?[\s,]*(?:what else|anything else|and then|go on|keep going|more)\W*$",
+                       re.IGNORECASE)
+# "and divided by 5", "times 2", "now plus 10": goes on from her last answer
+MATH_MORE = re.compile(r"^\W*(?:and|now|then|ok|okay)?\s*(plus|minus|times|multiplied by|divided by|over|x|\+|-|\*|/)\s*(\d+(?:\.\d+)?)\W*$",
+                       re.IGNORECASE)
+# "pizza or shawarma", "which is better, cats or dogs": she picks
+USER_CHOICE = re.compile(r"^\W*(?:which is better|what'?s better|which one|which)?[\s,:]*([a-z]+(?: [a-z]+)?) or ([a-z]+(?: [a-z]+)?)\W*$",
+                         re.IGNORECASE)
+ABOUT_HER_WORDS = re.compile(r"\b(?:you|your|yourself|u|ur|eidith)\b", re.IGNORECASE)
+# "what do you think i should do" after a bad day: advice, not "teach me the answer"
+ADVICE = re.compile(r"\bwhat (?:do you think )?(?:(?:should|can) i|i (?:should|can)) do\b|\bany advice\b|\bwhat would you do\b",
+                    re.IGNORECASE)
+BYE_AT_END = re.compile(r"(?:^|[\s,.!])(?:good ?bye|bye(?: bye)?|see (?:you|ya)(?: later| soon| tomorrow)?|take care|later eidith|"
+                        r"bye eidith|goodbye eidith)\W*$", re.IGNORECASE)
+ASKS_IF_CHATGPT = re.compile(r"\b(?:are|do|is|were|did)\s+(?:you|u|this|it|she|eidith)\b.{0,30}\b(?:chatgpt|chat gpt|openai|gpt-?[34]|"
+                             r"gemini|copilot|an api|the internet)\b", re.IGNORECASE)
+INTRODUCE = re.compile(r"\b(?:introduce yourself|introduce your ?self|tell (?:me|us) about yourself|present yourself|"
+                       r"describe yourself)\b", re.IGNORECASE)
+# A new request in the middle of a game: "enough quiz, tell me a joke", "lets do a riddle instead"
+MOVING_ON = re.compile(r"\b(?:tell me|let'?s|lets|can we|could we|i (?:want|wanna|would like|'?d like) (?:a|an|some|to (?:play|talk|do|hear|stop))|"
+                       r"wanna (?:play|talk|do|hear)|play|quiz me|give me|stop|enough|bored|instead|talk about|"
+                       r"something else|switch|change the (?:topic|subject))\b", re.IGNORECASE)
+# ...and the part that only says "no more of this": "stop the quiz", "enough quiz,", "nah"
+LEAVE_GAME = re.compile(r"^(?:(?:no thanks|no thank you|nah thanks|no|nah|nope|ok|okay)\b[\s,.!]*"
+                        r"|(?:stop|enough|i'?m bored of this|i'?m done with this)\b"
+                        r"(?:\s+(?:the|this|with the|of)?\s*(?:quiz|riddles?|game|questions?|jokes?|facts?))?[\s,.!]*)+",
+                        re.IGNORECASE)     # ("no quiz me": only "no" goes, "quiz me" stays)
+# An open question at the end of her reply: "What do you like building?"
+OPEN_QUESTION = re.compile(r"(?:^|[.!?:]\s+)((?:what|which|who|how|why|where|when|so what)\b[^.!?]*\?)\s*$", re.IGNORECASE)
+# Suggestions that are offers: a "yes" next starts the game ("Want a riddle?" -> "hell yeah")
+SUGGESTION_STARTS = [("fun fact", "fun_fact"), ("riddle", "riddle"), ("would you rather", "would_you_rather"),
+                     ("hear a joke", "joke"), ("quiz you", "quiz"), ("life hack", "life_hack")]
+# "stop it with these tech questions", "stop asking about tech", "enough with the tech"
+STOP_TOPIC = re.compile(r"\b(?:stop|atop|quit|enough)\b(?:\s+(?:it|already|pls|please))?\s+(?:with|asking(?:\s+me)?(?:\s+about)?|about|talking about)"
+                        r"\s+(?:the\s+|these\s+|this\s+|those\s+|all\s+the\s+|your\s+)?([a-z]+(?:\s[a-z]+)?)", re.IGNORECASE)
+# Saying no to "tell me more" / an open question: "nah im a little shy", "nothing", "not really"
+DECLINE = re.compile(r"^\W*(?:(?:no|nah|nope|eh|meh|idk)\b[\s,.!]*)*(?:not really|nothing(?: much)?|"
+                     r"i'?m (?:a (?:little |bit )?)?shy|i'?d rather not|i don'?t want to|not now|pass)?\W*$", re.IGNORECASE)
+# "what does that mean" about what SHE just said, not a word to look up
+THAT_MEAN = re.compile(r"^\W*(?:what|wdym)\s+(?:does|did|do)\s+(?:that|this|it)\s+mean\W*$|^\W*what do you mean(?: by that)?\W*$",
+                       re.IGNORECASE)
+# "it didn't" / "not funny" right after her joke landed (she thought)
+JOKE_FLOP = re.compile(r"^\W*(?:no,?\s*)?(?:it\s+)?(?:didn'?t|did not|wasn'?t(?: funny)?|not (?:really )?funny|"
+                       r"that wasn'?t funny|nope|not really)(?:\s+(?:land|funny))?\W*$", re.IGNORECASE)
+I_LIKE = re.compile(r"^(?:i|i'm|im)\s+(?:really\s+|so\s+)?(?:like|love|enjoy|into)\b", re.IGNORECASE)
+AI_WORDS = re.compile(r"\b(?:ai|a\.i\.|artificial|intelligen\w*|superintelligence|agi|machine learning|neural|robots?|gpt|chatgpt|models?)\b",
+                      re.IGNORECASE)
+EXPLAIN = re.compile(r"\b(?:explain|teach|learn)\w*\b", re.IGNORECASE)
+LIFE_HACK = re.compile(r"\blife ?hacks?\b", re.IGNORECASE)     # a useful trick, not hacking
+# "yeah yeah im done", "ok i'm done for today": the conversation is over (not "im done with my homework")
+DONE_TALKING = re.compile(r"^(?:(?:ok|okay|yeah|yea|yes|alright|well|anyway|so|lol|fine|k)\b[\s,.!]*)*"
+                          r"(?:i'?m|i am) (?:done|finished|out)(?: (?:for (?:today|now|tonight)|talking|chatting|here))?\W*$",
+                          re.IGNORECASE)
 # Small replies with no real content: when the chat stalls on these, she bridges to a new topic
 LOW_CONTENT = {"acknowledge", "yes", "no", "laugh", "me_too", "thanks", "tell_more"}
 # "forget me" / "delete my data": she deletes everything about you (after you say yes)
@@ -195,9 +271,22 @@ MINOR_INTENTS = {"yes", "no", "acknowledge"}
 
 # Answers to a yes/no question, judged by how they START:
 # "yes because you keep asking", "kind of yes", "nah I'm good"
-YES_START = re.compile(r"^(?:yes|yeah|yea|yep|yup|ya|sure|ok|okay|of course|definitely|absolutely"
-                       r"|kind of|kinda|sort of|i guess|why not|go ahead|please)\b", re.IGNORECASE)
-NO_START = re.compile(r"^(?:no|nope|nah|not really|not now|never)\b", re.IGNORECASE)
+YES_START = re.compile(r"^(?:yes|yeah|yea|yep|yup|ya|sure|ok|okay|of course|definitely|absolutely|totally|for sure"
+                       r"|(?:hell|heck) (?:yeah|yes)|obviously|100%|why not|go ahead|please)\b", re.IGNORECASE)
+NO_START = re.compile(r"^(?:no|nope|nah|not really|not now|never|hell no)\b", re.IGNORECASE)
+# Half a yes: "kind of", "i guess", "a little". Good enough for "want another joke?",
+# NOT good enough to learn from ("did you mean X?" -> "kind of" is not a lesson)
+PARTLY_START = re.compile(r"^(?:kind of|kinda|sort of|sorta|i guess|i think so|maybe|a (?:little|bit)|"
+                          r"a little bit|somewhat|partly|half)\b", re.IGNORECASE)
+# A yes/no question at the end of her reply: "Are you into tech stuff?", "Been doing any tech lately?"
+YESNO_QUESTION = re.compile(r"(?:^|[.!?]\s+)(?:are|do|did|have|has|is|was|were|would|could|can|will|ever|been|any|"
+                            r"you|got|wanna|want|ready)\b[^.!?]*\?\s*$", re.IGNORECASE)
+# What to call a topic when she follows up on your answer ("What do you like most about tech?")
+TOPIC_NOUNS = {"tech": "tech", "coding_ai": "coding and AI", "sports": "sports", "music": "music",
+               "video_games": "video games", "movies_tv": "movies and shows", "pets": "animals", "travel": "traveling",
+               "books": "books", "cooking": "cooking", "art": "art", "cars": "cars", "school_life": "school",
+               "food": "food"}
+TECH_NOUNS = {"tech", "coding and AI", "coding", "programming", "ai", "computers", "technology", "python", "gaming"}
 # "no, i'm saying i like your vibe" -> "i like your vibe"
 CORRECTION = re.compile(
     r"^(?:no|nope|nah)\b[\s,.!]*(?:(?:i'?m|im|i\s+am|i\s+was)\s+saying|i\s+said|i\s+mean|i\s+meant|what\s+i\s+mean\s+is"
@@ -262,20 +351,27 @@ class Brain:
             "would_you_rather": self._handle_would_you_rather,
             "tell_more": self._handle_tell_more,
             "why_question": self._handle_why,
-            "change_topic": lambda text, tag: self.say_line(
-                "change_topic", suggestion=random.choice(self.lines["topic_suggestions"])),
+            "change_topic": lambda text, tag: self.say_line("change_topic", suggestion=self._suggest()),
             "repeat": self._handle_repeat,
             "me_too": lambda text, tag: self.say_line(
                 "me_too_match" if self.context.topic in ROBOT_OPINIONS else "me_too_general"),
             "study": self._handle_study,
             "good_news": self._handle_good_news,
             "goodbye": self._handle_goodbye,
+            # "what can you explain?" -> the reply about explaining, not a random one about jokes
+            "help": lambda text, tag: self._pick("intent:" + tag, [r for r in self.intents[tag]["replies"]
+                                                                  if not EXPLAIN.search(text) or "explain" in r.lower()]),
+            # "this ai stuff got me hooked" -> an AI reply; "i love coding" -> a coding reply
+            "coding_ai": lambda text, tag: self._pick("intent:" + tag, [
+                r for r in self.intents[tag]["replies"]
+                if ("AI" in r) == bool(AI_WORDS.search(text))] or self.intents[tag]["replies"]),
         }
         self.context = Conversation()   # what's happening in THIS conversation (context.py)
         self.composer = Composer(self.lines, self.intents)          # builds sentences (composer.py)
         self.discussions = Discussions()                             # her opinions, for discussions (discussion.py)
         self.learned = LearnedReplies() if config.USE_LEARNED_REPLIES else None   # replies.py
         self.gpt = Eidith_GPT() if config.USE_GPT else None                        # gpt.py (optional)
+        self.reader = Reader() if config.USE_READER else None                       # reader.py (optional)
         self.encyclopedia = (Shelf([config.ENCYCLOPEDIA_FILE, config.FULL_WIKIPEDIA_FILE])   # encyclopedia.py (optional)
                              if config.USE_ENCYCLOPEDIA else None)
         self.special_handlers["how_i_work"] = self._handle_how_i_work
@@ -290,6 +386,10 @@ class Brain:
                                       "conversation_recap": self._handle_recap,
                                       "what_did_you_learn": self._handle_learned})
         self.last_lesson = None   # (message, intent, turn) she just learned, so "no, wrong" can undo it
+        self.typed = None         # the message as typed, before spelling fixes
+        self.session_turn = 0     # self.turn when this conversation started
+        self.her_question = None  # (topic noun, turn): the yes/no question she just asked ("Are you into tech?")
+        self.bridge_noun = None   # the topic of the bridge she just added ("you said you love chess...")
 
     # ---------- Understanding ----------
 
@@ -302,12 +402,17 @@ class Brain:
             return lesson, 1.0
         model = self.model                      # (the learner may swap it any time)
         probabilities = model.predict_proba([strip_fillers(text)])[0]   # "alright, whats..." -> "whats..."
+        if self.reader and self.reader.ready and config.READER_WEIGHT > 0:
+            # Second opinion from the reader (reader.py): her GPT reads word order and
+            # what she said just before. The two opinions are averaged.
+            read = self.reader.aligned(strip_fillers(text), model.classes_, self.context.last_reply())
+            probabilities = combine(probabilities, read, model.classes_, config.READER_WEIGHT)
         if self.expected:
             boost = np.array([config.CONTEXT_BOOST if tag in self.expected else 1.0 for tag in model.classes_])
             probabilities = probabilities * boost
             probabilities /= probabilities.sum()   # make them add up to 1 again
         best = probabilities.argmax()
-        if model.classes_[best] == "inappropriate" and not RISKY.search(text):
+        if model.classes_[best] == "inappropriate" and not RISKY.search(LIFE_HACK.sub("", text)):
             # "how do i tie a tie" sounds like "how do i steal a car" to the classifier.
             # Without a single risky word it's not a bad request: take the next best guess.
             probabilities = probabilities.copy()
@@ -329,9 +434,13 @@ class Brain:
 
     def extract_name(self, text, allow_bare=False):
         """Find a name in a sentence. allow_bare=True also accepts just 'Ali'."""
+        # "im doctor ahmed", "dr. sara here": the title is not the name -> "Dr. Ahmed"
+        titled = TITLED_NAME.search(text)
+        if titled and titled.group(2).lower() not in NOT_NAMES:
+            return f"{TITLES[titled.group(1).lower().rstrip('.')]} {titled.group(2).capitalize()}"
         for match in list(NAME_PATTERN.finditer(text)) + list(NAME_HERE_PATTERN.finditer(text)):
             word = match.group(1)
-            if word.lower() not in NOT_NAMES:
+            if word.lower() not in NOT_NAMES and word.lower().rstrip(".") not in TITLES:
                 return word.capitalize()
         if allow_bare:
             words = re.findall(WORD, text)
@@ -348,6 +457,8 @@ class Brain:
         self.memory.start_visit(self.user)
         self.pending = None
         self.last_exchange = self.last_lesson = None
+        self.session_turn = self.turn                 # when this conversation started
+        self._log_chat(f"--- {datetime.now():%Y-%m-%d %H:%M} new conversation ---")
         self.context = Conversation()                 # a fresh conversation
         self.context.life = Life(self.user.get("threads"))   # what they told her last time (threads.py)
         self.composer.new_conversation()
@@ -379,10 +490,13 @@ class Brain:
         if self.user["last_mood_type"] == "bad":
             return self.say_line("welcome_back_mood_bad", mood=self.user["last_mood"])
         # Something she learned about you before: a goal, something you love, someone in your life
-        hook = Profile(self.user).callback()
-        if hook and random.random() < config.PROFILE_CALLBACK_CHANCE:
+        hook = self._hook() if random.random() < config.PROFILE_CALLBACK_CHANCE else None
+        if hook:
             kind, value = hook
-            return self.say_line("welcome_back_" + kind, value=value)
+            line = self.say_line("welcome_back_" + kind, value=value)
+            if kind == "like" and YESNO_QUESTION.search(line):
+                self.her_question = (value, self.turn, None)  # "Been doing any tech lately?" -> "hell yeah"
+            return line
         return self.say_line("welcome_back")
 
     def end_session(self):
@@ -402,6 +516,8 @@ class Brain:
         self.turn += 1
         original = text
         text = language.normalize(text)        # "wyd" -> "what are you doing", "sooo" -> "so"
+        self.typed = text                      # as typed (for facts people teach her: "zorb city" stays)
+        text = self._spelling(text)            # "artificial intelegince" -> "artificial intelligence"
         if CRISIS.search(original) or CRISIS.search(text):
             # Safety first: never a joke, never "did you mean", never a guess
             self.pending = None
@@ -434,7 +550,7 @@ class Brain:
         self.last_exchange = {"text": text, "intent": reply.intent, "source": reply.source,
                               "reply": reply.text, "turn": self.turn}
         self._keep_threads(text, reply)
-        # Getting to know you (profile.py): every message teaches her a bit more about you
+        # Getting to know you (user_profile.py): every message teaches her a bit more about you
         if self.user and reply.source != "safety" and reply.intent != "forget_me":
             learned = Profile(self.user).learn(original, reply.intent.split(" + ")[-1], self.composer.feeling(text))
             self.memory.save()
@@ -450,6 +566,8 @@ class Brain:
         bridge = self._bridge(reply)
         if bridge:
             reply.text += " " + bridge
+        self._note_question(reply, bridge)
+        self._log_chat(f"you: {original}\n    eidith: {reply.text}   [{reply.intent} {reply.source}]")
         # Context for the next message: which intents does this reply make likely?
         last_intent = reply.intent.split(" + ")[-1]
         self.expected = set(self.intents.get(last_intent, {}).get("expect_next", []))
@@ -458,9 +576,26 @@ class Brain:
             self.expected.add(self.context.topic)
         return reply
 
+    def _spelling(self, text):
+        """Typos fixed, but only if that helps: she reads both versions and keeps the
+        corrected one when she's at least as sure what it means. So 'whats is a for loop'
+        and 'intelegince' get fixed, while a name or a word she can't fix stays as typed."""
+        keep = [self.user["name"]] if self.user else []
+        fixed = language.correct_spelling(text, keep=keep)
+        if fixed.lower() == text.lower():
+            return text
+        if self.classify(fixed)[1] >= self.classify(text)[1] - 0.02:
+            return fixed
+        return text
+
     def _decide(self, text):
         intent, confidence = self.classify(text)
         sure = self.trusts(confidence, text)
+        # A question about HER whose best guess is "how I work" ("what would you improve in the
+        # future?"): explaining herself is always a safe answer, "did you mean...?" never is
+        if intent == "how_i_work" and confidence >= config.ASK_THRESHOLD and ABOUT_HER_WORDS.search(text) \
+                and looks_like_question(text):
+            sure = True
         # Ending the conversation by mistake is the worst error ("my friend is moving
         # away" is NOT "my friend wants to talk"), so it needs extra confidence
         if intent in ENDS_CONVERSATION and confidence < config.ENDING_CONFIDENCE:
@@ -491,11 +626,37 @@ class Brain:
             return Reply(self.say_line("forget_ask"), "forget_me", 1.0, "understanding")
         if pending and pending["type"] == "forget_me":
             if yes_or_no(text, intent, sure) == "yes":
+                self._chat_log_file().unlink(missing_ok=True)       # the chat log goes too
                 self.memory.forget(self.user["name"])
                 return Reply(self.say_line("forget_done"), "forget_me", 1.0, "understanding", end_conversation=True)
             return Reply(self.say_line("forget_cancel"), "forget_me", 1.0, "understanding")
 
+        # "stop it with these tech questions": no more questions about that topic, ever
+        stop = STOP_TOPIC.search(text)
+        topic = re.sub(r"\s+(?:questions?|stuff|talk|things?|topics?)$", "", stop.group(1).lower()) if stop else None
+        if topic and topic not in ("me", "you", "it", "that", "this", "them", "questions", "asking"):
+            self.context.mentions.setdefault("muted", []).append(topic)
+            if self.user and topic not in self.user.setdefault("quiet_topics", []):
+                self.user["quiet_topics"].append(topic)           # saved: not next time either
+                self.memory.save()
+            return Reply(self.say_line("topic_muted", topic=topic), "change_topic", 1.0, "understanding")
+
+        reply = self._quick_moves(text, pending)
+        if reply:
+            return reply
+
         correction = corrections.read(text)
+        # "no lets play would you rather" right after her offer ("Another one?") or during a
+        # game: you're saying no to HER OFFER and picking something new, not correcting her
+        # ("Got it, scratch that!" sounded like she had misunderstood)
+        if correction and correction.kind == "instead" and pending and pending["type"] in CORRECTION_BEATS | GAMES \
+                and correction.rest.strip():
+            return self._leave_offer(pending, correction.rest)
+        # "enough quiz, tell me a joke" / "stop the quiz lets talk about football" in the middle
+        # of a question or after "Another one?": a new request, not a (wrong) answer
+        if pending and pending["type"] in ("quiz", "riddle", "follow_up") and MOVING_ON.search(text) \
+                and yes_or_no(text, intent, sure) != "yes" and not self._answers_game(pending, text):
+            return self._leave_offer(pending, LEAVE_GAME.sub("", text).strip() or text)
         if correction and (not pending or pending["type"] in CORRECTION_BEATS
                            or (correction.kind == "instead" and pending["type"] in GAMES)):   # riddle -> "nope, a story instead"
             reply = self._correction(correction, self._previous())
@@ -520,6 +681,19 @@ class Brain:
                 reply = self._correction(correction, self._previous())
                 if reply:
                     return reply
+        # 1x. A short answer to the yes/no question she just asked: "Are you into tech
+        #     stuff?" -> "hell yeah" means yes, you're into TECH (not "What's your favorite food?")
+        reply = self._answer_her_question(text, intent, confidence, sure)
+        if reply:
+            return reply
+        # 1y. About what she JUST said: "what does that mean" after a joke, "it didn't"
+        #     (land), "nah im shy" after "tell me more"
+        reply = self._about_her_last_line(text)
+        if reply:
+            return reply
+        # "yeah im done": goodbye (only when she isn't waiting on an answer: "did you finish?" -> "im done")
+        if DONE_TALKING.match(text.strip()) and not pending:
+            return self._run_intent("goodbye", text, 1.0)
         # "skip!" with nothing to skip
         if text.lower().strip(" .!?") in NOTHING_TO_SKIP:
             return Reply(self.say_line("skip_nothing"), "no", 1.0, "intent")
@@ -581,7 +755,11 @@ class Brain:
 
         # 2. Near-exact trivia match
         answer, score, teacher, new_words = self._search_trivia(text)
-        if score >= config.KNOWLEDGE_STRONG_MATCH and not (sure and intent in ENDS_CONVERSATION):
+        one_word_topic = sure and intent in TOPIC_NOUNS and len(text.split()) == 1   # "coding": a topic, not "what is coding?"
+        # "what programming language are you written in" is about HER, not "what is programming?"
+        about_her = sure and intent in ("how_i_work", "creator", "who_are_you", "made_you")
+        if score >= config.KNOWLEDGE_STRONG_MATCH and not (sure and intent in ENDS_CONVERSATION) and not one_word_topic \
+                and not (about_her and score < 0.95):
             self._remember_subject(text)                         # "tell me about the moon" -> then "how far is it?"
             return self._trivia_reply(answer, score, teacher)    # ("sweet dreams" is good night, not "why do we dream")
 
@@ -599,6 +777,9 @@ class Brain:
         #    water" -> tech), a closely matching human reply is more specific than
         #    the general topic reply, so it gets the first chance.
         if sure:
+            # "i like tech a lot" -> about liking tech, not a random tech reply ("Robots taking over?")
+            if intent in TOPIC_NOUNS and I_LIKE.match(text.strip()) and len(text.split()) <= 6:
+                return Reply(self.say_line("you_like_topic", noun=TOPIC_NOUNS[intent]), intent, confidence, "understanding")
             statement = not looks_like_question(text) and len(text.split()) >= 3
             if intent in LIFE_TOPICS and statement and self.learned:
                 # (overriding a confident topic reply: the strict no-new-subject rule, no GPT judge)
@@ -610,7 +791,8 @@ class Brain:
             # might not fit ("A trip! Take me with you."). Out-of-scope was trained on
             # REQUESTS ("book me a flight"), so it never answers a statement.
             if statement and PERSONAL_STATEMENT.match(text.strip()) and intent not in KEEP_HANDLER:
-                loose_topic = intent in LIFE_TOPICS | {"friendship"} and confidence < config.PERSONAL_TOPIC_CONFIDENCE
+                loose_topic = intent in LIFE_TOPICS | {"friendship"} and confidence < config.PERSONAL_TOPIC_CONFIDENCE \
+                    and not I_LIKE.match(text.strip())          # "i like tech a lot" IS about tech
                 if loose_topic or intent == "out_of_scope":
                     return Reply(self.composer.react(text, self.say_line), intent, confidence, "reaction")
             return self._run_intent(intent, text, confidence)
@@ -646,6 +828,14 @@ class Brain:
         happy_moment = self.composer.feeling(text) == "positive" or \
             (self.context.turns and self.context.turns[-1][1] in ("good_news", "mood_good"))
         if intent == "crisis" and happy_moment:
+            rested = False
+        # Right after good news, more about it ("i've wanted this since i was a kid") gets a
+        # happy reaction (step 7), never "are you talking about a crush?"
+        if happy_moment and statement and self.composer.feeling(text) != "negative":
+            rested = False
+        # ...and in a sad moment, more about it ("idk he just didnt reply") gets sympathy,
+        # never "are you telling me you feel lonely?"
+        if statement and self.context.mentions.get("mood_bad") and self.composer.feeling(text) != "positive":
             rested = False
         if rested and self.learner.can_teach(self.user):
             if confidence >= config.ASK_THRESHOLD and intent not in NEVER_CONFIRM:
@@ -698,7 +888,7 @@ class Brain:
             if intent not in ENDS_CONVERSATION:      # "he was really kind": a memory, never "That's great!"
                 return Reply(self.say_line("grief_follow"), "grief", 1.0, "understanding")
 
-        # "do you remember my sister?" -> what she knows about you (profile.py)
+        # "do you remember my sister?" -> what she knows about you (user_profile.py)
         match = REMEMBER.match(text)
         if match and self.user and not re.search(r"\bname\b", text, re.IGNORECASE):
             return self._remember(match.group(1))
@@ -713,6 +903,12 @@ class Brain:
             return self._talk_about(subject, confidence)
 
         happened = understanding.outcome(text)
+        # Right after she asked "How did it go?", a short answer is ABOUT that event even
+        # without its name: "shitty" = it went badly, "it was a robot like you" = more about it
+        just_asked = bool(self.context.turns) and self.context.turns[-1][1] == "event" and not looks_like_question(text)
+        feeling = self.composer.feeling(text) if just_asked else None
+        if just_asked and not happened and len(strip_fillers(text).split()) <= 4 and feeling != "neutral":
+            happened = "bad" if feeling == "negative" else "good"
         event, named = self._event_for(text, happened)
         if event and happened:
             event.done, event.outcome, event.turn = True, happened, self.turn
@@ -744,12 +940,184 @@ class Brain:
                 text_out = self._say_label("event_celebration", event.label) + " " + self.say_line("event_celebration_ask")
                 return Reply(text_out, "good_news", 1.0, "understanding")
 
+        if just_asked and not sure:                       # "it was a robot like you" -> "It was a robot like me? That's so cool!"
+            said = understanding.echo(text)
+            if said:
+                return Reply(self.say_line("react_echo_" + feeling, echo=said), "event", 1.0, "understanding")
         # "shitty" / "not good" / "i feel terrible" right after bad news: it's about that news
         bad = self.context.mentions.get("bad_event")
         if bad and self.turn - bad[1] <= 3 and len(strip_fillers(text).split()) <= 5 \
                 and self.composer.feeling(text) == "negative" and not looks_like_question(text):
             return Reply(self._say_label("event_bad_again", bad[0]), "mood_bad", 1.0, "understanding")
         return None
+
+    def _chat_log_file(self):
+        name = re.sub(r"[^\w-]", "_", self.user["name"].lower()) if self.user else "unknown"
+        return config.CHAT_LOG_DIR / f"{name}.txt"
+
+    def _log_chat(self, line):
+        """Keep the conversation in data/chat_logs/<name>.txt (on this laptop only), so real
+        chats where she messed up can become tests. A full disk never stops her talking."""
+        if not (config.SAVE_CHAT_LOG and self.user):
+            return
+        try:
+            config.CHAT_LOG_DIR.mkdir(parents=True, exist_ok=True)
+            with open(self._chat_log_file(), "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+        except OSError:
+            pass
+
+    def _note_question(self, reply, bridge=None):
+        """Remember a yes/no question she just asked about a topic ("Are you into tech
+        stuff?"), so a short "hell yeah" / "nah" / "kind of" next is read as its answer."""
+        self.her_question = None
+        if self.pending:
+            return
+        if YESNO_QUESTION.search(reply.text):
+            noun = self.bridge_noun if bridge else TOPIC_NOUNS.get(reply.intent.split(" + ")[-1])
+            if noun:
+                self.her_question = (noun, self.turn, None)
+            return
+        asked = OPEN_QUESTION.search(reply.text)       # "What do you like building?"
+        if asked:
+            self.her_question = (None, self.turn, asked.group(1))
+
+    def _quick_moves(self, text, pending):
+        """Messages about the conversation itself, checked before her pending question
+        (each one comes from a real chat where she got it wrong):
+        - "no you sound awful" after a joke: a roast of the joke, not a new insult
+        - "what does this have to do with algebra": she went off track, admit it
+        - "i didn't tell you to": she jumped ahead, admit it
+        - "im going to say one" during would-you-rather: your turn to ask
+        - "would you rather eat pizza or burgers": YOUR question, she answers it
+        - "did you know black holes can swallow galaxies?": you're sharing a fact
+        - "what else" right after an article: more about it"""
+        last_intent = self.context.turns[-1][1] if self.context.turns else None
+        short = len(text.split()) <= 7
+        if BYE_AT_END.search(text) and not looks_like_question(text):     # "thank you eidith goodbye"
+            return self._run_intent("goodbye", text, 1.0)
+        more_math = MATH_MORE.match(text)
+        if more_math and last_intent == "math" and "math_result" in self.context.mentions:
+            previous = self.context.mentions["math_result"]
+            number = f"{previous:g}" if isinstance(previous, float) else str(previous)
+            return self._run_intent("math", f"what is {number} {more_math.group(1)} {more_math.group(2)}", 1.0)
+        choice = USER_CHOICE.match(text)            # "pizza or shawarma": she picks one
+        if choice and not pending and not {choice.group(1).lower(), choice.group(2).lower()} & {"yes", "no", "not", "nah"}:
+            options = [choice.group(1), choice.group(2)]
+            bad = [bool(NO_THANKS.search(o)) for o in options]
+            pick = options[bad.index(False)] if any(bad) and not all(bad) else random.choice(options)
+            other = options[1] if pick == options[0] else options[0]
+            self.pending = {"type": "their_choice", "pick": pick, "other": other}
+            return Reply(self.say_line("pick_one", pick=pick, other=other), "would_you_rather", 1.0, "game")
+        if pending and pending["type"] == "their_choice":
+            said = text.lower()
+            if pending["pick"].lower() in said:
+                return Reply(self.say_line("same_pick", pick=pending["pick"]), "laugh", 1.0, "game")
+            if pending["other"].lower() in said:
+                return Reply(self.say_line("other_pick", pick=pending["other"]), "acknowledge", 1.0, "game")
+        if last_intent in ("joke", "laugh") and short and JOKE_BAD.search(text):
+            return Reply(self.say_line("joke_flopped"), "teasing", 1.0, "understanding")
+        off = OFF_TRACK.search(text)
+        if off:
+            subject = (off.group(1) or "").strip(" ?.!")
+            line = self.say_line("off_track_subject", subject=subject) if subject else self.say_line("off_track")
+            return Reply(line, "my_fault", 1.0, "understanding")
+        sad_recently = self.context.mentions.get("mood_bad") or self.context.mentions.get("bad_event") or any(
+            "mood_bad" in intent or intent in ("bad_news", "grief") or self.composer.feeling(said) == "negative"
+            for said, intent, _ in self.context.turns[-3:])          # ("today was terrible, my boss yelled at me")
+        if ADVICE.search(text) and sad_recently:
+            return Reply(self.say_line("bad_day_advice"), "motivation", 1.0, "understanding")
+        if NOT_ASKED.match(text):
+            return Reply(self.say_line("not_asked"), "my_fault", 1.0, "understanding")
+        if last_intent in ("would_you_rather", "quiz", "riddle") and MY_TURN.match(text):
+            self.pending = {"type": "their_question", "game": last_intent}
+            return Reply(self.say_line("your_turn"), last_intent, 1.0, "game")
+        wyr = USER_WYR.search(text)            # an ANSWER never starts with "would you rather": it's yours
+        if wyr:
+            return Reply(self._answer_their_wyr(wyr.group(1), wyr.group(2)), "would_you_rather", 1.0, "game")
+        fact = DID_YOU_KNOW.match(text)
+        if fact and not WH_QUESTION.match(fact.group(1)) and len(fact.group(1).split()) >= 4:
+            return Reply(self.say_line("did_you_know"), "fun_fact", 1.0, "understanding")
+        if WHAT_ELSE.match(text) and self.context.subject is not None and self.context.topic in ("encyclopedia", "knowledge"):
+            return self._run_intent("tell_more", text, 1.0)
+        # "are you using chatgpt?" / "is this chatgpt?": always the clear, honest answer
+        if ASKS_IF_CHATGPT.search(text):
+            return self._run_intent("how_i_work", "chatgpt", 1.0)
+        # "introduce yourself" (a professor's first question): the short pitch
+        if INTRODUCE.search(text):
+            return Reply(self.say_line("introduction"), "who_are_you", 1.0, "intent")
+        return None
+
+    def _answer_their_wyr(self, first, second):
+        """Your own would-you-rather: she picks one, never the one that hurts her or is gross."""
+        options = [o.strip(" ?.!") for o in (first, second)]
+        options = [re.sub(r"^(?:to\s+)", "", o, flags=re.IGNORECASE) for o in options]
+        bad = [bool(NO_THANKS.search(o)) for o in options]
+        if all(bad):
+            return self.say_line("wyr_their_neither", a=options[0], b=options[1])
+        pick = options[bad.index(False)] if any(bad) else random.choice(options)
+        other = options[1] if pick == options[0] else options[0]
+        return self.say_line("wyr_their_pick", pick=pick, other=other)
+
+    @staticmethod
+    def _answers_game(pending, text):
+        """Does this message contain the right answer to her quiz question / riddle?"""
+        item = pending.get("question") or pending.get("riddle")
+        return bool(item) and any(re.search(rf"\b{re.escape(a)}", text.lower()) for a in item["answers"])
+
+    def _leave_offer(self, pending, request):
+        """You said no to her game or offer and asked for something else: do that, and say
+        so in a natural way. Mid-question she also tells you the answer you'll never hear
+        otherwise ("No more quiz! It was Mars, by the way.")."""
+        game_tag = pending.get("yes") or pending["type"]
+        reply = self._decide(request)
+        if reply.intent == game_tag:                  # "nope, quiz me on science": more of the same
+            return reply
+        item = pending.get("question") or pending.get("riddle")
+        if item:
+            prefix = self.say_line("game_left", what=GAME_NAMES.get(game_tag, "games"), answer=fit_answer(item["a"]))
+        elif game_tag in GAME_NAMES:
+            prefix = self.say_line("offer_declined", what=GAME_NAMES[game_tag])
+        else:
+            prefix = self.say_line("no_but_ok")
+        rest = re.sub(r"^(?:okay|ok|sure|alright)[!,.]\s*", "", reply.text, flags=re.IGNORECASE)   # no "Okay! Okay, riddle time!"
+        reply.text = prefix + " " + rest[:1].upper() + rest[1:]
+        return reply
+
+    def _about_her_last_line(self, text):
+        """Short replies that are about what she JUST said, not new subjects."""
+        last = self.context.last_reply() or ""
+        last_intent = self.context.turns[-1][1] if self.context.turns else None
+        if THAT_MEAN.match(text):
+            if last_intent in ("joke", "laugh"):           # not "the mean is a kind of average"
+                return Reply(self.say_line("joke_explain"), "joke", 1.0, "understanding")
+            return self._run_intent("confused", text, 1.0)
+        if JOKE_FLOP.match(text) and last_intent in ("joke", "laugh"):
+            return Reply(self.say_line("joke_flopped"), "teasing", 1.0, "understanding")   # never "bad news"
+        open_question = last.rstrip().endswith("?") and not YESNO_QUESTION.search(last)
+        shy = re.search(r"\b(?:i'?m|im|i am)\s+(?:a (?:little |bit )?|kinda |kind of |so |really )?shy\b", text, re.IGNORECASE)
+        if text.strip(" .!?") and DECLINE.match(text.strip()) and ("tell me more" in last.lower() or open_question or shy):
+            return Reply(self.say_line("no_pressure") + " " + self._suggest(), "no", 1.0, "understanding")
+        return None
+
+    def _answer_her_question(self, text, intent, confidence, sure):
+        """'hell yeah' / 'nah' / 'kind of' right after her yes/no question about a topic:
+        follow up on THAT topic. A longer message ("yes, i code in python every day")
+        has its own content, so it goes the normal way."""
+        asked, self.her_question = self.her_question, None
+        if not asked or asked[1] != self.turn - 1:
+            return None
+        answer = yes_or_no(text, intent, sure)
+        if not answer or len(text.split()) > 4:
+            return None
+        noun, _, question = asked
+        if question:                          # "hell yeah" to "What do you like building?": ask again
+            if answer == "yes" and len(text.split()) <= 3:
+                question = question[0].lower() + question[1:]
+                return Reply(self.say_line("answer_yes_open", question=question), "yes", confidence, "understanding")
+            return None
+        key = "answer_yes_tech" if answer == "yes" and noun.lower() in TECH_NOUNS else "answer_" + answer
+        return Reply(self.say_line(key, noun=noun), "no" if answer == "no" else "yes", confidence, "understanding")
 
     def _event_for(self, text, happened):
         """Which event is this message about? One it names ("my exam"), or, if it's a
@@ -782,16 +1150,52 @@ class Brain:
         if not (short(said) and short(previous)) or ("?" in reply.text and not generic) or self.pending \
                 or reply.end_conversation or reply.source in ("understanding", "safety"):
             return None
+        # Not too often: a real chat had "you said you love tech..." every 3 messages.
+        # And never on top of a suggestion she just made ("Tell me about your hobbies! How was your day?")
+        if self.turn - self.context.mentions.get("bridged", -99) < config.BRIDGE_EVERY or not self.user \
+                or self.context.mentions.get("suggested_turn") == self.turn:
+            return None
         if generic:
             reply.text = re.split(r"(?<=[.!])\s", reply.text)[0]      # keep only "Totally." and bridge from there
-        if self.turn - self.context.mentions.get("bridged", -99) < 4 or not self.user:
-            return None
         self.context.mentions["bridged"] = self.turn
-        hook = Profile(self.user).callback()
+        hook = self._hook()                       # each memory of you at most once per conversation
         if hook:
             kind, value = hook
+            self.bridge_noun = value if kind == "like" else None
             return self.say_line("bridge_" + kind, value=value)
-        return random.choice(self.lines["topic_suggestions"])
+        self.bridge_noun = None
+        return self._suggest()
+
+    def _quiet(self):
+        """Topics you told her to stop asking about (this conversation, and saved for next time)."""
+        saved = self.user.get("quiet_topics", []) if self.user else []
+        return set(saved) | set(self.context.mentions.get("muted", []))
+
+    def _hook(self):
+        """Something she knows about you to bring up: never twice in one conversation,
+        never a topic you muted. (kind, value) or None."""
+        if not self.user:
+            return None
+        used = self.context.mentions.setdefault("hooks", [])
+        hook = Profile(self.user).callback(exclude=used, quiet=self._quiet())
+        if hook:
+            used.append(hook[1])
+        return hook
+
+    def _suggest(self):
+        """A new topic to try ("Want a riddle?"), never one she already suggested in this
+        conversation or one you muted. If it's a yes/no offer, a "hell yeah" next starts it."""
+        used = self.context.mentions.setdefault("suggested", [])
+        quiet = self._quiet()
+        options = [s for s in self.lines["topic_suggestions"]
+                   if s not in used and not any(q in s.lower() for q in quiet)] or self.lines["topic_suggestions"]
+        suggestion = random.choice(options)
+        used.append(suggestion)
+        self.context.mentions["suggested_turn"] = self.turn
+        game = next((tag for words, tag in SUGGESTION_STARTS if words in suggestion.lower()), None)
+        if game:
+            self.pending = {"type": "follow_up", "yes": game, "no": self.lines["suggestion_no"], "short_only": True}
+        return suggestion
 
     def _remember(self, thing):
         """'do you remember my sister / what i like / my dream?' -> look in what she
@@ -1115,6 +1519,8 @@ class Brain:
         """Handle the answer to a question Eidith asked. Returns None if the
         person just moved on to something else."""
         answer = yes_or_no(text, intent, sure)
+        if pending["type"] in ("riddle", "quiz") and understanding.talk_about(text):
+            return None                              # "no i wanna talk about geometry" is not a guess
         if pending["type"] == "riddle":             # "What has keys but can't open locks?"
             riddle = pending["riddle"]
             if GIVE_UP.search(text):
@@ -1128,13 +1534,13 @@ class Brain:
         if pending["type"] == "quiz":               # "What's the capital of Japan?"
             question, guess = pending["question"], text.lower()
             if any(re.search(rf"\b{re.escape(a)}", guess) for a in question["answers"]):
-                line = self.say_line("quiz_right", answer=question["a"])
+                line = self.say_line("quiz_right", answer=fit_answer(question["a"]))
             elif GIVE_UP.search(text):
-                line = self.say_line("quiz_give_up", answer=question["a"])
+                line = self.say_line("quiz_give_up", answer=fit_answer(question["a"]))
             elif sure and confidence >= 0.9 and intent not in QUIZ_GUESSES and looks_like_question(text):
                 return None                          # "wait, tell me a joke": they moved on
             else:
-                line = self.say_line("quiz_wrong", answer=question["a"])
+                line = self.say_line("quiz_wrong", answer=fit_answer(question["a"]))
             return Reply(self._offer_another(line, "quiz", "another_quiz"), "quiz", 1.0, "game")
 
         if pending["type"] == "would_you_rather":   # "Fly or be invisible?"
@@ -1144,7 +1550,9 @@ class Brain:
                          "would_you_rather", 1.0, "game")
 
         if pending["type"] == "follow_up":          # "Want another joke?"
-            if answer == "yes":
+            if pending.get("short_only") and len(text.split()) > 4:
+                return None     # her offer ("Want a fun fact?") doesn't own "ok the exam is done and i passed!"
+            if answer in ("yes", "partly"):           # "kinda" = sure, one more
                 return self._run_intent(pending["yes"], text, confidence, source="follow-up")
             rest = understanding.no_but(text)       # "no, tell me about the moon instead"
             if answer == "no" and rest:
@@ -1160,6 +1568,9 @@ class Brain:
                 return self._learn_from_correction(pending["text"], correction.rest)   # "i meant i'm lazy"
             if correction and correction.kind == "wrong":
                 answer = "no"                               # "that's not what i meant"
+            if answer == "partly":                          # "kind of": not sure enough to learn from
+                self.pending = {"type": "clarify", "text": pending["text"], "intent": pending["tag"]}
+                return Reply(self.say_line("confirm_partly"), "no", confidence, "learning")
             if answer == "yes":
                 self._learn_intent(pending["text"], pending["tag"])
                 reply = self._run_intent(pending["tag"], pending["text"], confidence, "learning")
@@ -1179,7 +1590,7 @@ class Brain:
                 return Reply(self.say_line("confirm_no"), "no", confidence, "learning")
 
         elif pending["type"] == "new_reply":        # "What should I say when you say 'yo'?"
-            raw = text.strip()
+            raw = (self.typed or text).strip()         # as typed, not spell-fixed
             if raw.lower().strip(" .!") in SKIP_WORDS or SKIP_START.match(raw):
                 return Reply(self.say_line("teach_skip"), "no", 1.0, "learning")
             said = corrections.SAY_PREFIX.sub("", raw).strip(" \"'")
@@ -1204,7 +1615,7 @@ class Brain:
             return reply
 
         elif pending["type"] == "article_more":     # "Want to hear more?"
-            if answer == "yes":
+            if answer in ("yes", "partly"):
                 article = pending["article"]
                 # her "about me" explanation keeps its own topic, so "tell me more" goes on with it
                 topic = "how_i_work" if article is self.explaining else "encyclopedia"
@@ -1226,7 +1637,7 @@ class Brain:
                 other.description = other.description or feeling
                 return Reply(self.say_line("assume_switch", label=other.label) + " " +
                              self.say_line("assume_" + feeling, label=other.label), "assumption", 1.0, "assumption")
-            if answer == "yes":
+            if answer in ("yes", "partly"):
                 return Reply(self.say_line("assume_right"), "assumption", 1.0, "assumption")
             if answer == "no":
                 return Reply(self.say_line("assume_wrong"), "assumption", 1.0, "assumption")
@@ -1237,12 +1648,12 @@ class Brain:
                 return self._tell_about(self.encyclopedia.about(picked), confidence)
 
         elif pending["type"] == "teach":            # "What's the answer?"
-            raw = text.strip()
+            raw = (self.typed or text).strip()         # as typed: "zorb city" must not become "zorn city"
             answer = clean(ANSWER_PREFIX.sub("", raw), max_chars=300)
             # "skip and also..." / "idk" / "no": not an answer
             if answer.lower() in SKIP_WORDS or SKIP_START.match(raw) or (NO_START.match(raw) and len(raw.split()) <= 3):
                 return Reply(self.say_line("teach_skip"), "no", confidence, "learning")
-            if YES_START.match(raw) and len(raw.split()) <= 3:     # "yes" = "yes I know it"
+            if (YES_START.match(raw) or PARTLY_START.match(raw)) and len(raw.split()) <= 3:   # "yes" = "yes I know it"
                 self.pending = pending
                 return Reply(self.say_line("teach_need_answer"), "yes", confidence, "learning")
             # A fact doesn't talk about "I" or "you" ("I'll try the new mode, don't worry"):
@@ -1301,6 +1712,8 @@ class Brain:
 
         # "tell me about saturn", "who was einstein", "what is a black hole"
         match = ABOUT.match(message)
+        if match and understanding.VAGUE.match(match.group(1).strip()):
+            match = None                    # "let's talk about something else" is not the album "Something Else"
         if match and not self.memory.knows(match.group(1).strip(" ?!.")):   # not a person she has met
             found = books.about(match.group(1), hint=text)
             if not found and re.search(r"\s(?:or|and)\s|,", match.group(1)):
@@ -1667,6 +2080,14 @@ class Brain:
             return self.say_line("name_missing")
         if self.user and name.lower() == self.user["name"].lower():
             return self.say_line("name_same")
+        # "im jack" -> "no my name is mohammed" right after meeting: she misheard. The
+        # brand-new "Jack" she just made is removed instead of staying in her memory forever.
+        if self.user and self.user.get("times_talked") == 1 and self.turn - self.session_turn <= 2:
+            self._chat_log_file().unlink(missing_ok=True)
+            self.memory.forget(self.user["name"])
+            self.user = None
+            self.start_session(name)
+            return self.say_line("name_misheard")
         # A different name means a different person is talking now
         return self.start_session(name)
 
@@ -1707,7 +2128,7 @@ class Brain:
                 parts.append(self.say_line("about_me_favorite", thing=thing, value=value))
         if "hobby" in facts:
             parts.append(self.say_line("about_me_hobby", value=facts["hobby"]))
-        profile = Profile(self.user)          # everything she learned from talking (profile.py)
+        profile = Profile(self.user)          # everything she learned from talking (user_profile.py)
         hobby = facts.get("hobby", "").lower()
         known = [k for k in profile.summary_parts()          # (not "you like chess" right after "you're into chess")
                  if not (hobby and k.startswith("you like ") and any(w in hobby for w in k[9:].split(", ")[:1]))]
@@ -1764,6 +2185,7 @@ class Brain:
         if solved is None:
             return self.say_line("math_fail")
         expression, result = solved
+        self.context.mentions["math_result"] = result      # "and divided by 5" goes on from here
         return self._pick("intent:math", self.intents[tag]["replies"], expression=expression, result=result)
 
     def _choose(self, key, items):
@@ -1891,11 +2313,13 @@ class Brain:
         return self._pick("intent:" + tag, self.intents[tag]["replies"])
 
     def _gpt_judge(self, message, reply):
-        """How well a human reply fits the message (and what she said just before it,
-        for a GPT trained with context), says Eidith's own GPT (None = no GPT)."""
+        """How well a human reply fits the message, says Eidith's own GPT (None = no GPT).
+        No 'before' line here: measured 2026-11-19 on the large GPT, a before line raised
+        EVERY score (wrong replies passing went 6/132 -> 36/132), so the pass/fail gate
+        judges the message alone. Context still helps when she writes (creative mode)."""
         if not (self.gpt and self.gpt.ready):
             return None
-        return self.gpt.judge(message, reply, self.context.last_reply())[0]
+        return self.gpt.judge(message, reply)[0]
 
     def _handle_creative(self, text, tag):
         """Creative mode: her own GPT writes a reply, word by word, to what you said
@@ -2034,12 +2458,14 @@ ANOTHER = re.compile(r"^(?:another|one more|more|next|again|keep going)(?: one| 
 
 
 def yes_or_no(text, intent, sure):
-    """Is this an answer to a yes/no question? Returns "yes", "no" or None.
-    First check how the message starts ("yes because...", "kind of yes",
+    """Is this an answer to a yes/no question? Returns "yes", "no", "partly" or None.
+    First check how the message starts ("yes because...", "kind of",
     "nah I'm good"), then fall back to what the classifier thinks."""
     start = text.strip().lower()
     if NO_START.match(start):
         return "no"
+    if PARTLY_START.match(start):
+        return "partly"
     if YES_START.match(start) or ANOTHER.match(start):     # "another one" = yes, another!
         return "yes"
     if sure and intent in ("yes", "no"):
@@ -2108,6 +2534,15 @@ NEVER_LEARN = {"goodbye", "good_night", "new_person", "crisis", "yes", "no", "ac
 NOTHING_TO_SKIP = {"skip", "pass", "next", "skip it", "never mind", "nevermind", "forget it"}
 # "just 30%?" / "only that?" about something she just said
 JUST_ECHO = re.compile(r"^(?:just|only|really|seriously)\s+([\w%. ]{1,20}?)\s*\?+$", re.IGNORECASE)
+
+
+def fit_answer(answer):
+    """A quiz/riddle answer that fits inside a sentence: 'It's {answer}!' with 'Your skin!'
+    -> 'It's your skin!', and 'Python, of course!' -> no '!.' at the end."""
+    answer = answer.strip().rstrip(".!")
+    if re.match(r"(?:Your|The|A|An|My)\b", answer):
+        answer = answer[0].lower() + answer[1:]
+    return answer
 
 # Which way an intent leans: two clauses that lean opposite ways contradict each other
 MOOD_SIGN = {"mood_bad": -1, "mood_good": 1, "good_news": 1, "insult": -1, "compliment": 1, "bored": -1,

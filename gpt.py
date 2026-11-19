@@ -97,12 +97,17 @@ if torch is not None:
             self.head.weight = self.words.weight          # same table for reading and writing words
             self.drop = nn.Dropout(dropout)
 
-        def forward(self, tokens):
+        def features(self, tokens):
+            """What the model 'understood' at every position: a vector of `size` numbers,
+            just before it turns into next-word scores. reader.py uses these to read intents."""
             positions = torch.arange(tokens.shape[1], device=tokens.device)
             x = self.drop(self.words(tokens) + self.positions(positions))
             for block in self.blocks:
                 x = block(x)
-            return self.head(self.norm(x))                 # a score for every word, at every position
+            return self.norm(x)
+
+        def forward(self, tokens):
+            return self.head(self.features(tokens))        # a score for every word, at every position
 
 
 class Eidith_GPT:

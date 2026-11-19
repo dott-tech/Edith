@@ -1,5 +1,5 @@
 """
-profile.py - getting to know you over time (a long-term companion).
+user_profile.py - getting to know you over time (a long-term companion).
 
 memory.py stores each person. This file fills in a PROFILE from every message,
 with simple rules (no guessing beyond what you actually said):
@@ -17,6 +17,7 @@ She uses it to remember you ("what do you know about me?"), to bring things back
 ("How's the oud practice going?"), and the more you talk, the better it gets.
 Everything stays on this computer, in data/memory.json. "Forget me" deletes it.
 """
+import random
 import re
 from collections import Counter
 from datetime import date
@@ -92,7 +93,10 @@ class Profile:
                 self.data["likes"].pop(thing, None)
         for match in PERSON.finditer(text):
             who, name = match.group(1).lower(), match.group(2)
-            if name.lower() not in NOT_A_NAME:
+            # "my friend ignored me" is not a friend named Ignored (real chat): a lowercase
+            # word ending like a verb is never a name
+            verb_like = name.islower() and name.endswith(("ed", "ing"))
+            if name.lower() not in NOT_A_NAME and not verb_like:
                 if self.data["people"].get(who) != name.capitalize():
                     new.append(f"your {who} {name.capitalize()}")
                 self.data["people"][who] = name.capitalize()
@@ -202,17 +206,17 @@ class Profile:
         parts += self.style_notes()
         return parts
 
-    def callback(self):
-        """Something to bring up again (a goal, a like, a person), or None."""
-        if self.data["goals"]:
-            return ("goal", self.data["goals"][-1])
-        likes = self.top("likes", 1)
-        if likes:
-            return ("like", likes[0])
-        if self.data["people"]:
-            who, name = next(iter(self.data["people"].items()))
-            return ("person", f"your {who} {name}")
-        return None
+    def callback(self, exclude=(), quiet=()):
+        """Something to bring up again (a goal, a like, a person), or None.
+        exclude: things already brought up in this conversation (never twice).
+        quiet: topics you asked her to stop asking about ("stop it with the tech questions").
+        Picks at random among your recent goals, top likes and people, so it isn't
+        always your number one like (real chat: "tech" came up every 3 messages)."""
+        options = [("goal", g) for g in self.data["goals"][-2:]] + [("like", x) for x in self.top("likes", 4)]
+        options += [("person", f"your {who} {name}") for who, name in list(self.data["people"].items())[:3]]
+        options = [(kind, value) for kind, value in options
+                   if value not in exclude and not any(q in value.lower() for q in quiet)]
+        return random.choice(options) if options else None
 
 
 def join(items):

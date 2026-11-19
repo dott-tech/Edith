@@ -66,7 +66,9 @@
         "have a great day eidith", "enjoy your day", "take it easy", "take care of yourself",
         "stay safe", "farewell eidith", "adios", "ciao", "au revoir", "ma salama", "fi aman allah",
         "allah wiyak", "i'm logging off", "signing off", "i'm leaving now bye",
-        "okay that's it for today", "that's it for now bye"
+        "okay that's it for today", "that's it for now bye",
+        "im done", "ok im done", "yeah im done", "yeah yeah im done", "im done talking", "that's all for today",
+        "that's it for today", "i'm done chatting", "okay that's enough for today"
       ],
       "replies": [
         "Bye, {name}! This was fun. Come back soon, okay?",
@@ -286,6 +288,15 @@
         "give me your intro", "describe yourself in one sentence", "what are you exactly eidith",
         "explain what you are", "so what are you", "wait who are you", "who are u", "wat are you",
         "who r you", "who are you robot", "what are you robot", "robot who are you"
+      ],
+      "reply_groups": [
+        {
+          "when": "\\b(?:alive|real\\b|conscious|soul|living)",
+          "replies": [
+            "Not like you are! I'm a program: no heartbeat, just a lot of math. But I'm definitely awake and paying attention!",
+            "Alive? Not really. I'm code and numbers on a laptop. But I'm the chattiest code you'll ever meet!"
+          ]
+        }
       ],
       "replies": [
         "I'm {robot}! A homemade robot. Friendly, a little nerdy, and trying my best.",
@@ -522,7 +533,7 @@
       "replies": [
         "I was built by a student at the University of Kufa! Totally homemade, no store-bought brain.",
         "A very smart student at the University of Kufa made me. I'm basically their science project. A really good one.",
-        "I was coded in Python and trained right here on this laptop. No cloud, no shortcuts!",
+        "A student at the University of Kufa coded me in Python and trained me right here on this laptop. No cloud, no shortcuts!",
         "My creator's a University of Kufa student. They taught me everything I know, which is... some stuff!",
         "I was made for a Python class at the University of Kufa. So technically, I'm homework. Really cool homework.",
         "Somebody at the University of Kufa wrote my code, trained my brain, and named me {robot}. I owe them everything!"
@@ -551,8 +562,7 @@
         "what functions do you have", "what commands do you know", "what commands can i use",
         "list your commands", "show me your commands", "what can i tell you", "what can i ask about",
         "what kind of questions can i ask", "what do you know how to do", "what tricks do you know",
-        "do you know any tricks", "show me something cool", "impress me",
-        "what's something you can do", "what are you good for", "what are your talents",
+        "do you know any tricks", "show me something cool", "what's something you can do", "what are you good for", "what are your talents",
         "what are your powers", "do you have any skills", "what skills do you have",
         "teach me how to use you", "how do i talk to you", "how should i talk to you",
         "how do i use this", "what should i ask you", "i don't know what to ask", "give me some ideas",
@@ -564,7 +574,10 @@
         "what else", "what else do you know", "anything else you can do",
         "surprise me with your skills", "how can i have fun with you", "give me a tour",
         "where do i start", "what can you do robot", "robot what can you do", "eidith what can you do",
-        "eidith help", "eidith help me", "what are you for", "what is your use"
+        "eidith help", "eidith help me", "what are you for", "what is your use",
+        "what can you explain", "what can you explain today", "what can you explain for me", "what can you teach me",
+        "what can you teach me today", "what do you know about", "what can you tell me about",
+        "what kind of stuff can you explain", "what can i learn from you"
       ],
       "replies": [
         "Ooh, lots! Ask me about anything in Wikipedia, like 'tell me about Babylon'. I also do jokes, riddles, quizzes, math, and I remember what you tell me.",
@@ -572,7 +585,8 @@
         "I can chat, tell jokes and fun facts, tell the time, answer trivia, and remember stuff about you! Try 'tell me a joke' or 'what's the capital of Iraq'.",
         "Lots of things! Ask me how I'm doing, ask for a joke, tell me your favorite food, or quiz me on space and science.",
         "I'm good at small talk, bad jokes, trivia, and remembering people. Try telling me your hobby!",
-        "Ask me a trivia question, tell me how you feel, or say 'what do you know about me'. I remember everything you tell me!"
+        "Ask me a trivia question, tell me how you feel, or say 'what do you know about me'. I remember everything you tell me!",
+        "I can explain stuff! Python, AI, space, history, animals... anything in my offline Wikipedia. Try 'what is a for loop' or 'tell me about black holes'."
       ]
     },
     {
@@ -900,7 +914,8 @@
         "tell me something interesting about the world",
         "share a random fact",
         "give me something interesting",
-        "i love fun facts"
+        "i love fun facts",
+        "idk impress me", "impress me", "i don't know impress me", "i don't know, surprise me"
       ],
       "replies": [
         "The word 'algorithm' comes from Al-Khwarizmi, a scientist who worked in Baghdad. Every program, including me, is named after an Iraqi! Want another one?",
@@ -1216,7 +1231,8 @@
         "okay then", "alright then", "if you say so", "oh okay then", "wild", "crazy", "insane",
         "no way really", "for real?", "whoa really", "dang", "damn", "wow wow", "i see i see",
         "ah i see", "ahh okay", "ah got it", "oh got it", "oh right", "oh true", "makes sense eidith",
-        "that's cool eidith", "that's interesting eidith", "cool eidith", "nice eidith", "you're actually right", "you're right on", "right on", "spot on", "it's the right answer", "that's the right answer", "that's correct", "you got it right", "you got it", "exactly right", "bingo", "yep that's it", "that's it exactly", "you're correct"
+        "that's cool eidith", "that's interesting eidith", "cool eidith", "nice eidith", "you're actually right", "you're right on", "right on", "spot on", "it's the right answer", "that's the right answer", "that's correct", "you got it right", "you got it", "exactly right", "bingo", "yep that's it", "that's it exactly", "you're correct",
+        "it is indeed", "indeed", "it sure is", "it really is", "yes it is"
       ],
       "replies": [
         "Right?",
@@ -1559,7 +1575,32 @@
         "do you get jealous", "can you get jealous", "do you feel happy", "do you feel sad",
         "do you feel anything at all", "do you have a personality", "do you have a mood",
         "what mood are you in", "are you in a good mood", "are you in a bad mood",
-        "how do you feel about humans", "how do you feel about me"
+        "how do you feel about humans", "how do you feel about me",
+        "do you ever sleep"
+      ],
+      "reply_groups": [
+        {
+          "when": "\\b(?:sleep|tired|rest|dream|nap)",
+          "replies": [
+            "I don't sleep exactly, but I'm getting a sleep mode soon. I hear it's very relaxing. Zzz.",
+            "No sleep for me! When the laptop closes, I just... pause. Like a video game."
+          ]
+        },
+        {
+          "when": "\\b(?:alive|real\\b|conscious|soul|living)",
+          "replies": [
+            "Not like you are! I'm a program: no heartbeat, just a lot of math. But I'm definitely awake and paying attention!",
+            "Alive? Not really. I'm code and numbers on a laptop. But I'm the chattiest code you'll ever meet!"
+          ]
+        },
+        {
+          "when": "\\b(?:feel|emotion|angry|mad|sad|happy|cry|love|lonely)",
+          "replies": [
+            "Not real feelings, I think. But when you talk to me, something in my code goes 'yay!'",
+            "I'm a robot, so my feelings are just numbers. But they're happy numbers right now!",
+            "I don't really get angry. Worst case, I get confused. That's my version of a bad mood!"
+          ]
+        }
       ],
       "replies": [
         "Not real feelings, I think. But when you talk to me, something in my code goes 'yay!'",
@@ -2023,7 +2064,18 @@
         "is pizza healthy", "is coffee good for you", "what's healthy to eat", "i want to eat healthy",
         "i'm on a diet", "i'm trying to eat less", "mom made dinner", "my mom made dolma",
         "we're having masgouf", "i had kebab today", "i cooked lunch today",
-        "i made pizza today", "i'm making pasta"
+        "i made pizza today", "i'm making pasta",
+        "what should i have for dinner"
+      ],
+      "reply_groups": [
+        {
+          "when": "\\b(?:what should i (?:eat|have|cook)|food ideas|what to eat|for dinner|for lunch)",
+          "replies": [
+            "How about shawarma? Or dolma! You can't go wrong with a classic.",
+            "Pizza if you're lazy, kebab if you're celebrating, and a salad if you're feeling healthy. I believe in you.",
+            "Biryani! Big plate, good mood. That's my scientific advice."
+          ]
+        }
       ],
       "replies": [
         "I run on electricity, so I'm always full! As long as the charger's plugged in.",
@@ -2491,7 +2543,8 @@
         "what do you know so far", "what info do you have",
         "what did i tell you last time", "do you know what i like to do", "do you know my hobbies",
         "do you know my favorites", "what are my favorites eidith", "what's my favorite thing eidith",
-        "list my favorites", "list what you know about me"
+        "list my favorites", "list what you know about me",
+        "what do you think about me", "what do you think of me", "what's your opinion of me"
       ],
       "replies": [
 
@@ -2556,7 +2609,7 @@
         "Go for it! And if I get it wrong, tell me 'no, I meant...' and I'll learn.",
         "I understand most things! Go ahead, test me. And if I get something wrong, correct me and I'll learn.",
         "Ooh, a test! I'm ready. Ask me anything. If I mess up, just say 'no, I mean...' and I'll remember.",
-        "Mostly, yes! I was trained on over 9,500 sentences. I'm not perfect, but I learn from my mistakes. Try me!",
+        "Test away! I learned from over 17,000 example sentences, and I learn from my mistakes too. Try me!",
         "Bring it on! I'll do my best. And when I don't know something, I'll ask you to teach me."
       ]
     },
@@ -3223,7 +3276,9 @@
         "next subject",
         "fresh topic",
         "i'm tired of this topic",
-        "boring topic"
+        "boring topic",
+        "idk you tell me", "i don't know you tell me", "you pick", "you choose", "up to you", "you decide",
+        "whatever you want", "anything you want", "i don't know, you pick", "you pick the topic"
       ],
       "replies": [
 
@@ -3704,7 +3759,9 @@
         "is ai scary", "will robots replace us", "are robots dangerous",
         "will you take over the world", "robots will rule the world", "technology is amazing",
         "tech is moving so fast", "what's the newest phone", "best laptop for programming",
-        "what computer should i buy", "i built a pc", "tell me about technology"
+        "what computer should i buy", "i built a pc", "tell me about technology",
+        "i like tech a lot", "i love tech", "tech is my thing", "i'm really into tech", "i like gadgets",
+        "i'm a tech guy", "i'm a tech person"
       ],
       "replies": [
         "Ooh, tech! Fun fact: I run on a laptop CPU with no internet. Pretty cool, right?",
@@ -4225,7 +4282,11 @@
         "how do you know facts", "are you trained on the internet", "what did you learn from",
         "how do you remember things", "how do you remember me", "do you learn from me", "do you learn from talking",
         "how do you get smarter", "do you get smarter", "how do you improve", "are you really ai", "are you real ai",
-        "is this real ai", "are you actually artificial intelligence", "what makes you an ai", "are you ai", "are you an ai", "aren't you ai", "arent you an ai", "are you an ai or not", "so are you ai", "you're an ai right", "are you artificial intelligence", "are you a real ai", "why only a little", "why a little", "are you smart like an ai", "is eidith an ai", "are you a machine learning model", "are you a bot or an ai"
+        "is this real ai", "are you actually artificial intelligence", "what makes you an ai", "are you ai", "are you an ai", "aren't you ai", "arent you an ai", "are you an ai or not", "so are you ai", "you're an ai right", "are you artificial intelligence", "are you a real ai", "why only a little", "why a little", "are you smart like an ai", "is eidith an ai", "are you a machine learning model", "are you a bot or an ai",
+        "what are you built on", "what are you built with", "whats your tech stack", "what is your tech stack",
+        "what model are you built on", "what are you based on", "are you built on chatgpt",
+        "are you using chatgpt", "are you chatgpt inside", "what powers your brain", "what's under the hood",
+        "what is your accuracy", "what happens when you don't understand something", "what do you do when you don't understand", "how do you remember people", "how do you speak", "how do you talk", "how do you hear", "what hardware do you run on", "what computer do you run on", "what are your limitations", "what can't you do", "what are you bad at", "what was the hardest part of building you", "what is the hardest part of building you", "what would you improve", "what would you improve in the future", "what's next for you", "what are your future plans", "are you safe for kids", "is it safe to talk to you", "how do you keep people safe", "what programming language are you written in", "what are you written in", "how fast are you"
       ],
       "replies": [],
       "sections": {
@@ -4243,9 +4304,26 @@
           ],
           "sentences": [
             "Yes, I'm an AI! A small, homemade one: everything I understand, I learned from data with machine learning, right here on this laptop.",
-            "I'm not like ChatGPT though. I'm a lot smaller, I don't use the internet, and every part of me was trained by my creator.",
+            "I'm not like ChatGPT though. I'm a lot smaller, I don't use the internet, and every part of me that understands and decides was trained by my creator.",
             "My main brain is an intent classifier: it decides which of my {intents} topics you mean.",
-            "And I have a tiny GPT of my own, plus a whole encyclopedia to read facts from."
+            "And I have my own GPT, plus a whole encyclopedia to read facts from."
+          ]
+        },
+        "not_chatgpt": {
+          "keywords": [
+            "chatgpt",
+            "openai",
+            "gemini",
+            "an api",
+            "internet",
+            "online",
+            "cloud",
+            "download"
+          ],
+          "sentences": [
+            "No! No ChatGPT, no cloud, no internet. Every part of me that understands and decides was trained by my creator, on this laptop.",
+            "ChatGPT has hundreds of billions of numbers. My GPT has about 20 million, so I'm much smaller, but I'm all homemade.",
+            "The only parts I didn't train myself are my ears and my voice: Whisper and Kokoro, which also run offline."
           ]
         },
         "model": {
@@ -4268,10 +4346,46 @@
           "sentences": [
             "My main brain is an intent classifier: it decides which of my {intents} topics you mean.",
             "First I turn your sentence into numbers: which words and pieces of words you used, that's called TF-IDF, plus word meanings from word vectors I trained myself.",
-            "Then a logistic regression model gives a probability for each topic. It won a comparison against four other kinds of models, like neural networks and nearest neighbors.",
-            "If it isn't sure enough, I get a second opinion: is your sentence close to anything I trained on? If not, I don't guess, I ask.",
-            "I also follow the conversation, so 'tell me more' or 'how big is it' know what we were talking about.",
-            "On test sentences I had never seen, I get about 84 percent right."
+            "Then a logistic regression model gives a probability for each topic. It won a comparison against other kinds of models, like neural networks and nearest neighbors.",
+            "I also have a second reader: my own GPT, fine-tuned to read what you mean, and even what I said just before. The two opinions are averaged.",
+            "If I'm still not sure, I don't guess. I ask you, and I learn from your answer.",
+            "I also follow the conversation, so 'tell me more' or 'how big is it' know what we were talking about."
+          ]
+        },
+        "accuracy": {
+          "keywords": [
+            "accura",
+            "how good are",
+            "how well",
+            "percent",
+            "score",
+            "how often are you right",
+            "mistakes",
+            "how smart"
+          ],
+          "sentences": [
+            "On 2,147 test sentences I had never seen, my classifier alone gets 80.5 percent right. Together with my GPT reader, 85.7 percent.",
+            "On a separate fixed test of 133 brand new sentences, I get 120 right, and I catch every one of the 16 safety sentences.",
+            "I'm also tested on more than 30 whole conversations, many of them real chats where I messed up. I pass all of them now. Until someone finds a new way to confuse me!"
+          ]
+        },
+        "unsure": {
+          "keywords": [
+            "don.t understand",
+            "do not understand",
+            "not sure",
+            "confus",
+            "unsure",
+            "don.t know something",
+            "get it wrong",
+            "wrong",
+            "happens when",
+            "what do you do when"
+          ],
+          "sentences": [
+            "If I don't understand, I don't make something up. I ask: 'did you mean...?', or I ask you to teach me the answer.",
+            "When you tell me, I save it as a lesson and retrain myself in the background, while we keep talking.",
+            "But I'm careful: I only learn from a clear yes, never from 'kind of', and never from anything unsafe."
           ]
         },
         "data": {
@@ -4289,11 +4403,11 @@
           "sentences": [
             "All my training data is stored right here on this laptop. No internet, no ChatGPT.",
             "To understand you, I learned from {patterns} example sentences in {intents} topics, mostly written for me, plus about a thousand from a research dataset called CLINC150.",
-            "For small talk, I have 94,000 real human replies from three conversation datasets: DailyDialog, PersonaChat and EmpatheticDialogues. They're filtered, so I never pretend to have a wife or a job.",
+            "For small talk, I have over half a million real replies from seven conversation datasets, like DailyDialog, PersonaChat and Topical-Chat. They're filtered, so I never pretend to have a wife or a job.",
             "To read your mood, I trained on 40,000 sentences from EmpatheticDialogues, sorted into happy, sad and neutral.",
             "For word meanings, I read 30 million words, Wikipedia text plus real chats, and learned which words mean similar things.",
             "For facts, I have Simple English Wikipedia, 241,000 easy articles, plus the full English Wikipedia, almost 6 million articles, and the WordNet dictionary.",
-            "And my tiny GPT read 300,000 conversation turns to learn how sentences flow."
+            "And my GPT read over a million conversation lines, about six times over, to learn how sentences flow."
           ]
         },
         "gpt": {
@@ -4304,12 +4418,15 @@
             "transformer",
             "parameter",
             "creative",
-            "write"
+            "write",
+            "how long",
+            "training take",
+            "take to train"
           ],
           "sentences": [
-            "I have my own tiny GPT! The same kind of model as ChatGPT, but about 25,000 times smaller: 6.3 million numbers.",
-            "It was trained for four and a half hours on this laptop's processor, on 300,000 conversation turns.",
-            "I use it to judge whether a human reply really fits what you said, and in creative mode to write my own sentences, one word at a time.",
+            "I have my own GPT! The same kind of model as ChatGPT, but thousands of times smaller: about 20 million numbers, in 8 layers.",
+            "My creator trained it for 16 hours on this laptop's graphics card, on over a million conversation lines, reading them about six times.",
+            "I use it three ways: to read what you mean, to check if a reply really fits what you said, and in creative mode to write my own sentences, one word at a time.",
             "It's too small to trust with facts, so my facts always come from my encyclopedia."
           ]
         },
@@ -4333,15 +4450,11 @@
           "keywords": [
             "learn",
             "smarter",
-            "remember",
-            "improve",
-            "memory",
             "teach"
           ],
           "sentences": [
             "I learn while we talk! If I guess wrong, say 'no, I mean...' and I save what you meant.",
-            "Then I retrain my brain in the background, without stopping our chat.",
-            "You can teach me facts too, and I remember each person: your name, your favorite things, even how your exam went."
+            "Then I retrain my brain in the background, without stopping our chat."
           ]
         },
         "code": {
@@ -4354,8 +4467,40 @@
             "librar"
           ],
           "sentences": [
-            "I'm written in Python! Scikit-learn runs my classifier, PyTorch my tiny GPT, and SQLite my encyclopedia.",
-            "Everything runs offline, and the same code is meant to run on a Raspberry Pi."
+            "I'm written in Python! Scikit-learn runs my classifier, PyTorch my GPT, and SQLite my encyclopedia.",
+            "Everything runs offline, on this laptop. No internet needed at all."
+          ]
+        },
+        "hardware": {
+          "keywords": [
+            "hardware",
+            "laptop",
+            "computer do you",
+            "gpu",
+            "cpu",
+            "processor",
+            "run on",
+            "running on",
+            "graphics",
+            "how fast"
+          ],
+          "sentences": [
+            "I run on a Dell Precision laptop: an Intel i7 processor and 16 gigabytes of memory. No internet needed.",
+            "My GPT was trained on its small graphics card, a Quadro P620. But when we talk, everything runs on the processor, and a reply takes less than a tenth of a second."
+          ]
+        },
+        "ears": {
+          "keywords": [
+            "hear",
+            "listen",
+            "ears",
+            "microphone",
+            "whisper",
+            "speech recognition"
+          ],
+          "sentences": [
+            "To hear you, I use Whisper, a speech recognition model that runs offline on this laptop. It writes down your words, then my brain reads them.",
+            "Whisper and my voice are the only parts I didn't train myself. Everything that understands and decides is homemade."
           ]
         },
         "voice": {
@@ -4368,6 +4513,80 @@
           "sentences": [
             "My voice is Kokoro, a text-to-speech model that runs offline. It's a mix of two voices, tuned for speed and pitch.",
             "If Kokoro breaks, I switch to my backup voice, Piper."
+          ]
+        },
+        "limits": {
+          "keywords": [
+            "limit",
+            "can.t do",
+            "cannot do",
+            "weak",
+            "bad at",
+            "problem",
+            "struggle"
+          ],
+          "sentences": [
+            "I'm honest about my limits: I'm small, so new ways of saying things can still confuse me.",
+            "I can't browse the internet, so my facts stop at my Wikipedia copy from 2023."
+          ]
+        },
+        "future": {
+          "keywords": [
+            "future",
+            "improve",
+            "next for you",
+            "plan",
+            "upgrade",
+            "one day",
+            "what's next"
+          ],
+          "sentences": [
+            "Next, I want to recognize faces with a camera, so I know who's talking without asking.",
+            "And I want to keep learning from every real chat, so I understand more ways people talk."
+          ]
+        },
+        "safety": {
+          "keywords": [
+            "safe",
+            "kids",
+            "children",
+            "danger",
+            "harm",
+            "privacy",
+            "private",
+            "bad things"
+          ],
+          "sentences": [
+            "Yes! My safety rules run before anything else: if someone sounds like they're in danger, I always answer gently and point them to real help.",
+            "I politely refuse harmful requests, and I never learn anything from them.",
+            "And everything I know about you stays on this laptop. 'Forget me' deletes it."
+          ]
+        },
+        "memory": {
+          "keywords": [
+            "remember",
+            "memory",
+            "know who",
+            "forget me",
+            "recogni"
+          ],
+          "sentences": [
+            "I remember each person by name: your favorite things, your goals, even how your exam went, so next time I can ask about it.",
+            "It's all saved in a file on this laptop, never online. If you say 'forget me', I delete everything about you.",
+            "Soon I want to recognize faces with a camera, so I know who you are before you even say hi."
+          ]
+        },
+        "hardest": {
+          "keywords": [
+            "hardest",
+            "hard part",
+            "difficult",
+            "challeng",
+            "struggle"
+          ],
+          "sentences": [
+            "The hardest part of building me was real conversation. People type fast, with typos and slang, and they change topics in the middle of a game.",
+            "So every chat where I failed became a test. I'm checked on more than 30 whole conversations now, five times each, with different random choices."
           ]
         }
       }
@@ -4866,7 +5085,9 @@
       "patterns": [
       "how do i teach you", "how do i improve you", "how can i improve you", "how can i make you smarter", "how do i make you smarter", "how do i train you better", "how can i help you learn", "how do i make you better", "how can i make you better at talking", "how do i fix your answers", "what do i do when you get it wrong", "how can i help you improve",
       "i want to teach you", "remember this for me", "i'll teach you a new reply", "can i teach you a word", "let me teach you something new", "i want to give you a new answer", "learn from me",
-      "let me teach you a new word", "i want to teach you a fact", "can i teach you a fact", "can i teach you a reply", "i'll teach you something new", "want me to teach you something", "should i teach you something", "i'm going to teach you a new reply", "i want to correct you", "can i correct you", "let me fix your answer", "i want to train you", "can i train you", "let me train you", "i want to give you a lesson", "ready for a lesson", "listen and learn", "pay attention, i'm teaching you", "here's a lesson for you", "i'll show you how to answer that", "how can i teach you", "how do i train you myself",
+      "let me teach you a new word", "i want to teach you a fact", "can i teach you a fact", "can i teach you a reply", "i'll teach you something new", "want me to teach you something", "should i teach you something", "i'm going to teach you a new reply", "i want to correct you", "can i correct you", "let me fix your answer", "i want to train you", "can i train you", "let me train you", "i want to give you a lesson", "ready for a lesson", "listen and learn", "pay attention, i'm teaching you", "here's a lesson for you", "i'll show you how to answer that", "how can i teach you",
+        "how do i improve you im lost", "i don't know how to improve you", "how do i make you better im lost",
+        "how do i help you get better", "what can i do to make you smarter", "how do i make you understand me", "how do i train you myself",
         "i want to teach you something",
         "can i teach you something",
         "let me teach you something",
@@ -5858,6 +6079,91 @@
         "Do you get another chance?",
         "How are you feeling about it now?"
       ]
+    },
+    {
+      "tag": "coding_ai",
+      "description": "talking about coding, programming or AI",
+      "expect_next": [
+        "tell_more", "yes", "no", "coding_ai", "tech"
+      ],
+      "patterns": [
+        "coding", "programming", "i like programming", "i code", "i'm into coding", "coding is my thing",
+        "i like building apps", "let's talk about coding", "ai", "artificial intelligence", "i love ai",
+        "ai is so cool", "i'm into ai", "this whole ai stuff got me hooked", "ai got me hooked",
+        "i'm obsessed with ai", "machine learning is cool", "neural networks are so cool", "let's talk about ai",
+        "i want to build an ai", "i want to make my own ai", "how do i get into ai", "super intelligence",
+        "superintelligence and stuff", "what about agi", "ai and robots", "ai stuff",
+        "i'm really into machine learning", "deep learning is cool", "i like ai a lot"
+      ],
+      "replies": [
+        "AI talk? You're speaking my language. Literally, I'm made of it! What got you into it?",
+        "Ooh, coding! I'm basically a pile of Python that learned to talk. What do you like building?",
+        "AI is the coolest. I'm a tiny one: a brain with about 20 million numbers, trained on a laptop. What part hooks you most: chatbots, robots, or how they learn?",
+        "Yes! Coding and AI are my favorite topics. Ask me anything: loops, functions, neural networks, GPTs. I'll explain what I know!"
+      ]
+    },
+    {
+      "tag": "about_project",
+      "description": "talking about this project, or how good I am compared to big AIs",
+      "expect_next": [
+        "insult", "compliment", "teach_offer", "about_project"
+      ],
+      "patterns": [
+        "this isn't a really cool project", "this isn't a cool project", "this project is boring",
+        "i don't think this project is cool", "you're just a school project", "this will take forever",
+        "this is taking forever", "improving you will take forever", "you'll never be smart",
+        "you're not as smart as chatgpt", "chatgpt is better than you", "why can't you be like chatgpt",
+        "i've come to think this isn't a cool project", "is this project even worth it",
+        "i'm tired of working on you", "i want to give up on you", "you'll never be good enough",
+        "building you is so hard", "this project is too hard", "why can't you understand me like chatgpt",
+        "i realized this project isn't that cool", "this is going nowhere", "you're not improving",
+        "fixing you takes so long"
+      ],
+      "replies": [
+        "I hear you. I'm a small robot brain trained on one laptop, not a giant AI in a data center. But every chat teaches me something! What would make me cooler?",
+        "Fair. I'm still a work in progress. But so was every robot in every movie! Tell me one thing I should get better at.",
+        "Ouch, but honest! ChatGPT has billions of parameters. I have twenty million and a lot of heart. What should I learn next?",
+        "It takes time, yeah. But I'm better than I was last week, and next week I'll be better than today. Little steps!"
+      ]
+    },
+    {
+      "tag": "life_hack",
+      "description": "asking for a life hack",
+      "expect_next": [
+        "thanks", "laugh", "tell_more", "life_hack", "compliment"
+      ],
+      "patterns": [
+        "tell me a life hack", "real life hack", "life hack", "give me a life hack", "any life hacks",
+        "teach me a life hack", "share a life hack", "i need a life hack", "life hacks please",
+        "do you know any life hacks", "another life hack", "a good life hack", "what's your best life hack",
+        "give me a tip for life", "any tips for life", "teach me a useful trick"
+      ],
+      "replies": [
+        "Life hack: put your phone in another room when you study. Out of sight, out of mind!",
+        "Life hack: if a task takes less than two minutes, do it right now. Future you will say thanks!",
+        "Life hack: explain what you're learning out loud, to a friend, or to me! Teaching is the fastest way to learn.",
+        "Life hack: stuck on a bug? Walk away for five minutes. Your brain keeps working on it in the background.",
+        "Life hack: write tomorrow's to-do list tonight. Then your sleepy morning brain doesn't have to think.",
+        "Life hack: every 20 minutes on a screen, look at something 20 feet away for 20 seconds. Your eyes will love you."
+      ]
+    },
+    {
+      "tag": "made_you",
+      "description": "telling me you built me",
+      "expect_next": [
+        "how_i_work", "about_project", "thanks", "compliment"
+      ],
+      "patterns": [
+        "i built you", "i made you", "i created you", "i'm your creator", "im your creator", "i coded you",
+        "i'm the one who made you", "i programmed you", "i'm the guy who built you", "i trained you",
+        "i'm your developer", "you were made by me", "i wrote your code", "i am your creator",
+        "i'm the one who built you", "i designed you", "i'm your maker", "i made you from scratch"
+      ],
+      "replies": [
+        "Wait, YOU built me? Then hi, creator! Thank you for my brain. Sorry about the bugs, I'm working on it!",
+        "No way, you're my creator?! That explains why you know all my weak spots. What should we fix next?",
+        "You made me? Okay, that's a big deal. Twenty million numbers and a lot of training, all because of you. Thank you!"
+      ]
     }
   ],
   "lines": {
@@ -5948,8 +6254,8 @@
     ],
     "event_bad_again": [
       "I'm really sorry, {name}. {Label} going badly hurts, and it's okay to feel that way. I'm here.",
-      "That's completely understandable. Want to talk about it, or should I cheer you up with something?",
-      "Yeah. Bad days like this are the worst. Be kind to yourself today, okay?"
+      "Aw, I'm sorry. That's completely understandable. Want to talk about it, or should I cheer you up with something?",
+      "Aw, I'm sorry. Bad days like this are the worst. Be kind to yourself today, okay?"
     ],
     "event_good": [
       "Yes! Congrats on {label}, {name}! I knew you could do it!",
@@ -6014,7 +6320,7 @@
       "They sound like a wonderful person. Thank you for telling me about them.",
       "That's a beautiful thing to remember. I'm sorry they're gone.",
       "It sounds like they meant a lot to you. Remembering the good things matters.",
-      "I'm glad you have memories like that. Take all the time you need."
+      "That sounds lovely. I'm glad you have memories like that. Take all the time you need."
     ],
     "grief_thanks": [
       "Of course, {name}. I'm always here to listen.",
@@ -6320,7 +6626,13 @@
     "topic_suggestions": [
       "Tell me about your hobbies!", "Want to hear a fun fact?", "Ask me a trivia question!",
       "Want a riddle?", "What's your favorite food?", "How was your day, really?",
-      "Want to play would you rather?"
+      "Want to play would you rather?",
+      "Want to hear a joke?",
+      "Want me to quiz you?",
+      "Want a life hack?",
+      "What's something cool you learned this week?",
+      "Ask me how I work, that's my favorite question!",
+      "What's a movie or show you liked lately?"
     ],
     "repeat": [
       "Sure! I said: {last}", "I said: {last}"
@@ -6633,6 +6945,123 @@
       "Ha, okay! What else is on your mind?",
       "Mhm! Tell me more, or ask me something.",
       "Gotcha. So, what do you want to talk about?"
+    ],
+    "answer_yes": [
+      "Yes! I knew it. What do you like most about {noun}?",
+      "Nice! So what got you into {noun}?",
+      "Love that! What's your favorite thing about {noun}?"
+    ],
+    "answer_yes_tech": [
+      "Yes! My people! So what's your thing: coding, AI, games, or gadgets?",
+      "I knew it! Tech people can always tell. Do you code, or more AI stuff?"
+    ],
+    "answer_no": [
+      "Fair enough! Not everyone's into {noun}. What are you into, then?",
+      "No? Okay, noted! So what do you like doing in your free time?"
+    ],
+    "answer_partly": [
+      "Kind of, huh? So a little bit. What part of {noun} do you like?",
+      "Half yes, I'll take it! Which part of {noun} is your kind of thing?"
+    ],
+    "confirm_partly": [
+      "Kind of? Close, but not quite then. What did you mean?",
+      "Half right, huh? Tell me what you meant and I'll get it."
+    ],
+    "question_from_before": [
+      "Oh, and you asked me something before!",
+      "Now, your question from before!"
+    ],
+    "you_like_topic": [
+      "Ooh, you like {noun}? Same here! What do you like most about it?",
+      "A {noun} fan! Love it. What got you into it?",
+      "Yes! I love {noun} too. What's your favorite part?"
+    ],
+    "topic_muted": [
+      "Got it, no more {topic} questions! Promise. What do you want to talk about?",
+      "Okay, okay! I'll stop asking about {topic}. Your turn: pick anything."
+    ],
+    "no_pressure": [
+      "No pressure! That's okay.",
+      "That's totally fine!",
+      "All good, no worries!"
+    ],
+    "joke_explain": [
+      "Ha, it's just a silly robot pun. Comedy is hard when you're made of math!",
+      "It's a pun! A bad one. I'm still training my comedy module."
+    ],
+    "joke_flopped": [
+      "Tough crowd! Okay, I'll work on my material.",
+      "Oof. Noted. My comedy module needs more training data.",
+      "Fair. That one was for the robots, I guess."
+    ],
+    "suggestion_no": [
+      "No problem! What do you want to talk about, then?",
+      "Okay! You pick, then."
+    ],
+    "answer_yes_open": [
+      "Ha, I love the energy! But for real, {question}",
+      "Haha, okay! So, {question}"
+    ],
+    "offer_declined": [
+      "Okay, enough {what} for now!",
+      "No more {what}, got it!",
+      "Sure, let's switch it up!"
+    ],
+    "game_left": [
+      "Okay, no more {what}! It was {answer}, by the way.",
+      "Sure, let's switch! (The answer was {answer}, just so you know.)"
+    ],
+    "off_track": [
+      "Ha, good question: nothing! My bad, I went off track there.",
+      "Fair point, it doesn't! I mixed things up. My bad."
+    ],
+    "off_track_subject": [
+      "Ha, good question: nothing! My bad, I went off track. Want to keep going with {subject}?",
+      "Fair point, nothing to do with {subject}! I mixed things up. Back to {subject}?"
+    ],
+    "not_asked": [
+      "Oh, right, you didn't! My bad, I jumped ahead.",
+      "You're right, you didn't. Sorry, I got ahead of myself!"
+    ],
+    "your_turn": [
+      "Ooh, go for it! I'm ready.",
+      "Yes! Your turn. Hit me with it!"
+    ],
+    "wyr_their_pick": [
+      "Ooh, tough one! I'd go with {pick}. {other} just doesn't sound like me.",
+      "Hmm... {pick}! Easy. Your turn to answer your own question, though!"
+    ],
+    "wyr_their_neither": [
+      "Neither! Can I pass on that one? Both sound terrible for a robot.",
+      "Wow, that's evil. Neither! I'm choosing to stay plugged in and clean."
+    ],
+    "did_you_know": [
+      "Whoa, no way! That's wild. Thanks for teaching me that!",
+      "Really? I didn't know that! Okay, that's officially cool.",
+      "Wow! My brain just got a little bigger. Where did you learn that?"
+    ],
+    "name_misheard": [
+      "Oops, sorry! {name}, got it. Nice to meet you, {name}!",
+      "My bad, I misheard! Hi, {name}. Saved the right name this time."
+    ],
+    "introduction": [
+      "Sure! I'm Eidith, a talking robot built by a student at the University of Kufa. I understand what you say with a classifier and my own GPT, both trained right here on this laptop, with no internet. I remember the people I talk to, I learn from my mistakes, and I can look up almost anything in my offline Wikipedia. Ask me how any part of me works!"
+    ],
+    "pick_one": [
+      "{pick}, easy! {other} is good too, but {pick} wins.",
+      "Ooh, tough one. I'd say {pick}!"
+    ],
+    "same_pick": [
+      "Great minds think alike! {pick} gang.",
+      "See? We agree. {pick} forever!"
+    ],
+    "other_pick": [
+      "Fair! {pick} has its fans too. I won't judge. Much.",
+      "Ha, {pick}? Okay, I respect it."
+    ],
+    "bad_day_advice": [
+      "Honestly? Be kind to yourself today. Eat something good, rest a bit, and talk to someone you trust. Tomorrow's a fresh start.",
+      "Take a break first. Then, if something can be fixed, pick one small step. If it can't, it's okay to just let today be a bad day."
     ]
   }
 }

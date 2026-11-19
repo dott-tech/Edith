@@ -31,6 +31,7 @@ for name in ("MEMORY_FILE", "LEARNED_FILE", "TAUGHT_KNOWLEDGE_FILE", "UNKNOWN_LO
     if real.exists():
         shutil.copy(real, SANDBOX / real.name)
     setattr(config, name, SANDBOX / real.name)
+config.CHAT_LOG_DIR = SANDBOX / "chat_logs"                       # never the real chat logs
 
 import learner                                                     # noqa: E402
 learner.Learner.retrain_in_background = lambda self: None          # never retrain in a test

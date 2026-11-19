@@ -25,7 +25,7 @@ import threading
 import time
 
 import config
-from brain import Brain
+from brain import Brain, looks_like_question
 from ears import Ears
 from face import Face, expression_for
 from memory import Memory
@@ -151,19 +151,24 @@ def wants_to_quit(text):
 
 def identify_user(brain):
     """
-    Find out who we're talking to. Returns their name, or None to quit.
+    Find out who we're talking to. Returns (name, question), or (None, None) to quit.
+    question: something they asked BEFORE giving their name ("what is a for loop?"),
+    so it gets answered right after hello instead of being forgotten.
     Phase 1: ask and type it. Later: recognize the face with the camera.
     """
     say(brain.say_line("ask_name"))
+    question = None
     while True:
         text = listen()               # wait as long as it takes for someone to come
         if wants_to_quit(text):
-            return None
+            return None, None
         face.you_said(text)
         name = brain.extract_name(text, allow_bare=True)
         if name:
             # Whisper may write "Sarah" today and "Sara" tomorrow: same person
-            return brain.memory.closest(name) if _spoken else name
+            return (brain.memory.closest(name) if _spoken else name), question
+        if looks_like_question(text):
+            question = text                  # answer it once we know who's asking
         say(brain.say_line("name_missing"))
 
 
@@ -177,9 +182,12 @@ def show_debug(reply):
         print(f"   [{reply.source}: {reply.intent}  confidence: {reply.confidence:.2f}{close}]")
 
 
-def chat_with(brain, name):
+def chat_with(brain, name, question=None):
     """One person's conversation. Returns False if the program should quit."""
     say(brain.start_session(name))
+    if question:                      # asked before saying their name: answer it now
+        reply = brain.respond(question)
+        say(brain.say_line("question_from_before") + " " + reply.text, reply)
     while True:
         text = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
         if text is None:              # silence: they probably walked away
@@ -225,8 +233,8 @@ def run():
     print(f"--- {config.ROBOT_NAME} is online. {how}. Type 'quit' to exit. ---\n")
 
     while True:                       # one loop = one person
-        name = identify_user(brain)
-        if name is None or not chat_with(brain, name):
+        name, question = identify_user(brain)
+        if name is None or not chat_with(brain, name, question):
             break
     say(brain.say_line("shutdown"))
 

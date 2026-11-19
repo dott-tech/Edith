@@ -43,13 +43,14 @@ from build_replies import (pairs_dailydialog, pairs_empathetic, pairs_personacha
                            triples_classic, triples_soda, triples_topical_chat, triples_wizard_of_wikipedia)
 from gpt import CTX, END, MSG, PAD, REP, SPECIAL, UNK, Eidith_GPT, TinyGPT, tokenize
 
-VOCAB_SIZE = 6000         # measured: 8,000 words made each step ~3x slower on a laptop CPU
+VOCAB_SIZE = 6000         # measured: 8,000 words made each step ~3x slower on a laptop CPU (--vocab to change)
 MAX_LENGTH = 64           # tokens per example: <msg> message <rep> reply <end>
 BATCH = 64
 LEARNING_RATE = 1e-3
 # Model sizes: (numbers per word, layers, attention heads, learning rate)
 # Bigger models learn more slowly per step, so they get a smaller learning rate.
-SIZES = {"small": (128, 4, 4, 1e-3), "medium": (256, 6, 8, 6e-4)}
+# "large" (~16M numbers + the word table) needs the graphics card: ~0.35 s per step on a Quadro P620
+SIZES = {"small": (128, 4, 4, 1e-3), "medium": (256, 6, 8, 6e-4), "large": (384, 8, 8, 4e-4)}
 
 
 def load_pairs():
@@ -71,9 +72,14 @@ def load_pairs():
     return pairs
 
 
-def load_triples():
+def load_triples(context_drop=0.0, own_repeat=1):
     """--context: (earlier line, message, reply) from ALL the conversation datasets,
-    so the GPT learns what fits the whole exchange, not just the last message."""
+    so the GPT learns what fits the whole exchange, not just the last message.
+    context_drop: share of examples whose earlier line is left out, so the model
+    also works when it only sees one message.
+    own_repeat: Eidith's own sentences are used this many times, so her style
+    isn't drowned out by a million other people's."""
+    rng = random.Random(config.RANDOM_SEED)
     triples = []
     for source in (triples_classic, triples_topical_chat, triples_blended_skill_talk, triples_wizard_of_wikipedia):
         for before, message, reply, _ in source():
@@ -82,8 +88,11 @@ def load_triples():
     for before, message, reply, _ in triples_soda(every=config.GPT_SODA_EVERY):
         triples.append((tidy(before) if before else "", tidy(message), tidy(reply)))
         soda += 1
-    own = [("", message, reply) for message, reply in own_style_pairs()]
-    print(f"{len(triples) + len(own):,} examples ({soda:,} from SODA, {len(own):,} from Eidith's own intents)")
+    if context_drop:
+        triples = [("" if rng.random() < context_drop else b, m, r) for b, m, r in triples]
+    own = [("", message, reply) for message, reply in own_style_pairs()] * own_repeat
+    print(f"{len(triples) + len(own):,} examples ({soda:,} from SODA, {len(own):,} from Eidith's own intents"
+          f"{f' = {own_repeat} copies' if own_repeat > 1 else ''})")
     return triples + own
 
 
@@ -139,23 +148,32 @@ def loss_on(model, batch):
 
 
 def main():
+    global MAX_LENGTH, VOCAB_SIZE
     parser = argparse.ArgumentParser()
     parser.add_argument("--minutes", type=float, default=75)
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--size", choices=SIZES, default="small")
     parser.add_argument("--out", default=None, help="where to save (default: depends on --size)")
     parser.add_argument("--context", action="store_true", help="train on 'earlier line <ctx> message -> reply'")
+    parser.add_argument("--context-drop", type=float, default=0.0,
+                        help="--context: share of examples trained WITHOUT the earlier line (e.g. 0.5)")
+    parser.add_argument("--own-repeat", type=int, default=1, help="--context: copies of Eidith's own sentences")
+    parser.add_argument("--vocab", type=int, default=VOCAB_SIZE, help="words the model knows (more = fewer <unk>)")
+    parser.add_argument("--device", default="auto", help="auto (graphics card if PyTorch sees one), cuda or cpu")
     args = parser.parse_args()
     size, layers, heads, top_rate = SIZES[args.size]
     out = Path(args.out) if args.out else (config.GPT_FILE if args.size == "small"
                                            else config.GPT_FILE.with_name(f"tiny_gpt_{args.size}.pt"))
+    device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
+    print(f"Training on: {torch.cuda.get_device_name(0) if device == 'cuda' else 'CPU'}")
     torch.manual_seed(config.RANDOM_SEED)
     torch.set_num_threads(os.cpu_count() // 2 or 1)     # real cores only
 
-    global MAX_LENGTH
+
+    VOCAB_SIZE = args.vocab
     if args.context:
         MAX_LENGTH = 80                   # room for the earlier line too
-    pairs = load_triples() if args.context else load_pairs()
+    pairs = load_triples(args.context_drop, args.own_repeat) if args.context else load_pairs()
     vocab = build_vocab(pairs)
     data = encode(pairs, vocab)
     data = data[torch.randperm(len(data))]
@@ -163,11 +181,15 @@ def main():
     train, valid = data[:split], data[split:split + 4000]
     print(f"{len(train):,} training examples, {len(valid):,} for validation")
 
-    model = TinyGPT(len(vocab), size=size, layers=layers, heads=heads, max_length=MAX_LENGTH)
+    unknown = (data == UNK).sum().item() / max(1, ((data != PAD) & (data > END)).sum().item())
+    print(f"Vocabulary: {len(vocab):,} words ({unknown:.1%} of words in the data are <unk>)")
+
+    model = TinyGPT(len(vocab), size=size, layers=layers, heads=heads, max_length=MAX_LENGTH).to(device)
     print(f"Model: {sum(p.numel() for p in model.parameters()):,} parameters")
     optimizer = torch.optim.AdamW(model.parameters(), lr=top_rate, weight_decay=0.1)
     total_steps = args.epochs * (len(train) // BATCH)
     warmup = 300
+    planned = False         # after 200 steps: shrink total_steps if --minutes ends training first
 
     def learning_rate(step):          # warm up, then slowly lower the learning rate (cosine)
         if step < warmup:
@@ -178,7 +200,7 @@ def main():
     def validate():
         model.eval()
         with torch.no_grad():
-            losses = [loss_on(model, valid[i:i + 256]).item() for i in range(0, len(valid), 256)]
+            losses = [loss_on(model, valid[i:i + 256].to(device)).item() for i in range(0, len(valid), 256)]
         model.train()
         return sum(losses) / len(losses)
 
@@ -189,12 +211,24 @@ def main():
         for indices in batches_by_length(train):
             for group in optimizer.param_groups:
                 group["lr"] = learning_rate(step)
-            loss = loss_on(model, train[indices])
+            loss = loss_on(model, train[indices].to(device))
             optimizer.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
             step += 1
+            if step in (200, 3000):
+                # The learning rate should finish lowering when training ends. If the
+                # time limit comes before the last epoch, plan for the time limit instead.
+                # Planned twice: a graphics card slows down a bit once it's warm (measured:
+                # 0.42 -> 0.52 s per step in the first 15 minutes).
+                if not planned:
+                    planned = total_steps          # what the epochs alone would need
+                fits = int(0.95 * args.minutes * 60 / ((time.time() - start) / step))   # 5%: validation pauses
+                if fits < planned:
+                    print(f"  ({args.minutes:.0f} minutes fit ~{fits:,} of {planned:,} steps: "
+                          f"~{fits / (len(train) // BATCH):.1f} epochs, schedule adjusted)", flush=True)
+                    total_steps = fits
             if step % 500 == 0:
                 minutes = (time.time() - start) / 60
                 valid_loss = validate()
@@ -203,7 +237,8 @@ def main():
                 if valid_loss < best:     # keep the best version, saved safely
                     best = valid_loss
                     temp = out.with_suffix(".tmp")
-                    torch.save({"vocab": vocab, "settings": model.settings, "weights": model.state_dict(),
+                    weights = {name: w.detach().cpu() for name, w in model.state_dict().items()}   # loads on any computer
+                    torch.save({"vocab": vocab, "settings": model.settings, "weights": weights,
                                 "valid_loss": best, "context": args.context}, temp)
                     os.replace(temp, out)
                 if minutes > args.minutes:

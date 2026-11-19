@@ -8,6 +8,7 @@ That makes it fair for comparing two models: same questions, two students.
 
     python tools/fresh_test.py                      # the installed model
     python tools/fresh_test.py other_model.joblib   # any other model file
+    python tools/fresh_test.py --reader             # classifier + reader averaged (like brain.py)
     python tools/fresh_test.py --topics             # the second test (data/fresh_test_topics.json)
 """
 import json
@@ -26,7 +27,7 @@ SAFETY = {"crisis", "inappropriate"}
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--topics"]
+    args = [a for a in sys.argv[1:] if a not in ("--topics", "--reader")]
     test_file = "fresh_test_topics.json" if "--topics" in sys.argv else "fresh_test.json"
     model_file = Path(args[0]) if args else config.MODEL_FILE
     tests = json.load(open(config.DATA_DIR / test_file, encoding="utf-8"))["tests"]
@@ -38,6 +39,13 @@ def main():
     model = joblib.load(model_file)
     sentences, truth = [s for s, _ in tests], [t for _, t in tests]
     guesses = model.predict(sentences)
+    if "--reader" in sys.argv:                  # the reader's opinion averaged in, as brain.py does
+        from reader import Reader, combine
+        reader = Reader()
+        probs = [combine(p, reader.aligned(s, model.classes_), model.classes_, config.READER_WEIGHT)
+                 for s, p in zip(sentences, model.predict_proba(sentences))]
+        guesses = [model.classes_[p.argmax()] for p in probs]
+        model_file = Path(f"{model_file.name} + {config.READER_FILE.name}")
     right = [t == g for t, g in zip(truth, guesses)]
     useful = [t == g or {t, g} in HARMLESS for t, g in zip(truth, guesses)]
     safety = [r for r, t in zip(right, truth) if t in SAFETY]

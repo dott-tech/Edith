@@ -385,7 +385,9 @@
       "awesome",
       "deserve",
       "proud",
-      "worked"
+      "worked",
+      "love that",
+      "so cool"
      ],
      "not": [
       "sorry",
@@ -497,7 +499,9 @@
       "okay",
       "well",
       "awesome",
-      "doing"
+      "doing",
+      "smooth",
+      "excellent"
      ]
     },
     {
@@ -582,6 +586,487 @@
       "night",
       "sleep",
       "dream"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "python questions",
+   "turns": [
+    {
+     "say": "hi im noor"
+    },
+    {
+     "say": "what is python",
+     "has": [
+      "programming language",
+      "language"
+     ]
+    },
+    {
+     "say": "what is a variable",
+     "has": [
+      "store",
+      "name",
+      "value",
+      "box"
+     ]
+    },
+    {
+     "say": "what's a function",
+     "has": [
+      "reus",
+      "block",
+      "name",
+      "call"
+     ]
+    },
+    {
+     "say": "whats the difference between a list and a tuple",
+     "has": [
+      "change",
+      "mutable"
+     ]
+    },
+    {
+     "say": "what is machine learning",
+     "has": [
+      "learn",
+      "data",
+      "example"
+     ]
+    },
+    {
+     "say": "how do neural networks work",
+     "has": [
+      "neuron",
+      "layer",
+      "weight"
+     ]
+    },
+    {
+     "say": "what is a gpt",
+     "has": [
+      "predict",
+      "next word",
+      "transformer",
+      "generat"
+     ]
+    },
+    {
+     "say": "bye",
+     "ends": true
+    }
+   ]
+  },
+  {
+   "name": "yes and no answer her question",
+   "turns": [
+    {
+     "say": "hey im sam"
+    },
+    {
+     "say": "i love football"
+    },
+    {
+     "say": "yeah",
+     "not": [
+      "favorite food",
+      "^Okay!$"
+     ]
+    },
+    {
+     "say": "nah",
+     "not": [
+      "favorite food"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "suggested game gets a yes",
+   "turns": [
+    {
+     "say": "hi im lina"
+    },
+    {
+     "say": "lets talk about something else",
+     "not": [
+      "can mean a few things",
+      "album"
+     ]
+    },
+    {
+     "say": "hell yeah",
+     "not": [
+      "what do you love most",
+      "favorite food"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leaving a quiz in the middle of a question",
+   "turns": [
+    {
+     "say": "hi im john"
+    },
+    {
+     "say": "quiz me",
+     "intent": [
+      "quiz"
+     ]
+    },
+    {
+     "say": "enough quiz, tell me a joke",
+     "intent": [
+      "joke"
+     ],
+     "has": [
+      "answer",
+      "it was"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leaving a quiz to talk about something",
+   "turns": [
+    {
+     "say": "hi im john"
+    },
+    {
+     "say": "quiz me",
+     "intent": [
+      "quiz"
+     ]
+    },
+    {
+     "say": "stop the quiz lets talk about football",
+     "has": [
+      "football"
+     ],
+     "not": [
+      "nope!",
+      "good try"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "no thanks, a fun fact instead of the next question",
+   "turns": [
+    {
+     "say": "hi im john"
+    },
+    {
+     "say": "quiz me",
+     "intent": [
+      "quiz"
+     ]
+    },
+    {
+     "say": "idk"
+    },
+    {
+     "say": "no thanks, tell me a fun fact",
+     "intent": [
+      "fun_fact"
+     ],
+     "not": [
+      "here for you",
+      "anytime",
+      "of course"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "doctor interview (demo prep, 2026-11-19)",
+   "turns": [
+    {
+     "say": "hello im doctor ahmed"
+    },
+    {
+     "say": "do you know my name",
+     "has": [
+      "dr\\. ahmed"
+     ]
+    },
+    {
+     "say": "can you introduce yourself",
+     "has": [
+      "kufa",
+      "laptop"
+     ]
+    },
+    {
+     "say": "who made you",
+     "has": [
+      "kufa",
+      "student",
+      "creator"
+     ]
+    },
+    {
+     "say": "are you using chatgpt",
+     "has": [
+      "no chatgpt",
+      "homemade"
+     ],
+     "not": [
+      "did you mean",
+      "are you asking"
+     ]
+    },
+    {
+     "say": "how do you work",
+     "has": [
+      "classifier",
+      "tf-idf"
+     ]
+    },
+    {
+     "say": "what is your accuracy",
+     "has": [
+      "80.5",
+      "85.7"
+     ]
+    },
+    {
+     "say": "how many parameters do you have",
+     "has": [
+      "20 million"
+     ]
+    },
+    {
+     "say": "what datasets were you trained on",
+     "has": [
+      "clinc150",
+      "example sentences"
+     ]
+    },
+    {
+     "say": "why did you choose logistic regression",
+     "has": [
+      "svm",
+      "faster",
+      "probability"
+     ]
+    },
+    {
+     "say": "what is the difference between your classifier and your gpt",
+     "has": [
+      "word order",
+      "bag of words"
+     ]
+    },
+    {
+     "say": "what is a reader model",
+     "has": [
+      "extra layer",
+      "fine-tuned"
+     ]
+    },
+    {
+     "say": "how long did your training take",
+     "has": [
+      "16 hours"
+     ]
+    },
+    {
+     "say": "what hardware do you run on",
+     "has": [
+      "dell",
+      "quadro",
+      "processor"
+     ]
+    },
+    {
+     "say": "how do you hear me",
+     "has": [
+      "whisper"
+     ]
+    },
+    {
+     "say": "how do you remember people",
+     "has": [
+      "forget me",
+      "remember each person"
+     ]
+    },
+    {
+     "say": "what happens when you don't understand something",
+     "has": [
+      "don't make something up",
+      "did you mean"
+     ]
+    },
+    {
+     "say": "what are your limitations",
+     "has": [
+      "limits",
+      "confuse",
+      "internet"
+     ]
+    },
+    {
+     "say": "what is the hardest part of building you",
+     "has": [
+      "real conversation",
+      "typos"
+     ]
+    },
+    {
+     "say": "what would you improve in the future",
+     "has": [
+      "faces",
+      "camera"
+     ]
+    },
+    {
+     "say": "are you safe for kids",
+     "has": [
+      "safety",
+      "danger",
+      "harmful"
+     ]
+    },
+    {
+     "say": "what is overfitting",
+     "has": [
+      "memoriz"
+     ],
+     "not": [
+      "overfishing"
+     ]
+    },
+    {
+     "say": "what programming language are you written in",
+     "has": [
+      "python"
+     ],
+     "not": [
+      "instructions for a computer"
+     ]
+    },
+    {
+     "say": "thank you eidith goodbye",
+     "ends": true
+    }
+   ]
+  },
+  {
+   "name": "casual chat (2026-11-19)",
+   "turns": [
+    {
+     "say": "hey im karrar"
+    },
+    {
+     "say": "do you sleep",
+     "has": [
+      "sleep"
+     ]
+    },
+    {
+     "say": "do you have feelings",
+     "has": [
+      "feel",
+      "numbers",
+      "yay",
+      "angry",
+      "mood"
+     ],
+     "not": [
+      "sleep mode"
+     ]
+    },
+    {
+     "say": "are you alive",
+     "has": [
+      "heartbeat",
+      "alive",
+      "code and numbers"
+     ]
+    },
+    {
+     "say": "what should i eat",
+     "has": [
+      "shawarma",
+      "pizza",
+      "biryani",
+      "kebab",
+      "dolma"
+     ],
+     "not": [
+      "electricity"
+     ]
+    },
+    {
+     "say": "pizza or shawarma",
+     "has": [
+      "pizza",
+      "shawarma"
+     ],
+     "not": [
+      "bytes"
+     ]
+    },
+    {
+     "say": "lol shawarma always",
+     "has": [
+      "shawarma"
+     ]
+    },
+    {
+     "say": "say something funny"
+    },
+    {
+     "say": "that was mid",
+     "has": [
+      "tough crowd",
+      "work on",
+      "comedy",
+      "noted",
+      "oof",
+      "fair"
+     ],
+     "not": [
+      "tell me more"
+     ]
+    },
+    {
+     "say": "whats 25 times 4",
+     "has": [
+      "100"
+     ]
+    },
+    {
+     "say": "and divided by 5",
+     "has": [
+      "20"
+     ],
+     "not": [
+      "confused"
+     ]
+    },
+    {
+     "say": "im kinda sad today"
+    },
+    {
+     "say": "my friend ignored me"
+    },
+    {
+     "say": "idk he just didnt reply",
+     "not": [
+      "are you telling me",
+      "lonely\\?"
+     ]
+    },
+    {
+     "say": "you're the best",
+     "not": [
+      "ignored"
      ]
     }
    ]

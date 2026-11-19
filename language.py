@@ -8,8 +8,9 @@ language.py - reading a message the way a person would, before the brain sees it
 2. negated_feeling(): "i'm NOT sad", "i'm not tired at all" -> the feeling that is
    denied ("sad"), so she doesn't send sympathy for a feeling you don't have
 3. correct_spelling(): "what is machiene learning" -> "what is machine learning".
-   Only used to LOOK THINGS UP (trivia, encyclopedia) when the first try found
-   nothing, never on the whole message: "my name is Alawy" must stay Alawy.
+   The brain reads BOTH versions of a message and keeps the corrected one only if
+   it understands it better (brain.py), so "my name is Alawy" stays Alawy.
+   Tech words people really type ("backend", "config") are never "fixed".
 4. split_compound(): a sentence made of two clauses, and which one is the POINT
    - "X but Y", "X, however Y"        -> Y is the point (contrast)
    - "even though X, Y", "although X Y" -> Y is the point (contrast)
@@ -71,7 +72,10 @@ def _vocabulary():
     words of text) + every word of her own training sentences."""
     path = config.WORD_VECTORS_DIR / "vocab.json"
     words = json.loads(path.read_text(encoding="utf-8"))[:60000] if path.exists() else []
-    return set(words) | KNOWN, words
+    # + every word of her knowledge base: "overfitting" must never become "overfishing"
+    facts = json.loads(config.KNOWLEDGE_FILE.read_text(encoding="utf-8")) if config.KNOWLEDGE_FILE.exists() else []
+    known_facts = {w for f in facts for text in f["questions"] + [f["answer"]] for w in re.findall(r"[a-z']+", text.lower())}
+    return set(words) | KNOWN | known_facts, words
 
 
 VOCAB, _BY_FREQUENCY = _vocabulary()
@@ -81,20 +85,61 @@ for _word in _BY_FREQUENCY:
         _BUCKETS.setdefault(_word[0], []).append(_word)
 
 
+# Real words people type that her vocabulary may not have: never "fix" these
+# (measured on real chats: "backend" -> "backed", "config" -> "cong", "retrain" -> "restrain")
+KEEP_WORDS = set("""github gitignore gpu cpu rtx gtx backend frontend config auth api apis npm python javascript
+typescript html css sql postgres json repo repos deploy deploys deployed navbar popup retrain retrained retry fallback
+fallbacks dataset datasets chatbot chatbots ai ml llm llms gpt tensorflow pytorch numpy pandas linux ubuntu wifi app apps
+laptop smartphone youtube tiktok instagram discord minecraft fortnite roblox eidith kufa najaf whisper piper
+hono netlify vercel cloudflare mockup mockups ui uis ux login signup chatgpt gemini
+shitty shittier bullshit dumbass pissed fucking fuckin fucked asshole sucky lowkey highkey""".split())   # how people talk
+_RANK = {w: i for i, w in enumerate(_BY_FREQUENCY)}
+
+
+def _edits(a, b):
+    """How many single-letter edits turn a into b (insert, delete, change, or swap two
+    neighbours): 'trainning' -> 'training' is 1, 'teh' -> 'the' is 1."""
+    previous2, previous = None, list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        row = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            row[j] = min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                row[j] = min(row[j], previous2[j - 2] + 1)
+        previous2, previous = previous, row
+    return previous[-1]
+
+
 @lru_cache(maxsize=5000)
 def _closest(word):
-    if len(word) < 4 or word in VOCAB or not word.isalpha():
+    """The word she knows that this typo most likely meant. Fewest edits wins
+    (1 for short words, 2 for longer ones, 3 for very long ones), then the more common word.
+    Unsure (two rare guesses, or nothing close): the word stays as typed."""
+    if len(word) < 4 or word in VOCAB or word in KEEP_WORDS or not word.isalpha():
         return word
     # same first letter, about the same length: fast, and typos rarely change the first letter
     candidates = [w for w in _BUCKETS.get(word[0], []) if abs(len(w) - len(word)) <= 2]
-    match = difflib.get_close_matches(word, candidates, n=1, cutoff=0.8)
-    return match[0] if match else word
+    close = difflib.get_close_matches(word, candidates, n=8, cutoff=0.75)
+    allowed = 1 if len(word) <= 5 else 2 if len(word) <= 9 else 3     # "intelegince" is 3 edits away
+    scored = sorted((_edits(word, w), _RANK.get(w, 10 ** 6), w) for w in close)
+    scored = [s for s in scored if s[0] <= allowed]
+    return scored[0][2] if scored else word
 
 
-def correct_spelling(text):
-    """'machiene lerning' -> 'machine learning'. Words she knows are never changed."""
-    return re.sub(r"[A-Za-z]+", lambda m: _closest(m.group(0).lower()) if m.group(0).lower() not in VOCAB
-                  else m.group(0), text)
+# Two-word typos that each look like real words ("kind off" = "kind of")
+TYPO_PHRASES = {r"\bkind off\b": "kind of", r"\bsort off\b": "sort of", r"\bfor ever\b": "forever",
+                r"\bsuper intelligence\b": "superintelligence", r"\bwhats is\b": "what is",
+                r"\bwhat's is\b": "what is", r"\bthank u\b": "thank you"}
+
+
+def correct_spelling(text, keep=()):
+    """'machiene lerning' -> 'machine learning'. Words she knows are never changed,
+    and neither are the words in `keep` (the person's name)."""
+    for pattern, fixed in TYPO_PHRASES.items():
+        text = re.sub(pattern, fixed, text, flags=re.IGNORECASE)
+    keep = {k.lower() for k in keep}
+    return re.sub(r"[A-Za-z]+", lambda m: _closest(m.group(0).lower())
+                  if m.group(0).lower() not in VOCAB and m.group(0).lower() not in keep else m.group(0), text)
 
 
 # ---------- Negation ----------

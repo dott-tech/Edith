@@ -26,7 +26,7 @@ from storage import load_json, save_json
 # Small words that appear in almost every question, so they say nothing
 # about WHICH question it is. "capital of france" vs "capital of iraq"
 # should differ by "france" / "iraq", not match because of "what is the".
-FILLER_WORDS = ["what", "is", "the", "a", "an", "of", "are", "do", "does", "you", "know",
+FILLER_WORDS = ["else", "what", "is", "the", "a", "an", "of", "are", "do", "does", "you", "know",
                 "tell", "me", "about", "in", "can", "please", "eidith", "how", "who", "s"]
 
 

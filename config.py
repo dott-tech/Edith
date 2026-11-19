@@ -16,6 +16,10 @@ MODELS_DIR = BASE_DIR / "models"
 INTENTS_FILE = DATA_DIR / "intents.json"          # training data (you edit this)
 MEMORY_FILE = DATA_DIR / "memory.json"            # what Eidith remembers about people
 UNKNOWN_LOG = DATA_DIR / "unknown.txt"            # sentences Eidith didn't understand
+# Every conversation, one text file per person, so real chats can become tests (private:
+# never committed, "forget me" deletes it). False = no chat log at all.
+CHAT_LOG_DIR = DATA_DIR / "chat_logs"
+SAVE_CHAT_LOG = True
 KNOWLEDGE_FILE = DATA_DIR / "knowledge.json"      # trivia questions and answers
 WORD_MEANINGS_FILE = DATA_DIR / "word_meanings.json"   # synonyms + positive/negative words
 CLINC_FILE = DATA_DIR / "clinc_examples.json"     # made by tools/import_clinc.py
@@ -26,9 +30,10 @@ WORD_VECTORS_DIR = MODELS_DIR / "word_vectors"    # made by tools/train_word_vec
 LEARNED_REPLIES_FILE = next((f for f in (MODELS_DIR / "learned_replies_v2.joblib", MODELS_DIR / "learned_replies.joblib")
                              if f.exists()), MODELS_DIR / "learned_replies.joblib")
 EMOTION_MODEL_FILE = MODELS_DIR / "emotion_model.joblib"       # made by tools/train_emotions.py
-# made by tools/train_gpt.py: the medium GPT (6.3M parameters, valid loss 3.51) if it's
-# there, else the small one (1.6M parameters, valid loss 3.73)
-GPT_FILE = next((f for f in (MODELS_DIR / "tiny_gpt_medium.pt", MODELS_DIR / "tiny_gpt.pt") if f.exists()),
+# made by tools/train_gpt.py: the large GPT (20.4M parameters, trained on the GPU, reads
+# context) if it's there, else the medium one (6.3M), else the small one (1.6M)
+GPT_FILE = next((f for f in (MODELS_DIR / "tiny_gpt_large.pt", MODELS_DIR / "tiny_gpt_medium.pt",
+                             MODELS_DIR / "tiny_gpt.pt") if f.exists()),
                 MODELS_DIR / "tiny_gpt.pt")
 ENCYCLOPEDIA_FILE = MODELS_DIR / "encyclopedia.db"               # made by tools/build_encyclopedia.py
 # Big files that shouldn't sync to OneDrive live outside the project folder.
@@ -77,7 +82,7 @@ TRIVIA_INTENT_MATCH = 0.60      # classifier says "trivia question": a looser ma
 OPENER_CHANCE = 0.35        # how often a mood-matching opener is added ("Aw.", "Ooh!")
 QUESTION_CHANCE = 0.5       # how often a follow-up question keeps the topic going
 CALLBACK_CHANCE = 0.3       # how often she brings back something she remembers about you
-ECHO_CHANCE = 0.6           # how often an unsure reaction says your words back ("Your exam didn't go well? Oh no.")
+ECHO_CHANCE = 0.85          # how often an unsure reaction says your words back ("Your exam didn't go well? Oh no.")
 # Mood: mood words decide first (data/word_meanings.json). Without mood words, the
 # mood classifier must be this sure, otherwise she reacts neutrally. It learned
 # from long stories and was often confidently wrong on short sentences
@@ -99,6 +104,11 @@ PERSONAL_TOPIC_CONFIDENCE = 0.90
 
 # ---------- Eidith's tiny GPT (gpt.py) ----------
 USE_GPT = True              # needs PyTorch + tools/train_gpt.py; Eidith works without it
+# The reader (reader.py): the GPT fine-tuned to read intents, made by tools/train_reader.py --all.
+# Its probabilities are averaged with the classifier's: READER_WEIGHT = the reader's share.
+USE_READER = True
+READER_FILE = MODELS_DIR / "reader.pt"
+READER_WEIGHT = 0.5
 # How well a reply must fit the message to pass the GPT judge. Measured on 12 good
 # and 10 bad replies: 0.3 rescues 5/12 good replies the strict rule rejected and
 # lets through none of the topic jumps (only 1 made-up claim, not a topic jump)
@@ -194,7 +204,8 @@ FACE_COLOR = (0, 190, 255)          # electric blue, her favorite color
 FACE_SUBTITLES = True               # show what she says (and what she heard) under the face
 FACE_HOLD_SECONDS = 4.0             # how long an expression stays after she finishes talking
 DISCUSSION_TURNS = 3          # discussion.py: a discussion stays open this many messages after her last move
-PROFILE_CALLBACK_CHANCE = 0.5   # profile.py: how often a returning person is greeted with something she learned about them
+BRIDGE_EVERY = 8              # a stalled chat gets a new topic at most once per 8 messages (was 4: too naggy)
+PROFILE_CALLBACK_CHANCE = 0.5  # user_profile.py: how often a returning person is greeted with something she learned about them
 SODA_EVERY = 4                # tools/build_replies.py: use every 4th SODA conversation (it has 1.2 million)
 CONTEXT_REPLY_BONUS = 0.1     # replies.py: bonus for a human reply whose earlier turn looked like ours
 GPT_SODA_EVERY = 16           # tools/train_gpt.py --context: use every 16th SODA conversation (fits one night of training)

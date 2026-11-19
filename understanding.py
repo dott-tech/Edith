@@ -94,7 +94,13 @@ def talk_about(text):
     if not match:
         return None
     subject = re.sub(r"^(?:the|a|an|some)\s+", "", match.group(1).strip(), flags=re.IGNORECASE)
+    if VAGUE.match(subject):
+        return None            # "let's talk about something else" = change the topic, not an album called that
     return subject if subject and len(subject.split()) <= 6 else None
+
+
+VAGUE = re.compile(r"^(?:something(?: else)?|anything(?: else)?|whatever|stuff|other (?:stuff|things)|"
+                   r"a different (?:topic|thing)|another (?:topic|thing)|it|that|this)\W*$", re.IGNORECASE)
 
 
 # ---------- "no, but X" ----------
@@ -121,9 +127,14 @@ SWAP = {"i": "you", "i'm": "you're", "im": "you're", "i've": "you've", "ive": "y
         "our": "your", "us": "you", "we're": "you're", "you": "I", "your": "my", "yours": "mine", "yourself": "myself",
         "you're": "I'm", "youre": "I'm"}
 ABOUT_YOU = {"i", "i'm", "im", "i've", "ive", "i'll", "i'd", "my", "we", "we're", "our", "me", "it", "it's",
-             "the", "this", "that", "today", "yesterday"}
-FILLER_START = re.compile(r"^(?:(?:actually|well|so|ok|okay|yeah|yes|no|um+|uh+|like|honestly|anyway|lol|haha|bro|dude|man)\b[,.!]?\s*)+",
-                          re.IGNORECASE)
+             "the", "this", "that", "today", "yesterday", "he", "she", "they", "he's", "she's", "his", "her", "their"}
+FILLER_START = re.compile(r"^(?:(?:actually|well|so|ok|okay|yeah|yes|no|nah|um+|uh+|like|honestly|anyway|lol|haha|bro|dude|man|"
+                          r"idk|i don'?t know|i guess|i mean|tbh|hmm+)\b[,.!]?\s*)+", re.IGNORECASE)
+
+
+# Messages that hand the turn back to her: saying them back makes no sense
+NOT_NEWS = re.compile(r"\b(?:you tell me|you pick|you choose|you decide|up to you|i don'?t know|idk|no idea|"
+                      r"what do you mean|wdym)\b", re.IGNORECASE)
 
 
 def echo(text, max_words=9):
@@ -131,6 +142,8 @@ def echo(text, max_words=9):
     Only the first clause, and only if it's short enough to repeat naturally. None if not."""
     clause = re.split(r"[.!?;]|,\s*(?:but|and|so|because)\b|\s+(?:but|because)\s+", text.strip())[0]
     clause = FILLER_START.sub("", clause).strip(" ,")
+    if NOT_NEWS.search(clause):
+        return None                                    # "idk you tell me" -> never "You don't know I tell you?"
     words = clause.split()
     if not 2 <= len(words) <= max_words or "?" in text[:len(clause) + 1]:
         return None
@@ -139,8 +152,9 @@ def echo(text, max_words=9):
     swapped = []
     for i, word in enumerate(words):
         lower = word.lower()
-        if lower == "you" and i > 0 and words[i - 1].lower() in ("to", "with", "for", "at", "about", "like", "tell", "told"):
-            swapped.append("me")                       # "i told you" -> "you told me"
+        if lower == "you" and i > 0 and (words[i - 1].lower() in ("to", "with", "for", "at", "about", "like", "tell", "told")
+                                         or i == len(words) - 1):
+            swapped.append("me")                       # "i told you" -> "you told me", "i built you" -> "you built me"
         elif lower in ("am", "was") and i > 0 and words[i - 1].lower() == "i":
             swapped.append("are" if lower == "am" else "were")     # "i was" -> "you were" (but "it was" stays)
         else:

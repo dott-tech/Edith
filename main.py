@@ -56,6 +56,12 @@ _recognized = False  # did she recognize this person's face? (phase 6)
 _handoff = None      # what a NEW person said when they woke her from someone else's nap
 
 
+def typed_in_window(text):
+    """A message typed in her window's chat box: the same as typing in the terminal."""
+    print(text)
+    _inbox.put(text)
+
+
 def _read_keyboard():
     """
     Runs in a background thread and puts every typed line into the inbox.
@@ -289,6 +295,7 @@ def offer_to_remember_face(brain, name):
         photos = camera.enroll(name)
         print(f"(saved {photos} face photos)")
         if photos >= config.FACE_PHOTOS // 2:
+            face.celebrate("hearts")
             sounds.play("learned", wait=True)
             say(brain.say_line("face_saved"))
         else:
@@ -337,6 +344,7 @@ def identify_user(brain, first=None):
     first: what woke her up ("hi i'm sami": no need to ask the name).
     Phase 1: ask and type it. Later: recognize the face with the camera.
     """
+    face.clear_chat()                        # a new person starts with an empty chat panel
     question = None
     if first:
         name = brain.extract_name(first)
@@ -418,6 +426,7 @@ def chat_with(brain, name, question=None):
     if _recognized:                   # she knew the face: "Wait, I know that face! Ali! You're back!"
         key = "face_confirmed" if _recognized == "confirmed" else "face_known"
         welcome = brain.say_line(key) + " " + welcome
+        face.celebrate("sparks")      # she knows you!
         _recognized = False
     say(welcome)
     # May she remember this face? Asked once, when she isn't waiting for an answer to something else
@@ -449,6 +458,7 @@ def chat_with(brain, name, question=None):
         face.set_thinking()           # eyes look up while the brain works
         reply = safe_respond(brain, text)
         if brain.just_learned:
+            face.celebrate("sparks")
             sounds.play("learned", wait=True)
         if question and text == question:
             say(brain.say_line("question_from_before") + " " + reply.text, reply)
@@ -498,9 +508,12 @@ def run():
     feeling = brain.composer.feeling
     face.level = voice.level                 # the mouth follows her voice
     if not face.start(on_quit=lambda: _inbox.put(config.QUIT_WORDS[0]),   # Esc / close window = quit
-                      on_talk=lambda: _inbox.put("")):                      # space bar = push to talk
+                      on_talk=lambda: _inbox.put(""),                       # space bar = push to talk
+                      on_text=typed_in_window):                             # the chat box in her window
         print(f"[face off] {face.problem}")
     threading.Thread(target=_read_keyboard, daemon=True).start()
+    if ears.ready:
+        print(f"[ears on] Whisper {ears.model_name}")
     if ears.ready and config.LISTEN_MODE == "auto":
         how = "Just talk (or type)"
     elif ears.ready:

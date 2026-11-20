@@ -183,7 +183,8 @@ PRONUNCIATIONS = {"Eidith": "Ee-dith"}
 
 # ---------- Listening (phase 3: ears.py) ----------
 LISTENING_ENABLED = True     # False = typing only
-WHISPER_MODEL = "base.en"    # tiny.en / base.en / small.en (tools/download_whisper.py)
+WHISPER_MODEL = "small.en"   # tiny.en / base.en / small.en (tools/download_whisper.py)
+                             # small.en hears better (fewer wrong words); until it's downloaded, base.en is used
 WHISPER_DIR = MODELS_DIR / "whisper"
 MIC_NAME = None              # part of the microphone's name, e.g. "USB"; None = system default
 LISTEN_MODE = "push"         # "push": press Enter to talk / "auto": she listens all the time
@@ -235,7 +236,9 @@ QUIT_WORDS = ["quit", "exit"]       # typing one of these closes the program
 # ---------- Face (phase 4: face.py) ----------
 FACE_ENABLED = True                 # needs pygame-ce and a screen; Eidith works without it
 FACE_FULLSCREEN = False             # True on the Pi's screen; F11 switches while running
-FACE_SIZE = (800, 480)              # window size (800x480 = the common Pi touchscreen)
+FACE_SIZE = (900, 640)              # window size (the chat panel needs room under the face)
+FACE_CHAT = True                    # the window is also the chat: bubbles + a text box (no terminal needed)
+FACE_CHAT_PANEL = 0.36              # how much of the window the chat panel takes (bottom part)
 FACE_FPS = 30                       # frames per second (voice.level() also changes 30 times a second)
 FACE_COLOR = (0, 190, 255)          # electric blue, her favorite color
 FACE_SUBTITLES = True               # show what she says (and what she heard) under the face

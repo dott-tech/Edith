@@ -17,6 +17,13 @@ main.py only tells it "she's saying this", "she's listening", "she's thinking".
 If pygame is missing or there's no screen, `ready` is False and every method
 does nothing: Eidith works exactly as before, just without a face.
 
+The window is also the chat (FACE_CHAT): the conversation in bubbles under the face,
+and a text box. Type and press Enter to send; Space or Enter in an empty box = talk
+(the microphone); Esc clears the box (or quits when it's empty); F11 = full screen.
+Little extras: a status light (camera sees you / listening / thinking / asleep),
+sparkle bursts (she recognized you, learned something, good news), floating hearts,
+thinking dots, a slow idle sway, a curious squint now and then, and drifting light dust.
+
 Try it on its own:  python face.py   (shows every expression with a fake voice)
 """
 import math
@@ -24,6 +31,7 @@ import random
 import re
 import threading
 import time
+from collections import deque
 
 import config
 
@@ -127,6 +135,14 @@ class Face:
         self.heard = ""
         self.on_quit = lambda: None     # main.py: window closed / Esc
         self.on_talk = lambda: None     # main.py: space bar = push to talk
+        self.on_text = lambda text: None    # main.py: a message typed in the window
+        self.history = deque(maxlen=14)     # the chat: ("her" / "you", text)
+        self.typing = ""                    # what's in the text box right now
+        self._swallow_space = False         # the space that started push-to-talk isn't typed
+        self._particles = []                # sparkles and hearts (celebrate)
+        self._dust = [(random.random(), random.random(), random.uniform(0.2, 1.0)) for _ in range(28)]
+        self._squint_until = 0.0
+        self._next_squint = time.monotonic() + random.uniform(12, 25)
         self._now = dict(NEUTRAL)       # current numbers (they slide towards the target)
         self._mouth = 0.0               # smoothed mouth opening
         self._last_mouth = 0.0
@@ -139,7 +155,7 @@ class Face:
 
     # ---------- What main.py calls ----------
 
-    def start(self, on_quit=None, on_talk=None):
+    def start(self, on_quit=None, on_talk=None, on_text=None):
         """Open the window in its own thread. Returns True if the face is showing."""
         if not config.FACE_ENABLED:
             self.problem = "FACE_ENABLED is False in config.py"
@@ -149,6 +165,7 @@ class Face:
             return False
         self.on_quit = on_quit or self.on_quit
         self.on_talk = on_talk or self.on_talk
+        self.on_text = on_text or self.on_text
         threading.Thread(target=self._run, daemon=True).start()
         self._started.wait(timeout=5)
         return self.ready
@@ -158,12 +175,35 @@ class Face:
         self.said, self.thinking = text, False
         self.expression = expression
         self.until = math.inf           # hold it while she talks...
+        if text:
+            self.history.append(("her", text))
+        if expression == "excited":
+            self.celebrate("sparks")
+        elif expression == "love":
+            self.celebrate("hearts")
 
     def done_talking(self):
         self.until = time.monotonic() + config.FACE_HOLD_SECONDS    # ...then a little longer
 
     def you_said(self, text):
         self.heard = text
+        if text:
+            self.history.append(("you", text))
+
+    def clear_chat(self):
+        """A new person: the chat panel starts empty (privacy: nobody reads someone else's chat)."""
+        self.history.clear()
+        self.typing = ""
+
+    def celebrate(self, kind="sparks"):
+        """A burst of sparkles (or floating hearts) from her face: she recognized you,
+        learned something, or heard good news."""
+        for _ in range(26 if kind == "sparks" else 9):
+            angle = random.uniform(0, 2 * math.pi)
+            speed = random.uniform(0.004, 0.012) if kind == "sparks" else random.uniform(0.002, 0.004)
+            self._particles.append({"kind": kind, "x": 0.5, "y": 0.42, "life": 1.0,
+                                    "vx": math.cos(angle) * speed, "vy": math.sin(angle) * speed * 0.8
+                                    - (0.006 if kind == "hearts" else 0)})
 
     def set_listening(self, on):
         self.listening = on
@@ -176,6 +216,7 @@ class Face:
         self.sleeping = on
         if on:
             self.said, self.heard, self.listening, self.thinking = "", "", False, False
+            self.clear_chat()                # the next person never sees this conversation
             self._fell_asleep = time.monotonic()
 
     def close(self):
@@ -198,16 +239,11 @@ class Face:
             return
         self._started.set()
         try:
+            pygame.key.start_text_input()
+            pygame.key.set_repeat(400, 35)      # hold Backspace to delete more
             while not self._stop:
                 for event in pygame.event.get():
-                    if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
-                        self.on_quit()
-                    elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-                        self.on_talk()
-                    elif event.type == pygame.KEYDOWN and self.sleeping and event.key != pygame.K_F11:
-                        self.on_talk()          # asleep: any key wakes her
-                    elif event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
-                        pygame.display.toggle_fullscreen()
+                    self._handle(event)
                 self.draw(screen, time.monotonic())
                 pygame.display.flip()
                 clock.tick(config.FACE_FPS)
@@ -216,6 +252,47 @@ class Face:
         finally:
             self.ready = False
             pygame.quit()
+
+    def _handle(self, event):
+        """Keys and typing in the window. The chat box works like any text box."""
+        if event.type == pygame.QUIT:
+            self.on_quit()
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_F11:
+                pygame.display.toggle_fullscreen()
+            elif event.key == pygame.K_ESCAPE:
+                if self.typing:
+                    self.typing = ""                # Esc clears the box...
+                else:
+                    self.on_quit()                  # ...or quits when it's empty
+            elif self.sleeping and event.key not in (pygame.K_LSHIFT, pygame.K_RSHIFT, pygame.K_LCTRL, pygame.K_RCTRL):
+                self.on_talk()                      # asleep: any key wakes her (the letter is still typed)
+                if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                    self._swallow_space = event.key == pygame.K_SPACE
+            elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                if self.typing.strip():
+                    self.on_text(self.typing.strip())   # send
+                    self.typing = ""
+                else:
+                    self.on_talk()                  # empty box + Enter = talk
+            elif event.key == pygame.K_BACKSPACE:
+                self.typing = self.typing[:-1]
+            elif event.key == pygame.K_SPACE and not self.typing:
+                self.on_talk()                      # empty box + Space = talk
+                self._swallow_space = True
+            elif event.key == pygame.K_v and event.mod & pygame.KMOD_CTRL:
+                try:
+                    pasted = pygame.scrap.get_text() if hasattr(pygame.scrap, "get_text") else ""
+                except Exception:
+                    pasted = ""
+                self.typing = (self.typing + (pasted or "").replace("\n", " "))[:300]
+        elif event.type == pygame.TEXTINPUT:
+            if self._swallow_space and event.text == " ":
+                self._swallow_space = False
+                return
+            self._swallow_space = False
+            if len(self.typing) < 300:
+                self.typing += event.text
 
     # ---------- Drawing one frame ----------
 
@@ -262,23 +339,33 @@ class Face:
         self._mouth += (loud - self._mouth) * 0.5
 
         screen.fill(BLACK)
+        full_height = height
+        if config.FACE_CHAT:
+            height = int(height * (1 - config.FACE_CHAT_PANEL))   # the face lives above the chat panel
+        self._draw_dust(screen, width, height, now)
         size = min(width, height * 1.6)
         breath = math.sin(now * 2 * math.pi / (7 if self.sleeping else 4))   # a slow "breath" (slower asleep)
         self._glow = 1.0 + 0.35 * breath                           # the glow gets brighter and dimmer
         eye_w = size * 0.17 * f["width"]
         blink = 1.0 if self.sleeping else self._blink(now)            # no blinking with closed eyes
         eye_h = size * 0.24 * f["height"] * blink * (1 + 0.015 * breath)
-        eye_y = height * 0.40 - loud * size * 0.012                # eyes bounce a little as she talks
+        sway_x = math.sin(now * 0.45) * size * 0.008 if not self.sleeping else 0   # a slow, living sway
+        sway_y = math.sin(now * 0.7) * size * 0.004
+        eye_y = height * 0.44 + sway_y - loud * size * 0.012       # eyes bounce a little as she talks
         eye_y -= f["bounce"] * abs(math.sin(now * 7)) * size * 0.025   # excited: hop hop hop
-        shift_x, shift_y = f["look_x"] * size * 0.04, f["look_y"] * size * 0.03
+        shift_x, shift_y = f["look_x"] * size * 0.04 + sway_x, f["look_y"] * size * 0.03
+        if self.expression == "neutral" and not (self.sleeping or self.listening or self.thinking) and now > self._next_squint:
+            self._squint_until, self._next_squint = now + 0.9, now + random.uniform(12, 25)   # a curious squint
         # Two passes: first the soft glow (see-through, on its own layer), then the solid shapes on top
         glow = pygame.Surface((width, height), pygame.SRCALPHA)
         for layer in (glow, screen):
             for side in (-1, 1):                                   # left eye, then right eye
                 center = (width / 2 + side * size * 0.2 + shift_x, eye_y + shift_y)
                 h = eye_h * (1 - 0.93 * f["wink"]) if side > 0 else eye_h   # wink: the right eye closes
+                if side > 0 and now < self._squint_until:
+                    h *= 0.72                                       # curious: one eye narrows
                 self._eye(layer, center, eye_w, max(h, 3), side, f)
-            self._draw_mouth(layer, (width / 2 + shift_x * 0.5, height * 0.66), size, f)
+            self._draw_mouth(layer, (width / 2 + shift_x * 0.5, height * 0.72 + sway_y), size, f)
             if layer is glow:
                 screen.blit(glow, (0, 0))
         if f["blush"] > 0.02:            # pink cheeks, see-through, drawn last so nothing covers them
@@ -290,8 +377,131 @@ class Face:
             screen.blit(cheeks, (0, 0))
         if self.sleeping:
             self._zzz(screen, width, height, now)
-        if config.FACE_SUBTITLES:
+        if self.thinking and not self.sleeping:
+            self._thinking_dots(screen, width / 2 + size * 0.31, eye_y - size * 0.2, size, now)
+        self._draw_particles(screen, width, height, size)
+        self._status(screen, now)
+        if config.FACE_CHAT:
+            self._chat_panel(screen, width, height, full_height, now)
+        elif config.FACE_SUBTITLES:
             self._subtitles(screen, width, height)
+
+    # ---------- The extras ----------
+
+    def _draw_dust(self, screen, width, height, now):
+        """Faint specks of light drifting up behind her: the screen never looks dead."""
+        dust = pygame.Surface((width, height), pygame.SRCALPHA)
+        for i, (x, y, speed) in enumerate(self._dust):
+            yy = (y - now * 0.012 * speed) % 1.0
+            xx = (x + math.sin(now * 0.3 + i) * 0.01) % 1.0
+            alpha = int(40 + 50 * speed * (0.5 + 0.5 * math.sin(now * 1.3 + i)))
+            pygame.draw.circle(dust, (*config.FACE_COLOR, alpha), (xx * width, yy * height), 1 + speed * 1.5)
+        screen.blit(dust, (0, 0))
+
+    def _thinking_dots(self, screen, x, y, size, now):
+        """Three dots bouncing one after another: she's working on it."""
+        for i in range(3):
+            hop = max(0.0, math.sin(now * 6 - i * 0.7)) * size * 0.02
+            pygame.draw.circle(screen, config.FACE_COLOR, (x + i * size * 0.035, y - hop), max(3, size * 0.011))
+
+    def _draw_particles(self, screen, width, height, size):
+        if not self._particles:
+            return
+        layer = pygame.Surface((width, height), pygame.SRCALPHA)
+        alive = []
+        for p in self._particles:
+            p["x"] += p["vx"]
+            p["y"] += p["vy"]
+            p["vy"] += 0.0003 if p["kind"] == "sparks" else -0.00005
+            p["life"] -= 0.025 if p["kind"] == "sparks" else 0.012
+            if p["life"] <= 0:
+                continue
+            alive.append(p)
+            alpha = int(255 * p["life"])
+            px, py = p["x"] * width, p["y"] * height
+            if p["kind"] == "sparks":
+                r = size * 0.008 * (0.5 + p["life"])
+                color = (255, 255, 255, alpha) if random.random() < 0.3 else (*config.FACE_COLOR, alpha)
+                pygame.draw.line(layer, color, (px - r, py), (px + r, py), 2)
+                pygame.draw.line(layer, color, (px, py - r), (px, py + r), 2)
+            else:
+                r = size * 0.012
+                pygame.draw.circle(layer, (*PINK, alpha), (px - r / 2, py), r / 1.6)
+                pygame.draw.circle(layer, (*PINK, alpha), (px + r / 2, py), r / 1.6)
+                pygame.draw.polygon(layer, (*PINK, alpha), [(px - r * 1.1, py + r * 0.15), (px + r * 1.1, py + r * 0.15),
+                                                             (px, py + r * 1.3)])
+        self._particles = alive
+        screen.blit(layer, (0, 0))
+
+    def _status(self, screen, now):
+        """A small light in the corner: what she's doing right now."""
+        if not hasattr(self, "_small"):
+            self._small = pygame.font.Font(None, 20)
+        if self.sleeping:
+            color, label = (90, 90, 140), "asleep"
+        elif self.listening:
+            color, label = (255, 70, 90), "listening"
+        elif self.thinking:
+            color, label = (255, 200, 60), "thinking"
+        elif self.look() is not None:
+            color, label = (60, 220, 120), "I see you"
+        else:
+            color, label = (80, 80, 80), "online"
+        pulse = 0.6 + 0.4 * abs(math.sin(now * 3)) if label in ("listening", "thinking") else 1.0
+        dot = tuple(int(c * pulse) for c in color)
+        pygame.draw.circle(screen, dot, (16, 16), 5)
+        screen.blit(self._small.render(label, True, (150, 150, 160)), (27, 9))
+
+    def _chat_panel(self, screen, width, top, height, now):
+        """The chat under the face: the last messages as bubbles, and the text box."""
+        if not hasattr(self, "_chat_font"):
+            self._chat_font = pygame.font.Font(None, max(20, height // 26))
+        font = self._chat_font
+        line_h = font.get_linesize()
+        panel = pygame.Surface((width, height - top), pygame.SRCALPHA)
+        panel.fill((10, 18, 28, 235))
+        screen.blit(panel, (0, top))
+        pygame.draw.line(screen, (*[int(c * 0.5) for c in config.FACE_COLOR],), (0, top), (width, top), 1)
+        # the text box
+        box = pygame.Rect(12, height - line_h - 22, width - 24, line_h + 12)
+        pygame.draw.rect(screen, (18, 30, 44), box, border_radius=10)
+        pygame.draw.rect(screen, config.FACE_COLOR if self.typing else (40, 70, 90), box, 1, border_radius=10)
+        if self.typing:
+            shown = self.typing
+            while font.size(shown)[0] > box.w - 24 and len(shown) > 1:
+                shown = shown[1:]                   # long text: show the end, where you're typing
+            screen.blit(font.render(shown, True, (235, 240, 250)), (box.x + 10, box.y + 6))
+            if int(now * 2) % 2 == 0:               # the blinking cursor
+                cx = box.x + 12 + font.size(shown)[0]
+                pygame.draw.line(screen, (235, 240, 250), (cx, box.y + 6), (cx, box.y + 6 + line_h - 4), 2)
+        else:
+            if self.sleeping:
+                hint = "She's asleep. Press any key to wake her."
+            elif self.listening:
+                hint = "Listening... talk now. Press Enter when you're done."
+            else:
+                hint = "Type a message and press Enter.   Space = talk   Esc = quit   F11 = full screen"
+            color = (255, 120, 135) if self.listening else (95, 110, 125)
+            screen.blit(font.render(hint, True, color), (box.x + 10, box.y + 6))
+        # the bubbles, newest at the bottom
+        y = box.y - 8
+        max_w = int(width * 0.72)
+        for who, text in reversed(self.history):
+            lines = wrap(font, text, max_w - 20)[-4:]
+            bubble_h = len(lines) * line_h + 10
+            if y - bubble_h < top + 6:
+                break
+            bubble_w = max(font.size(line)[0] for line in lines) + 20
+            x = 12 if who == "her" else width - 12 - bubble_w
+            rect = pygame.Rect(x, y - bubble_h, bubble_w, bubble_h)
+            fill = (12, 50, 72) if who == "her" else (45, 48, 56)
+            pygame.draw.rect(screen, fill, rect, border_radius=12)
+            if who == "her":
+                pygame.draw.rect(screen, (*config.FACE_COLOR,), rect, 1, border_radius=12)
+            color = (225, 240, 255) if who == "her" else (210, 210, 215)
+            for i, line in enumerate(lines):
+                screen.blit(font.render(line, True, color), (x + 10, rect.y + 5 + i * line_h))
+            y = rect.y - 6
 
     def _zzz(self, screen, width, height, now):
         """Little z's that float up from beside her head, grow, and fade (one every 1.2 s)."""
@@ -305,8 +515,8 @@ class Face:
             image = self._z_font.render("z", True, config.FACE_COLOR)
             image = pygame.transform.rotozoom(image, 15, 0.6 + t * 0.9)
             image.set_alpha(int(255 * math.sin(math.pi * t)))      # fade in, then out
-            x = width * 0.72 + math.sin(t * 5) * 12 + t * width * 0.06
-            y = height * 0.38 - t * height * 0.3
+            x = width * 0.70 + math.sin(t * 5) * 12 + t * width * 0.06
+            y = height * 0.40 - t * height * 0.3
             screen.blit(image, (x, y))
 
     def _eye(self, layer, center, w, h, side, f):

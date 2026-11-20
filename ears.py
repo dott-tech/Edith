@@ -60,10 +60,14 @@ class Ears:
         if not config.LISTENING_ENABLED:
             self.problem = "listening is turned off in config.py"
             return
-        model_dir = config.WHISPER_DIR / config.WHISPER_MODEL
-        if not (model_dir / "model.bin").exists():
+        # The best model that's fully downloaded: WHISPER_MODEL, else the smaller ones
+        # (small.en is a slow 484 MB download; until it's complete she uses base.en)
+        sizes = [config.WHISPER_MODEL] + [m for m in ("base.en", "tiny.en") if m != config.WHISPER_MODEL]
+        model_dir = next((config.WHISPER_DIR / m for m in sizes if (config.WHISPER_DIR / m / "model.bin").exists()), None)
+        if model_dir is None:
             self.problem = f"no speech model yet (run: python tools/download_whisper.py)"
             return
+        self.model_name = model_dir.name
         try:
             import sounddevice as sd
             from faster_whisper import WhisperModel

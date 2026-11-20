@@ -76,6 +76,8 @@ CLUES = [
     (r"\bhow old\b|\bage\b", r"\b(?:old|age|years|born|founded|built|formed)\b"),
     (r"\bhow (?:heavy|much does)\b|\bweigh", r"\b(?:weigh\w*|mass|kg|kilogram\w*|tons?|tonnes?|pounds?)\b"),
     (r"\bhow fast\b|\bspeed\b", r"\b(?:speed|fast|km/h|mph|per (?:hour|second))\b"),
+    (r"\bcapital\b", r"\bcapital\b"),
+    (r"\b(?:president|prime minister|king|queen|leader|ruler)\b", r"\b(?:president|prime minister|king|queen|leader|led|ruled|head of)\b"),               # "what's the capital of australia" -> "Its capital city is Canberra"
     (r"\bhow many people\b|\bpopulation\b", r"\b(?:population|people|inhabitants|lived)\b"),
     (r"\bhow many\b|\bhow much\b", COUNT),
     (r"\bwho (?:invented|discovered|found|created|made|wrote|built|founded|painted|designed)\b",
@@ -408,12 +410,13 @@ class Encyclopedia:
 
 # Everyday words whose Wikipedia page has a different name ("planes" is also a
 # genus of crabs; "aliens" is "Extraterrestrial life")
-ALIASES = {"plane": "airplane", "planes": "airplane", "aeroplane": "airplane", "aliens": "extraterrestrial life",
+# (added to the list above: a second "ALIASES = {...}" here used to REPLACE it, so "ww2" was lost)
+ALIASES.update({"plane": "airplane", "planes": "airplane", "aeroplane": "airplane", "aliens": "extraterrestrial life",
            "alien": "extraterrestrial life", "ufo": "unidentified flying object", "ufos": "unidentified flying object",
            "pyramids": "egyptian pyramids", "the pyramids": "egyptian pyramids", "the pyramid": "egyptian pyramids",
            "phones": "mobile phone", "phone": "mobile phone", "cell phone": "mobile phone", "wifi": "wi-fi",
            "the internet": "internet", "dinosaurs": "dinosaur", "volcanoes": "volcano", "earthquakes": "earthquake",
-           "the moon": "moon", "the sun": "sun", "computers": "computer", "robots": "robot", "magnets": "magnet"}
+           "the moon": "moon", "the sun": "sun", "computers": "computer", "robots": "robot", "magnets": "magnet"})
 
 
 class Shelf:
@@ -446,7 +449,10 @@ class Shelf:
         best = (None, None, 0.0)
         for book in self.books:
             found = book.best_answer(question)
-            if found[2] > best[2]:
+            # the big Wikipedia must CLEARLY beat Simple Wikipedia's answer: "capital of australia"
+            # got "Its capital city is Canberra" (0.99) from Simple, then the full one's
+            # "Liberal Party of the Australian Capital Territory" won by a hair
+            if found[2] > best[2] + (0.5 if best[0] else 0):
                 best = found
             if best[2] >= config.ENCYCLOPEDIA_ANSWER_MIN:
                 break                          # good enough: no need for the big one

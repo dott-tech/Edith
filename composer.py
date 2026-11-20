@@ -49,6 +49,10 @@ def reply_group(intent, text):
             return group
     return None
 
+# A plan, not something that happened: "maybe a dinner with my friends", "i'm gonna try"
+PLAN = re.compile(r"\b(?:maybe|probably|gonna|going to|will|planning|plan to|might|want to|wanna|next|tomorrow|tonight|"
+                  r"this weekend|soon|later)\b", re.IGNORECASE)
+
 class Composer:
     def __init__(self, lines, intents):
         self.lines = lines
@@ -62,6 +66,15 @@ class Composer:
         self.used_callbacks = set()
 
     def feeling(self, text):
+        """(cached: brain.py asks about the same message several times per turn)"""
+        cache = self.__dict__.setdefault("_feelings", {})
+        if text not in cache:
+            if len(cache) > 200:
+                cache.clear()
+            cache[text] = self._feeling(text)
+        return cache[text]
+
+    def _feeling(self, text):
         """'positive', 'negative' or 'neutral'. A neutral reaction is never wrong; a happy
         one to sad news is. So:
         1. Mood WORDS first ("sad", "hard", "flu", "great"; with "not" flipping them):
@@ -141,6 +154,9 @@ class Composer:
         listened, which a generic "Oh! What happened?" doesn't."""
         mood = mood or self.feeling(text)
         said = understanding.echo(text)
-        if said and random.random() < config.ECHO_CHANCE:
+        likes = re.match(r"^\W*i (?:really |just )?(?:love|like|enjoy|adore)\b", text, re.IGNORECASE)
+        if said and (likes or random.random() < config.ECHO_CHANCE):     # "i love software": always say it back
             return say("react_echo_" + mood, echo=said)
+        if mood != "negative" and PLAN.search(text):
+            return say("react_plan")      # "maybe a dinner with my friends": not "How did that happen?"
         return say("react_" + mood)

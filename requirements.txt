@@ -29,5 +29,5 @@ scipy>=1.10        # resampling for mics that can't record at 16 kHz
 # Phase 4: face (draws the eyes and mouth; on the Pi it uses the screen via HDMI)
 pygame-ce>=2.5
 
-# Added in later phases:
-# opencv-contrib-python, mediapipe   (phase 6: camera)
+# Phase 6: camera (face detection + LBPH recognition; the -contrib build has cv2.face)
+opencv-contrib-python>=4.8

@@ -156,6 +156,12 @@ class LearnedReplies:
             if any(earlier):
                 similar = linear_kernel(self.vectorizer.transform([before.lower()]), self.vectorizer.transform(earlier))[0]
                 context = {i: s for i, s in zip(best, similar)}
+        # Replies that change the subject need the GPT judge: judge them all in ONE batch
+        # (measured: 20 judge calls one by one took ~300 ms; one batch ~20 ms)
+        fits = {}
+        if judge is not None and hasattr(judge, "many"):
+            needs = [self.replies[i] for i in best if new_subject_words(self.replies[i], text)]
+            fits = dict(zip(needs, judge.many(text, needs))) if needs else {}
         scored = []
         for index, sim in zip(best, np.sort(sims)[::-1][:20]):
             reply = self.replies[index]
@@ -169,7 +175,7 @@ class LearnedReplies:
             if new_subject_words(reply, text):
                 # the human may have changed the subject ("Let's go swimming."):
                 # only allowed if the GPT judge says the reply really fits
-                fit = judge(text, reply) if judge else None
+                fit = fits[reply] if reply in fits else (judge(text, reply) if judge else None)
                 if fit is None or fit < config.GPT_FIT_MIN:
                     continue
                 bonus -= 0.02                              # slightly prefer replies that needed no judge

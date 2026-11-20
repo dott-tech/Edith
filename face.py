@@ -115,6 +115,7 @@ def wrap(font, text, width):
 class Face:
     def __init__(self, level=lambda: 0.0):
         self.level = level              # voice.level: how loud she is right now (0..1)
+        self.look = lambda: None        # camera.look (phase 6): where your face is, or None
         self.ready = False
         self.problem = None
         self.expression = "neutral"
@@ -231,7 +232,10 @@ class Face:
         else:
             name = "neutral"
         target = dict(NEUTRAL, **EXPRESSIONS[name])
-        if name == "neutral":           # idle: look around now and then
+        seen = None if self.sleeping else self.look()
+        if seen and name in ("neutral", "listening", "happy", "excited", "shy", "surprised", "sad"):
+            target["look_x"], target["look_y"] = seen   # phase 6: she looks at you
+        elif name == "neutral":         # idle: look around now and then
             if now > self._look_at:
                 self._idle_look = random.choice([(0, 0), (0, 0), (-0.5, 0.1), (0.5, 0.1), (-0.3, -0.3), (0.3, -0.3)])
                 self._look_at = now + random.uniform(2, 5)

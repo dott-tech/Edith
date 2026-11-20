@@ -78,8 +78,9 @@ MEANT = re.compile(
     r"[\s,:]+(?:like\s+|that\s+)?(.+?)\s*$", re.IGNORECASE)
 
 # "no not that, tell me about tigers": a "no" followed by a clear new request
+# ("wait" counts only with "not that": "wait what are you running on?" is just a new question)
 INSTEAD = re.compile(
-    rf"^{NO}[\s,.!]+(?:not\s+(?:that|this|those|it|the\s+\w+)(?:\s+one)?[\s,.!]+)?(?:i\s+want\s+|give\s+me\s+)?"
+    r"^(?:no+|nope|nah|nuh uh|wait(?=[\s,.!]+not\b))[\s,.!]+(?:not\s+(?:that|this|those|it|the\s+\w+)(?:\s+one)?[\s,.!]+)?(?:i\s+want\s+|give\s+me\s+)?"
     r"((?:tell\s+me|what|who|whats|what's|where|when|how|why|give\s+me|show\s+me|can\s+you|could\s+you|"
     r"let'?s|lets|play|explain|define|teach\s+me|quiz\s+me|do\s+you\s+know)\b.+)$", re.IGNORECASE)
 

@@ -207,6 +207,29 @@ SLEEP_MODE = True        # after goodbye / silence / "go to sleep": eyes close, 
 WAKE_WORDS = ["wake up", "hey", "hi", "hello", "eidith", "edith", "good morning", "are you there", "yo"]
 SOUNDS = True            # little chimes (sounds.py): listening, learned something, falling asleep, waking up
 SOUND_VOLUME = 0.25      # 0..1, compared to her voice
+
+# ---------- Camera (phase 6: camera.py) ----------
+CAMERA_ENABLED = True    # needs opencv-contrib-python and a camera; Eidith works without it
+CAMERA_INDEX = 0         # which camera (this laptop: 0 = the integrated webcam; 1 and 2 are dark)
+CAMERA_DSHOW = True      # Windows: open it with DirectShow (opens fast); ignored elsewhere
+CAMERA_MIRROR = False    # True if her eyes look AWAY from you instead of at you
+CAMERA_FPS = 10          # pictures checked per second (faces don't move that fast)
+CAMERA_WAKE_SECONDS = 1.0   # asleep: a face this long in front of her wakes her up
+# The face FINDER: YuNet (tools/download_face_model.py, 230 KB); without it, the Haar cascade
+FACE_DETECTOR_FILE = MODELS_DIR / "faces_model" / "face_detection_yunet_2023mar.onnx"
+FACE_DETECT_SCORE = 0.8  # how sure YuNet must be that it's a face (measured on you: 0.89-0.92)
+FACES_DIR = BASE_DIR / "faces"   # face photos + the trained recognizer (personal data, never in git)
+FACE_PHOTOS = 20         # photos taken when someone says she can remember their face
+# LBPH distance (small = same person), the MEDIAN over 1.5 s. Measured on this laptop (Nov 20),
+# the person she learned from 20 photos: median 65-74 a few minutes later, 82-88 fifteen minutes
+# later (single frames 60-111). So: at or below FACE_SURE_DISTANCE "I know that face!", up to
+# FACE_MATCH_DISTANCE "Is that you, Dott?" (a question costs nothing), above: she asks the name.
+# Every confirmed visit adds photos (camera.learn_more), so the distances should drop over time.
+# Tune with  python camera.py  (shows the distance live).
+FACE_SURE_DISTANCE = 62
+FACE_MATCH_DISTANCE = 95
+FACE_MAX_PHOTOS = 60     # per person: the newest ones are kept
+ASK_TO_REMEMBER_FACE = True   # ask "want me to remember your face?" (she never saves one without a yes)
 QUIT_WORDS = ["quit", "exit"]       # typing one of these closes the program
 
 # ---------- Face (phase 4: face.py) ----------

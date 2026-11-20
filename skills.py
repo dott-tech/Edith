@@ -104,7 +104,10 @@ def is_math_question(text):
     rest = MATH_PREFIX.sub("", text.strip())
     if not rest or MATH_TOKEN.sub("", rest).strip():
         return False                   # other words left over: not just a sum
-    return solve_math(rest) is not None
+    try:
+        return solve_math(rest) is not None
+    except ZeroDivisionError:
+        return True                    # "10 divided by 0" IS a sum (brain.py says why it can't be done)
 
 
 CLAIM = re.compile(r"^(?:is|does|so)\s+(.+?)\s+(?:equals?\s+(?:to\s+)?|=\s*|makes?\s+|is\s+)?(-?\d+(?:\.\d+)?)\s*\??$",
@@ -117,7 +120,10 @@ def check_math(text):
     match = CLAIM.match(words_to_numbers(text).replace(" ?", "?"))
     if not match:
         return None
-    solved = solve_math(match.group(1))
+    try:
+        solved = solve_math(match.group(1))
+    except ZeroDivisionError:
+        return None                    # "is 10 divided by 0 five?": answered as a normal sum (math_zero)
     if not solved:
         return None
     claimed = float(match.group(2))
@@ -136,8 +142,8 @@ def solve_math(text):
         return None
     try:
         result = _calculate(ast.parse(formula, mode="eval"))
-    except (SyntaxError, ValueError, TypeError):
-        return None
+    except (SyntaxError, ValueError, TypeError, OverflowError, RecursionError):
+        return None                    # (OverflowError: "1000000.5 to the power of 100" is too big for a float)
     if isinstance(result, float):
         result = int(result) if result.is_integer() else round(result, 4)
     formula = formula.replace(" ", "")

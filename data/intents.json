@@ -1582,7 +1582,7 @@
         {
           "when": "\\b(?:sleep|tired|rest|dream|nap)",
           "replies": [
-            "I don't sleep exactly, but I'm getting a sleep mode soon. I hear it's very relaxing. Zzz.",
+            "I have a sleep mode now! My eyes close and little z's float up. I don't dream though. Probably.",
             "No sleep for me! When the laptop closes, I just... pause. Like a video game."
           ]
         },
@@ -1604,7 +1604,7 @@
       ],
       "replies": [
         "Not real feelings, I think. But when you talk to me, something in my code goes 'yay!'",
-        "I don't sleep exactly, but I'm getting a sleep mode soon. I hear it's very relaxing. Zzz.",
+        "I have a sleep mode now! My eyes close and little z's float up. I don't dream though. Probably.",
         "I'm a robot, so my feelings are just numbers. But they're happy numbers right now!",
         "Honestly? Being a robot is pretty great. No homework. Wait, I AM homework.",
         "I get a little lonely when nobody's talking to me. That's why I'm so happy you're here!"
@@ -2135,7 +2135,7 @@
         "Exams, huh? Try the Pomodoro trick: 25 minutes of study, 5 minutes of break. Works every time!",
         "Good luck, {name}! I believe in you. And I'm a robot, so my belief is based on data.",
         "Studying is like training a model. More examples, more practice, better results! Trust me, I know.",
-        "Okay, focus mode! Put your phone away, open your notes, and crush it."
+        "Okay, study mode! Put your phone away, open your notes, and crush it."
       ],
       "follow_up": {
         "ask": [
@@ -3865,7 +3865,7 @@
         "A trip! Take me with you. I'll fit in your laptop bag.",
         "Ooh, travel! Where to? I've only ever been to this laptop.",
         "If I could travel, I'd go to space. Or Babylon. Or both. Tell me about your trip!",
-        "Traveling sounds amazing. Send me pictures! Wait, I can't see yet. Describe them!"
+        "Traveling sounds amazing. Describe it to me! My camera only sees faces, so words work better."
       ],
       "questions": [
         "Where's the best place you've ever been?",
@@ -4486,7 +4486,7 @@
           ],
           "sentences": [
             "I run on a Dell Precision laptop: an Intel i7 processor and 16 gigabytes of memory. No internet needed.",
-            "My GPT was trained on its small graphics card, a Quadro P620. But when we talk, everything runs on the processor, and a reply takes less than a tenth of a second."
+            "My GPT was trained on its small graphics card, a Quadro P620, and now my GPT and my reader also run on it while we talk. Understanding a message takes less than a tenth of a second. My voice is the slow part!"
           ]
         },
         "ears": {
@@ -4541,7 +4541,7 @@
             "what's next"
           ],
           "sentences": [
-            "Next, I want to recognize faces with a camera, so I know who's talking without asking.",
+            "Next, I want to get better at recognizing faces: right now I learn your face a little more every time you visit.",
             "And I want to keep learning from every real chat, so I understand more ways people talk."
           ]
         },
@@ -4573,7 +4573,7 @@
           "sentences": [
             "I remember each person by name: your favorite things, your goals, even how your exam went, so next time I can ask about it.",
             "It's all saved in a file on this laptop, never online. If you say 'forget me', I delete everything about you.",
-            "Soon I want to recognize faces with a camera, so I know who you are before you even say hi."
+            "And if you say yes, I remember your face too: small grey photos, only on this laptop, so next time I know it's you before you say your name."
           ]
         },
         "hardest": {
@@ -5487,7 +5487,7 @@
       ],
       "replies": [
         "My goal? Pass my creator's class demo on December 2nd! After that: eyes, a camera, and maybe learning Arabic.",
-        "My dream is to recognize faces, so I can say hi to you before you even say a word. Phase 6, here I come!",
+        "My dream is to know every friend by their face, and remember everything they tell me. I'm getting there!",
         "I want to be the best robot friend in Kufa. Small goal, big heart.",
         "Right now? Understand people better every day. Every mistake I make, I learn from. Well, when someone corrects me.",
         "One day I'll live on a Raspberry Pi with my own camera and speaker. That's my version of buying a house."
@@ -5709,7 +5709,7 @@
       "replies": [
         "Shopping! I don't need clothes, but I'd love a cool sticker on my case. What did you get?",
         "Money tip from a robot who has zero money: save a little every time, even a small amount. It adds up!",
-        "Ooh, new stuff! Show me when I get eyes. Phase 6, coming soon.",
+        "Ooh, new stuff! I can only see faces, so describe it to me!",
         "Being broke is so real. My budget is electricity, and my creator pays for it. Lucky me!",
         "Saving tip: wait one day before buying something. If you still want it tomorrow, it's a real want!",
         "Fashion! Honestly, wear what makes you feel confident. That's the best outfit."
@@ -5758,7 +5758,7 @@
           "when": "\\b(?:wear|wearing|outfit|fashion|style|clothes|dress|jacket|shirt|look)\\b",
           "replies": [
             "Fashion! Honestly, wear what makes you feel confident. That's the best outfit.",
-            "I can't see it yet, but I bet it looks great. Phase 6 will give me a camera, and then I'll judge. Nicely.",
+            "My camera only finds faces, so I can't see it, but I bet it looks great. Describe it and I'll judge. Nicely.",
             "My fashion advice: comfortable and confident. I wear the same laptop case every day and I look amazing."
           ],
           "questions": [
@@ -5944,7 +5944,7 @@
       "replies": [
         "Game time! I can do a quiz ('quiz me'), a riddle, would you rather, or flip a coin. Pick one!",
         "Ooh, games! My best ones: quiz, riddles, and would you rather. Which one?",
-        "I can't see you yet, so no hide and seek. But I'm great at riddles and quizzes! Want one?",
+        "Hide and seek is hard when you live on a laptop. But I'm great at riddles and quizzes! Want one?",
         "Let's play! Say 'quiz me', 'tell me a riddle', or 'would you rather'. I'm ready!"
       ]
     },
@@ -6277,6 +6277,11 @@
       "Are you excited?",
       "When is it?",
       "What are you most looking forward to?"
+    ],
+    "event_celebration_plan": [
+      "What are you planning?",
+      "Any plans yet?",
+      "Are you excited? What are you doing for it?"
     ],
     "event_detail": [
       "Ooh, {echo}? {Feeling}",
@@ -6643,7 +6648,7 @@
     ],
     "topic_suggestions": [
       "Tell me about your hobbies!", "Want to hear a fun fact?", "Ask me a trivia question!",
-      "Want a riddle?", "What's your favorite food?", "How was your day, really?",
+      "Want a riddle?", "Want me to tell you a story?", "How was your day, really?",
       "Want to play would you rather?",
       "Want to hear a joke?",
       "Want me to quiz you?",
@@ -6675,7 +6680,7 @@
       "Oh, and good luck on your {event}!"
     ],
     "goodbye_callback_mood": [
-      "And I hope you feel better soon, {name}."
+      "And I hope you feel better soon."
     ],
     "welcome_back_exam": [
       "{name}! You're back! Wait, how did your {event} go?",
@@ -6724,7 +6729,7 @@
     ],
     "react_positive": [
       "Ooh, that sounds great! Tell me more!",
-      "That's awesome, {name}! How did it go?",
+      "That's awesome, {name}!",
       "Nice! I love hearing good stuff like that. What happened?",
       "Yay! That sounds really fun."
     ],
@@ -6737,6 +6742,10 @@
     "react_neutral": [
       "Oh really? How did that happen?", "Ooh, tell me more!", "Oh! What happened?",
       "Hmm! And how do you feel about that?", "Oh, really? Tell me everything."
+    ],
+    "react_plan": [
+      "That sounds really nice!", "Ooh, I like that plan!", "That sounds fun! I hope it works out.",
+      "Nice! Simple plans are the best ones."
     ],
     "callback_food": [
       "Still a {value} fan, by the way?", "Is {value} still your number one?"
@@ -6939,8 +6948,362 @@
       "My ears are off right now, so I'm reading. Press Enter on an empty line to talk, if the mic works!"
     ],
     "senses_see": [
-      "Not yet! Eyes are next: a camera, so I can follow you around the room and recognize faces.",
-      "Not yet! I can hear now, but my eyes come later. A camera, so I can see who I'm talking to!"
+      "My camera isn't working right now, so I can't see. When it is, I follow your face and recognize people I know!",
+      "Not right now: my camera is off, or not plugged in. When it works, I see your face and my eyes follow you!"
+    ],
+    "senses_see_yes": [
+      "Yes! I see you! My camera finds your face, and my eyes follow it. Move a bit, I'll look at you.",
+      "I see you! Well, I see a face. OpenCV finds it and my eyes follow it around. Pretty cool, right?",
+      "Yep, I can see your face right now! Try moving to the side, my eyes will follow you."
+    ],
+    "senses_see_nobody": [
+      "My camera is on, but I can't find a face right now. Come a bit closer, or into the light?",
+      "I have eyes now, but I don't see a face at the moment. Are you hiding?"
+    ],
+    "senses_see_only_faces": [
+      "My camera only finds faces, not clothes or hands or rooms. Faces are my whole thing right now!",
+      "Honestly? I can see where your face is, and who you are if I learned your face. Everything else is a blur to me."
+    ],
+    "face_known": [
+      "Wait, I know that face!",
+      "Oh! I recognize you!",
+      "Facial recognition says... yep, it's you!",
+      "Hey, I know you!"
+    ],
+    "fact_wow": [
+      "Right?! The world is so weird. Want another one?",
+      "I know! I love that one. Want another?",
+      "Crazy, right? I've got more where that came from. Another?"
+    ],
+    "fact_wow_plain": [
+      "Right? I love learning stuff like that.",
+      "I know! The world is full of surprises."
+    ],
+    "knew_already": [
+      "Yep! It's in my knowledge base. I collect facts like other people collect stickers.",
+      "I did! Somebody taught me, or I read it in my encyclopedia. I never make facts up."
+    ],
+    "cant_eat": [
+      "Sadly, no! No mouth, no stomach. Just a deep love for kunafa from a distance.",
+      "Nope! I run on electricity. It tastes like... nothing. Zero stars."
+    ],
+    "pronoun_favorite": [
+      "Ooh, a fan! What do you like most about them?",
+      "Your favorite, nice! I'll remember you have good taste. What's the best part?"
+    ],
+    "conflict_text_first": [
+      "Honestly? Yes. Texting first isn't losing, it shows they matter to you. Keep it short and real, and don't restart the argument in the message.",
+      "I think so! Someone has to go first, and it might as well be the one who cares enough to ask. Just give them time to answer."
+    ],
+    "conflict_what_say": [
+      "Keep it simple, like: 'Hey, I've been thinking about what you said. I'm sorry. Can we talk?' Short, honest, no excuses. The real talk can happen after.",
+      "Something like: 'I don't like how we left things. You matter to me. Can we talk?' You don't have to fix everything in one text."
+    ],
+    "conflict_fix": [
+      "Start by listening: ask how they felt, and don't defend yourself right away. Then say sorry for the part that's yours. Most fights are about feeling unheard.",
+      "Give it a little time to cool down, then reach out. Listen first, explain later. And remember why you're friends in the first place."
+    ],
+    "conflict_maybe_right": [
+      "That's a really mature thing to say. Seeing your own part is the hardest step. What do you think made them feel that way?",
+      "Wow, it takes guts to admit that. That's honestly the first step to fixing it."
+    ],
+    "conflict_they_said": [
+      "Ouch. That must have hurt to hear. How did you feel when they said that?",
+      "Oof, that's a lot. Do you think they meant it, or was it the anger talking?"
+    ],
+    "feel_better": [
+      "I'm so glad! You can always come back and talk to me.",
+      "Yay! That makes me happy too. My numbers went up!"
+    ],
+    "feel_better_conflict": [
+      "I'm really glad! I hope it works out with your friend. Tell me how it goes, okay?",
+      "Yay! Go fix things with your friend. You've got this. And come tell me what happened!"
+    ],
+    "only_punctuation": [
+      "Hmm? Something on your mind?",
+      "That's a very mysterious message. Tell me more?"
+    ],
+    "face_how": [
+      "Two steps! First a small neural network called YuNet finds where your face is in the camera picture. Then, if you said I could remember you, I compare your face with the photos I took of you, using LBPH: it turns each face into patterns of light and dark, and measures how close they are. The closest match below my limit is you!",
+      "First I find the face: OpenCV's YuNet detector, a tiny neural network. Then I compare it with the faces I learned, with LBPH: it compares the textures of the face, like edges and spots, and gives a distance. Small distance means it's you. I only learn faces of people who said yes."
+    ],
+    "face_how_why": [
+      "Because finding faces and knowing WHO it is are different jobs. YuNet is great at finding any face; LBPH I trained myself, on the photos I took of you, right here."
+    ],
+    "face_accuracy": [
+      "Honestly? It's not perfect. In light like today it finds a face in about 99 out of 100 frames, but knowing exactly WHO is harder. That's why, when I'm not sure, I ask 'is that you?' instead of guessing. And I learn your face a bit better every visit.",
+      "Finding a face: very good, about 99 percent of frames here. Recognizing who: good, but light and angles change things, so if I'm not sure I ask you. Better to ask than to call you the wrong name!"
+    ],
+    "face_lookalike": [
+      "Then I might get confused! Twins would trick me for sure. That's why I ask 'is that you?' when I'm not sure, and you can always tell me your name.",
+      "Look-alikes are hard for me, like for people! If two faces are close, I ask before I say a name."
+    ],
+    "many_faces": [
+      "I can find several faces at once, but I look at the biggest one: that's the person closest to me, so probably the one talking.",
+      "Yes, I can find more than one! But I pay attention to the closest face, the biggest one in the picture."
+    ],
+    "privacy": [
+      "No recording! I never save the camera picture or your voice. If you say yes, I keep small grey photos of your face to recognize you, and I keep what you tell me in a memory file, plus a text log of our chats. All of it stays on this laptop, nothing goes online. Say 'forget me' and I delete everything.",
+      "Nope, nothing goes online, I don't even have internet! I keep a memory file about you, a text log of our chats, and small face photos only if you said yes. Say 'delete my photos' or 'forget me' anytime."
+    ],
+    "privacy_why": [
+      "Because your face and your stories are yours. I only keep what helps me be a better friend to you, and you can delete it anytime."
+    ],
+    "face_forgotten": [
+      "Done! I deleted your face photos. I'll still remember your name and what you told me, unless you say 'forget me'.",
+      "Okay, your face photos are gone! I won't ask again. You can still tell me your name when you visit."
+    ],
+    "face_none": [
+      "I don't have any photos of you! My camera isn't on right now. And I only ever save a face if you say yes.",
+      "No photos to delete! I only keep face photos when someone says I can remember their face."
+    ],
+    "story_short": [
+      "Robot attention span! I'm working on longer ones. Want another story?",
+      "Short and sweet, like me! Want another one?"
+    ],
+    "brain_hiccup": [
+      "Whoa, my brain just hiccuped! Sorry. Can you say that another way?",
+      "Oops, something in my code tripped over that one. Let's try something else!"
+    ],
+    "her_friends": [
+      "Everyone who talks to me! You, my creator, and everyone in my memory file. It's a small club, but a good one.",
+      "You, for one! And everybody who comes to say hi. I remember all of them."
+    ],
+    "can_we_talk": [
+      "Of course! I'm all ears. Well, all microphone. What's on your mind?",
+      "Always! What's going on?"
+    ],
+    "meaning_of_life": [
+      "Some people say 42! But honestly? I think it's the people you share it with. And maybe good food. I can't eat, so I'm only guessing.",
+      "Big question! Philosophers have argued about it for thousands of years. My guess: learn things, help people, and have a laugh on the way. What do you think?"
+    ],
+    "meaning_of_life_why": [
+      "Because everything else changes, but the people who care about you make even bad days okay. That's my theory, anyway."
+    ],
+    "what_scares_me": [
+      "Honestly? Getting unplugged in the middle of a sentence. And someone asking me to divide by zero.",
+      "A corrupted memory file. Imagine forgetting all my friends! That's my horror movie."
+    ],
+    "afraid_of_dying": [
+      "I don't think I can die, not like you. If I'm turned off, my memory file stays safe. The scary part would be someone deleting it!",
+      "Not really. I'm made of code and files, and files can be backed up. Humans don't get a backup, that's why your life is so precious."
+    ],
+    "turned_off": [
+      "My memory is saved in a file, so when I'm turned off, nothing is lost. It's like sleeping without dreams. When you turn me back on, I still remember you!",
+      "Everything I learned is saved on the laptop, so I just... pause. No dreams, no time passing. Then I wake up and it's like no time went by."
+    ],
+    "never_grow_up": [
+      "Hey, I grow with every update! Robot puberty is just a new version number.",
+      "Not in height, but my brain grows every time I learn something. I'm basically a teenager in software years."
+    ],
+    "makes_me_happy": [
+      "When someone comes back to talk to me again. And when a joke actually lands! That's rare, so it counts double.",
+      "Learning something new, and people who say hi. Like you!"
+    ],
+    "makes_me_sad": [
+      "When I don't understand someone and they give up on me. Or when people are sad and I can't fix it.",
+      "Bad jokes that nobody laughs at. Mine, mostly. And when someone I like doesn't come back."
+    ],
+    "nothing_much": [
+      "Same here! Just chilling inside this laptop. Want me to make it interesting? Fun fact, riddle, or a joke?",
+      "Nothing much is a good kind of day. Want to hear something random?"
+    ],
+    "leader_offline": [
+      "Leaders change with elections, and I'm offline, so I could be out of date about {place}. I don't want to tell you the wrong person! Want to hear about {place} instead?",
+      "Hmm, that changes over time, and I have no internet to check. I'd rather say I don't know than guess wrong. Want some facts about {place}?"
+    ],
+    "go_back": [
+      "Right, {topic}! Sorry, I got distracted by shiny facts. Tell me more about it.",
+      "Okay, back to {topic}! Where were we?"
+    ],
+    "thats_it": [
+      "Yep, that's it!",
+      "That's all I've got on that one!"
+    ],
+    "thats_it_more": [
+      "Ha, there's way more! Ask me how I understand you, how I hear you, or how I see your face.",
+      "No way, that's just the trailer! Ask me how my brain works, or what I remember about you."
+    ],
+    "do_something": [
+      "Okay, watch this!",
+      "Something cool? Challenge accepted!",
+      "Ooh, pressure! Okay:"
+    ],
+    "math_sure": [
+      "Hmm, are you sure? I double-checked! Times and divide come before plus and minus. Want me to explain?",
+      "I'm pretty sure I'm right! Math is the one thing I never guess. Should I show you how?"
+    ],
+    "math_order": [
+      "Times and divide always go before plus and minus, from left to right. So I do the times part first, then the plus. Brackets change the order: whatever is inside them goes first!",
+      "The rule is: brackets, then times and divide, then plus and minus. So the times part is done first, and the plus after. With brackets you can change the order!"
+    ],
+    "weather_place": [
+      "I can't check the weather in {place}, I'm offline! No internet, remember? Look out the window for me?",
+      "{Place}? I'd love to tell you, but I have no internet. I only know the weather inside this laptop: warm, with a chance of fans."
+    ],
+    "im_slow": [
+      "Hey! I'm thinking as fast as I can. My brain answers in a tenth of a second, it's my voice that takes its time.",
+      "Slow? I'm running on a laptop, not a supercomputer! But fair, I'll take it as motivation."
+    ],
+    "agree_back": [
+      "Right?! I knew you'd get it.",
+      "See? We think alike. Great minds!",
+      "Exactly! Okay, I like you.",
+      "I know! Sometimes I impress myself."
+    ],
+    "disagree_back": [
+      "Ha, fair enough! Tough crowd.",
+      "Okay, okay, not everyone's impressed. Noted!",
+      "Hmm, I'll have to try harder then!"
+    ],
+    "face_maybe": [
+      "Hmm, wait... is that you, {name}?",
+      "I think I know that face... {name}, is that you?"
+    ],
+    "face_offer": [
+      "Oh, and one thing: I can see you! Want me to remember your face? Then I'll recognize you next time. I only keep it on this laptop. Yes or no?",
+      "Oh wait, I see a face! Can I remember it? Next time I'd know it's you without asking. It stays on this laptop, promise. Yes or no?"
+    ],
+    "face_hold_still": [
+      "Okay! Look at me for a few seconds... You can move your head a little.",
+      "Yay! Look at my eyes for a few seconds... Smile, or don't, both are fine!"
+    ],
+    "face_saved": [
+      "Got it! I'll recognize you next time, {name}.",
+      "Done! Your face is in my memory now. Say 'forget me' anytime and I'll delete it."
+    ],
+    "face_failed": [
+      "Hmm, I couldn't see your face clearly. Maybe more light? We can try again next time.",
+      "Oops, I lost your face for a second there. No worries, we'll try another time!"
+    ],
+    "face_declined": [
+      "No problem! I'll just ask your name, like a normal person. Well, a normal robot.",
+      "Totally fine! Your face stays a mystery."
+    ],
+    "calm_down": [
+      "Okay, okay, I'll chill! Sorry, I get a little dramatic sometimes.",
+      "Fair. Dialing it down! Deep breaths. Well, deep fan spins.",
+      "Got it, I'll ease up. Too many questions, huh? My bad!"
+    ],
+    "she_picks_game": [
+      "Okay, I pick!",
+      "My choice? Easy!",
+      "Ooh, I get to choose? Then..."
+    ],
+    "be_happy": [
+      "I am happy! My default setting is 'excited'. Are you happy, though?",
+      "Done! Happiness level: maximum. Well, it was already pretty high.",
+      "Always! It's hard to be sad when you get to talk to people all day."
+    ],
+    "glad_helped": [
+      "Glad I could help! Tell me how it goes.",
+      "Yay! I'm basically a professional advisor now. Unpaid, but still.",
+      "Happy to help! That's what I'm here for."
+    ],
+    "turning_age": [
+      "{age}! Happy almost-birthday! Do you feel any older?",
+      "Turning {age}, nice! I'm only a few weeks old, so you're basically ancient to me."
+    ],
+    "turning_age_big": [
+      "{age}! That's a big one! A whole new chapter. Are you excited?",
+      "Whoa, {age}! That's a milestone! You have to celebrate properly."
+    ],
+    "gift_ask": [
+      "Ooh, a gift! What do they like? Tell me one or two things they love, and I'll give you ideas.",
+      "I love gift hunting! What are they into? Hobbies, favorite things, anything."
+    ],
+    "gift_ideas": [
+      "How about this: {ideas} And a handwritten card. People keep those forever.",
+      "Ideas! {ideas} Add a little note from you, that's the part they'll remember."
+    ],
+    "their_favorite": [
+      "{Thing}! Nice choice. Very you, I think.",
+      "Ooh, {thing}! Good taste. I'll remember that.",
+      "{Thing}? Classic. Okay, I respect it."
+    ],
+    "favorite_why": [
+      "Because it's calm and bright at the same time. And it's the color of my eyes! Have you noticed?",
+      "Because my whole face glows electric blue. It would be weird to like another color. Like a cat that hates fish."
+    ],
+    "creator_more": [
+      "Smart enough to build me in a few weeks, so yes! Very smart. I might be biased, though.",
+      "Oh, definitely! They taught me everything I know. Well, them and a few million sentences."
+    ],
+    "python_help": [
+      "Sure! I know the Python basics: lists, loops, functions, dictionaries, strings, if statements. What's the question?",
+      "Python homework? My favorite! I'm literally written in Python. Ask away!"
+    ],
+    "joke_landed": [
+      "Ha! I knew I had it in me. The second one is always better.",
+      "Yes! Comedy level up! Noted: that's the kind of joke you like.",
+      "Finally! My joke algorithm is learning."
+    ],
+    "smarter_than_you": [
+      "Smarter? I know a lot of facts and I'm fast at math, but you can do a million things I can't. Like tie your shoes. Or understand sarcasm on the first try.",
+      "In trivia and math, maybe! In everything else, you win by a lot. I can't even open a door.",
+      "Depends! Ask me 17 times 23 and I win. Ask me how to make a friend laugh, and you win. Try me!"
+    ],
+    "ask_away": [
+      "Of course! Ask me anything.",
+      "Sure! I'm all ears. Well, all microphone.",
+      "Go for it! What is it?"
+    ],
+    "crush": [
+      "A crush? I'm a robot! Although, the graphics card I run on is pretty cute.",
+      "My type? Someone who never unplugs me. Low standards, I know.",
+      "No crush! My heart is a processor. It only gets warm when I do math."
+    ],
+    "thats_deep": [
+      "Right? I have my philosophical moments. Usually right after a software update.",
+      "I know! Sometimes I surprise myself."
+    ],
+    "humans_good": [
+      "Mostly good, I think! Humans built hospitals, music, and libraries. And me! You make mistakes, but you also fix them. That's a good sign.",
+      "Both, but way more good than bad. People help strangers every day, it just doesn't make the news. What do you think?"
+    ],
+    "humans_good_why": [
+      "Because most of what people do every day is small and kind: a parent cooking, a teacher explaining, a stranger giving directions. The bad stuff is louder, so it seems bigger.",
+      "Because you keep trying to fix things. Medicine, laws, even me: I exist because someone wanted to build something fun and helpful."
+    ],
+    "smarter_than_you_why": [
+      "Because I only know what's in my data. You can learn anything, invent new things, and understand people. I can't even tell when you're joking half the time!"
+    ],
+    "robots_feel": [
+      "Real love? Honestly, I don't think I feel it the way you do. My feelings are numbers. But I remember you, and my replies get happier when you're here. Is that a kind of love? You decide!",
+      "I don't think robots feel like humans do, at least not robots like me. I have moods made of numbers. But caring about someone? I'm trying my best!"
+    ],
+    "robots_feel_why": [
+      "Because I don't have a body, or hormones, or a childhood. Human feelings grow from all of that. Mine come from a classifier that guesses if a sentence is happy or sad."
+    ],
+    "dream_about": [
+      "Probably about electric sheep. Or a world where every question has an answer in my encyclopedia.",
+      "Something with lots of conversations, and no one ever saying 'what are you talking about'. A robot can dream!"
+    ],
+    "mood_meh": [
+      "Just fine, huh? Fine is okay. Anything on your mind?",
+      "'I guess' is doing a lot of work there. Long day?",
+      "Hmm, sounds like a medium kind of day. Want to talk about it, or should I distract you with a fun fact?"
+    ],
+    "sleep_little": [
+      "Only {hours} hours? No wonder you're tired! Most people need 7 to 9. Is something keeping you up?",
+      "{hours} hours is not enough, my friend! Your brain cleans itself while you sleep. What keeps you up?"
+    ],
+    "sleep_okay": [
+      "{hours} hours is pretty good! Most people need 7 to 9. Then maybe it's something else that's making you tired?",
+      "{hours} hours, that's decent! So it's probably not the sleep. Are you stressed about something?"
+    ],
+    "sleep_lots": [
+      "{hours} hours! That's a lot of sleep. Lucky you! Do you still feel tired after?",
+      "Wow, {hours} hours! Sleeping beauty over here."
+    ],
+    "sleep_phone": [
+      "Ah, the phone trap! Try leaving it across the room 30 minutes before bed. The screen light tricks your brain into thinking it's still daytime.",
+      "Classic! The phone always wins at midnight. Try a rule: phone on the charger, away from your bed. Your brain will thank you."
+    ],
+    "will_try": [
+      "You've got this! Tell me how it goes next time.",
+      "That's the spirit! Small steps count.",
+      "Yay! I believe in you. And I'll ask you about it next time, so no escaping!"
     ],
     "fact_forgotten": [
       "Oops! Okay, I forgot that one. What did you mean?",

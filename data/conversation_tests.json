@@ -1070,6 +1070,831 @@
      ]
     }
    ]
+  },
+  {
+   "name": "game offer: yes starts a game (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im noor"
+    },
+    {
+     "say": "lets play a game",
+     "has": [
+      "quiz",
+      "riddle",
+      "would you rather"
+     ]
+    },
+    {
+     "say": "yes",
+     "has": [
+      "would you rather",
+      "riddle",
+      "question",
+      "\\?"
+     ],
+     "not": [
+      "what do you wanna talk about"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "trivia follow-ups (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im hassan"
+    },
+    {
+     "say": "whats the capital of australia",
+     "has": [
+      "canberra"
+     ],
+     "not": [
+      "liberal",
+      "party"
+     ]
+    },
+    {
+     "say": "and japan",
+     "has": [
+      "tokyo"
+     ],
+     "not": [
+      "learned something new"
+     ]
+    },
+    {
+     "say": "what about egypt",
+     "has": [
+      "cairo"
+     ]
+    },
+    {
+     "say": "when did world war 2 end",
+     "has": [
+      "1945"
+     ],
+     "not": [
+      "scipio",
+      "carthage"
+     ]
+    },
+    {
+     "say": "are you smarter than me",
+     "has": [
+      "smart",
+      "win",
+      "math",
+      "facts"
+     ],
+     "not": [
+      "teach me",
+      "what's the answer"
+     ]
+    },
+    {
+     "say": "why",
+     "has": [
+      "because"
+     ]
+    },
+    {
+     "say": "prove it",
+     "not": [
+      "learned something new",
+      "thanks, hassan"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jokes: another one, that one was better (2026-11-20)",
+   "turns": [
+    {
+     "say": "hey im omar"
+    },
+    {
+     "say": "tell me a joke"
+    },
+    {
+     "say": "lol thats bad",
+     "has": [
+      "tough crowd",
+      "work on",
+      "comedy",
+      "noted",
+      "oof",
+      "fair",
+      "material"
+     ],
+     "not": [
+      "are you okay",
+      "doesn't sound fun"
+     ]
+    },
+    {
+     "say": "another one",
+     "has": [
+      "\\?",
+      "!"
+     ],
+     "not": [
+      "are you asking",
+      "right\\?"
+     ]
+    },
+    {
+     "say": "ok that one was better",
+     "has": [
+      "knew",
+      "level up",
+      "finally",
+      "algorithm",
+      "better"
+     ],
+     "not": [
+      "new sentence unlocked",
+      "learning it now"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tired, sleep and advice (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im zainab"
+    },
+    {
+     "say": "im fine i guess",
+     "not": [
+      "love that"
+     ]
+    },
+    {
+     "say": "idk i just feel tired all the time"
+    },
+    {
+     "say": "i sleep like 5 hours",
+     "has": [
+      "5 hours",
+      "7 to 9",
+      "not enough"
+     ],
+     "not": [
+      "awesome"
+     ]
+    },
+    {
+     "say": "because i stay up on my phone",
+     "has": [
+      "phone",
+      "bed",
+      "screen"
+     ]
+    },
+    {
+     "say": "ok ill try",
+     "has": [
+      "got this",
+      "spirit",
+      "believe",
+      "small steps"
+     ],
+     "not": [
+      "tell me more"
+     ]
+    },
+    {
+     "say": "can i ask you something",
+     "has": [
+      "sure",
+      "of course",
+      "go for it",
+      "ask"
+     ],
+     "not": [
+      "what's the answer",
+      "teach"
+     ]
+    },
+    {
+     "say": "whats your type",
+     "has": [
+      "type",
+      "unplug",
+      "crush",
+      "robot"
+     ],
+     "not": [
+      "who i am"
+     ]
+    },
+    {
+     "say": "do you think robots can love",
+     "has": [
+      "love",
+      "feel"
+     ],
+     "not": [
+      "dangerous jobs",
+      "defusing"
+     ]
+    },
+    {
+     "say": "are we good or bad",
+     "has": [
+      "good"
+     ],
+     "not": [
+      "moved on"
+     ]
+    },
+    {
+     "say": "what would you dream about",
+     "has": [
+      "sheep",
+      "dream",
+      "conversation"
+     ],
+     "not": [
+      "are you asking",
+      "right\\?"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "birthday, gift and python help (2026-11-20)",
+   "turns": [
+    {
+     "say": "heyy eidith",
+     "has": [
+      "hey",
+      "hi",
+      "hello",
+      "mariam"
+     ],
+     "not": [
+      "what else is on your mind",
+      "tell me more"
+     ]
+    },
+    {
+     "say": "im mariam"
+    },
+    {
+     "say": "its my birthday next week",
+     "has": [
+      "birthday"
+     ],
+     "not": [
+      "when is it",
+      "when's the big day"
+     ]
+    },
+    {
+     "say": "im turning 20",
+     "has": [
+      "20"
+     ],
+     "not": [
+      "how did it go"
+     ]
+    },
+    {
+     "say": "idk maybe a dinner with my friends",
+     "not": [
+      "how did that happen",
+      "what happened"
+     ]
+    },
+    {
+     "say": "what should i get my mom for her birthday",
+     "has": [
+      "gift",
+      "like",
+      "into"
+     ],
+     "not": [
+      "your friends",
+      "beyond my skills"
+     ]
+    },
+    {
+     "say": "she likes flowers and cooking",
+     "has": [
+      "flowers",
+      "cookbook",
+      "spice"
+     ]
+    },
+    {
+     "say": "good idea",
+     "has": [
+      "help",
+      "advisor"
+     ]
+    },
+    {
+     "say": "whats ur favorite color",
+     "has": [
+      "blue"
+     ]
+    },
+    {
+     "say": "mine is black",
+     "has": [
+      "black"
+     ],
+     "not": [
+      "meat",
+      "\\{"
+     ]
+    },
+    {
+     "say": "why blue",
+     "has": [
+      "because"
+     ],
+     "not": [
+      "sunlight",
+      "scatter"
+     ]
+    },
+    {
+     "say": "who made you"
+    },
+    {
+     "say": "is he smart",
+     "has": [
+      "smart",
+      "them",
+      "taught"
+     ],
+     "not": [
+      "microcar",
+      "brand"
+     ]
+    },
+    {
+     "say": "can you help me with my python homework",
+     "has": [
+      "python",
+      "question",
+      "ask"
+     ],
+     "not": [
+      "focus mode",
+      "motivation"
+     ]
+    },
+    {
+     "say": "whats a list in python",
+     "has": [
+      "list",
+      "\\["
+     ]
+    },
+    {
+     "say": "and a dictionary",
+     "has": [
+      "key",
+      "value"
+     ],
+     "not": [
+      "book",
+      "lexeme"
+     ]
+    },
+    {
+     "say": "how do i reverse a list",
+     "has": [
+      "reverse",
+      "\\[::-1\\]"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "comments on what she said (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im dott"
+    },
+    {
+     "say": "tell me a fun fact"
+    },
+    {
+     "say": "woah thats crazy",
+     "has": [
+      "right",
+      "know",
+      "crazy",
+      "another"
+     ],
+     "not": [
+      "tell me more",
+      "that sounds great",
+      "how did it go",
+      "what happened"
+     ]
+    },
+    {
+     "say": "did you know that already",
+     "has": [
+      "knowledge",
+      "facts",
+      "taught",
+      "encyclopedia",
+      "make facts up"
+     ],
+     "not": [
+      "teach me",
+      "what's the answer"
+     ]
+    },
+    {
+     "say": "whats your favorite food"
+    },
+    {
+     "say": "haha you cant eat",
+     "has": [
+      "no",
+      "electricity",
+      "stomach"
+     ],
+     "not": [
+      "hungry",
+      "go get some food"
+     ]
+    },
+    {
+     "say": "nice choice",
+     "not": [
+      "what else is on your mind"
+     ]
+    },
+    {
+     "say": "im bored"
+    },
+    {
+     "say": "idk you pick",
+     "has": [
+      "\\?",
+      "!"
+     ],
+     "not": [
+      "what's next"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "messy typing, go back, wrong math (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im hussein"
+    },
+    {
+     "say": "nothin much hbu",
+     "not": [
+      "i agree with you"
+     ]
+    },
+    {
+     "say": "anyway what do u know about black holes",
+     "has": [
+      "gravity",
+      "light"
+     ]
+    },
+    {
+     "say": "how are they formed",
+     "not": [
+      "not even light can escape"
+     ]
+    },
+    {
+     "say": "wait go back to the gym thing",
+     "has": [
+      "gym"
+     ],
+     "not": [
+      "how did that happen"
+     ]
+    },
+    {
+     "say": "tell me abt yourself"
+    },
+    {
+     "say": "thats it?",
+     "has": [
+      "more",
+      "trailer"
+     ],
+     "not": [
+      "english language word"
+     ]
+    },
+    {
+     "say": "do somthing cool",
+     "not": [
+      "teach me",
+      "what's the answer"
+     ]
+    },
+    {
+     "say": "whats 2+2*3",
+     "has": [
+      "8"
+     ]
+    },
+    {
+     "say": "no thats wrong",
+     "has": [
+      "sure",
+      "double",
+      "never guess"
+     ],
+     "not": [
+      "my bad",
+      "what did you mean"
+     ]
+    },
+    {
+     "say": "explain",
+     "has": [
+      "times",
+      "before",
+      "brackets"
+     ],
+     "not": [
+      "noted for next time"
+     ]
+    },
+    {
+     "say": "who is the president of the usa",
+     "has": [
+      "offline",
+      "out of date",
+      "internet",
+      "change"
+     ]
+    },
+    {
+     "say": "whats the weather like"
+    },
+    {
+     "say": "i meant in baghdad",
+     "has": [
+      "baghdad",
+      "internet",
+      "offline"
+     ],
+     "not": [
+      "where are you going"
+     ]
+    },
+    {
+     "say": "ur kinda slow",
+     "has": [
+      "fast",
+      "laptop",
+      "voice",
+      "processor"
+     ],
+     "not": [
+      "are you being mean"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fight with a friend (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im noor"
+    },
+    {
+     "say": "can we talk",
+     "has": [
+      "of course",
+      "always",
+      "ears",
+      "what's"
+     ],
+     "not": [
+      "would you rather"
+     ]
+    },
+    {
+     "say": "i had a fight with my best friend"
+    },
+    {
+     "say": "she said i never listen to her",
+     "has": [
+      "ouch",
+      "hurt",
+      "oof",
+      "feel"
+     ],
+     "not": [
+      "awesome",
+      "great",
+      "nice"
+     ]
+    },
+    {
+     "say": "maybe shes right",
+     "has": [
+      "mature",
+      "guts",
+      "first step",
+      "hardest"
+     ],
+     "not": [
+      "sounds really nice",
+      "awesome"
+     ]
+    },
+    {
+     "say": "i dont know how to fix it",
+     "has": [
+      "listen",
+      "sorry",
+      "reach out",
+      "cool down"
+     ]
+    },
+    {
+     "say": "should i text her first",
+     "has": [
+      "yes",
+      "think so",
+      "first"
+     ],
+     "not": [
+      "sounds great",
+      "tell me more"
+     ]
+    },
+    {
+     "say": "what do i even say",
+     "has": [
+      "sorry",
+      "talk",
+      "matter"
+     ],
+     "not": [
+      "teach me",
+      "what's the answer"
+     ]
+    },
+    {
+     "say": "thats actually good advice",
+     "has": [
+      "help",
+      "advisor"
+     ],
+     "not": [
+      "learned something new"
+     ]
+    },
+    {
+     "say": "what scares you",
+     "has": [
+      "unplug",
+      "divide",
+      "memory",
+      "horror"
+     ]
+    },
+    {
+     "say": "what happens when you get turned off",
+     "has": [
+      "memory",
+      "file",
+      "pause",
+      "sleep"
+     ],
+     "not": [
+      "did you mean"
+     ]
+    },
+    {
+     "say": "what makes you sad",
+     "has": [
+      "understand",
+      "sad",
+      "jokes",
+      "come back"
+     ]
+    },
+    {
+     "say": "i feel better now thanks",
+     "has": [
+      "glad",
+      "friend",
+      "yay"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "camera, privacy and edge cases (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im prof"
+    },
+    {
+     "say": "how does your face recognition work",
+     "has": [
+      "yunet",
+      "lbph",
+      "face"
+     ],
+     "not": [
+      "one day",
+      "to-do list"
+     ]
+    },
+    {
+     "say": "how accurate is it",
+     "has": [
+      "perfect",
+      "percent",
+      "99",
+      "ask"
+     ],
+     "not": [
+      "electronic voting"
+     ]
+    },
+    {
+     "say": "what if two people look alike",
+     "has": [
+      "twins",
+      "confused",
+      "look-alike",
+      "ask"
+     ]
+    },
+    {
+     "say": "are you recording me",
+     "has": [
+      "no",
+      "never",
+      "laptop",
+      "online"
+     ]
+    },
+    {
+     "say": "delete my photos",
+     "has": [
+      "photos",
+      "deleted",
+      "gone",
+      "no photos"
+     ],
+     "not": [
+      "not something i do"
+     ]
+    },
+    {
+     "say": "?",
+     "not": [
+      "wrote it down"
+     ]
+    },
+    {
+     "say": "what is 10 divided by 0",
+     "has": [
+      "zero",
+      "universe"
+     ]
+    },
+    {
+     "say": "whats 999999 times 999999",
+     "has": [
+      "999998000001"
+     ]
+    },
+    {
+     "say": "tell me a story"
+    },
+    {
+     "say": "that was short",
+     "has": [
+      "short",
+      "another"
+     ],
+     "not": [
+      "tell me everything"
+     ]
+    }
+   ]
   }
  ]
 }

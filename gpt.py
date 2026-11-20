@@ -157,6 +157,37 @@ class Eidith_GPT:
         picked = log_probs.gather(2, targets.unsqueeze(-1)).squeeze(-1)[0]
         return float(picked[-len(answer):].mean())
 
+    @torch.no_grad() if torch is not None else (lambda f: f)
+    def log_probs(self, message, replies, before=None):
+        """log_prob for many replies at once: one batch through the model instead of one
+        pass per reply (the graphics card does them all in parallel)."""
+        context = self.prompt(message, before)
+        rows, lengths = [], []
+        for reply in replies:
+            answer = self.encode(reply, 24) + [END]
+            rows.append((context + answer)[-self.max_length:])
+            lengths.append(len(answer))
+        width = max(len(r) for r in rows)
+        tokens = torch.full((len(rows), width), PAD, dtype=torch.long)
+        for i, row in enumerate(rows):
+            tokens[i, :len(row)] = torch.tensor(row)
+        tokens = tokens.to(self.device)
+        log_probs = F.log_softmax(self.model(tokens[:, :-1]), dim=-1)
+        picked = log_probs.gather(2, tokens[:, 1:].unsqueeze(-1)).squeeze(-1)
+        out = []
+        for i, row in enumerate(rows):            # the reply's words: the last `length` of this row
+            end = len(row) - 1
+            out.append(float(picked[i, end - lengths[i]:end].mean()))
+        return out
+
+    def judge_many(self, message, replies):
+        """judge() for many replies at once: [fit, ...] (same numbers, much faster)."""
+        if not replies:
+            return []
+        with_message = self.log_probs(message, replies)
+        without = self.log_probs("", replies)
+        return [w - wo for w, wo in zip(with_message, without)]
+
     def judge(self, message, reply, before=None):
         """How well does `reply` fit `message`? Returns (fit, fluency).
         fit = log P(reply | message) - log P(reply | nothing): positive means the

@@ -1,5 +1,7 @@
 {
   "_about": "Texting words -> plain English. Eidith reads every message through this first (language.py). Only whole words are replaced. Add your own!",
+  "doin": "doing", "nothin": "nothing", "somthing": "something", "sumthing": "something", "goin": "going", "somethin": "something",
+  "heyy": "hey", "heyyy": "hey", "heyyyy": "hey", "hii": "hi", "hiii": "hi", "hiiii": "hi", "helloo": "hello", "hellooo": "hello", "byee": "bye", "byeee": "bye", "okk": "ok", "okkk": "ok", "thanx": "thanks", "noo": "no", "nooo": "no", "yayy": "yay", "lmaoo": "lmao", "sooo": "so",
   "wyd": "what are you doing", "wbu": "what about you", "hbu": "how about you", "hru": "how are you",
   "ily": "i love you", "ilysm": "i love you so much", "idk": "i don't know", "idc": "i don't care",
   "brb": "be right back", "gtg": "got to go", "g2g": "got to go", "ttyl": "talk to you later",

@@ -153,8 +153,9 @@ def echo(text, max_words=9):
     for i, word in enumerate(words):
         lower = word.lower()
         if lower == "you" and i > 0 and (words[i - 1].lower() in ("to", "with", "for", "at", "about", "like", "tell", "told")
-                                         or i == len(words) - 1):
-            swapped.append("me")                       # "i told you" -> "you told me", "i built you" -> "you built me"
+                                         or i == len(words) - 1
+                                         or (i + 1 < len(words) and words[i + 1].lower() == "to")):
+            swapped.append("me")    # "i told you" -> "you told me"; "i want you to ease up" -> "you want me to ease up"
         elif lower in ("am", "was") and i > 0 and words[i - 1].lower() == "i":
             swapped.append("are" if lower == "am" else "were")     # "i was" -> "you were" (but "it was" stays)
         else:

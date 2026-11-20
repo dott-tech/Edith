@@ -21,7 +21,9 @@ Phase 5: SLEEP MODE + sound effects (sounds.py). After a goodbye, a long
 silence or "go to sleep", her eyes close and little z's float up. Any key,
 Enter, typing (or "hey eidith" in auto-listen mode) wakes her. Small chimes
 play when she starts/stops listening, learns something, falls asleep and wakes.
-Phase 6 will swap identify_user() for the camera, without touching the brain.
+Phase 6: she SEES (camera.py). Her eyes follow your face, a face walking up
+wakes her, and she recognizes people who let her remember their face
+("Wait, I know that face!"), so they don't have to say their name.
 """
 import queue
 import re
@@ -31,6 +33,7 @@ import time
 
 import config
 from brain import Brain, looks_like_question
+from camera import Camera
 from ears import Ears
 from face import Face, expression_for
 from memory import Memory
@@ -44,10 +47,12 @@ ears = None    # created in run()
 sounds = Sounds.__new__(Sounds)    # created in run(); until then a silent one
 sounds.ready = False
 face = Face()  # started in run(); does nothing if there's no screen
+camera = Camera()   # started in run(); does nothing without a camera
 feeling = lambda text: "neutral"   # brain.composer.feeling, for the face's expression
 brain_lines = None   # brain.say_line, for "I didn't catch that"
 _ear_errors = 0
 _spoken = False      # was the last thing the person said spoken (not typed)?
+_recognized = False  # did she recognize this person's face? (phase 6)
 
 
 def _read_keyboard():
@@ -175,7 +180,16 @@ def sleep_until_woken():
     face.set_sleeping(True)
     sounds.play("sleep")
     auto = config.LISTEN_MODE == "auto" and ears.ready
+    # A face wakes her, but only one that ARRIVES: whoever just said bye is still in
+    # front of the camera, and shouldn't wake her right away
+    someone_there = camera.sees_face()
     while True:
+        if not camera.sees_face():
+            someone_there = False
+        elif not someone_there and camera.sees_face(config.CAMERA_WAKE_SECONDS):
+            print("(she sees someone)")
+            text = ""
+            break
         if auto and _inbox.empty():
             heard = hear(give_up_after=1.0, announce=False)
             if heard and WAKE.search(heard):
@@ -202,6 +216,66 @@ def still_to_answer(text):
     return text if len(rest) >= 2 else None
 
 
+def recognize(brain):
+    """Someone in front of the camera whose face she learned? Returns their name, or None.
+    (Not sure = None: then she asks the name, better than calling someone the wrong name.)"""
+    if not camera.ready:
+        return None
+    # the camera may have just started (or she just woke up): give it a moment to find a face
+    end = time.monotonic() + 3
+    while not camera.sees_face(0.3) and time.monotonic() < end:
+        time.sleep(0.1)
+    if not camera.sees_face():
+        return None
+    name, distance = camera.recognize()
+    if not name or not brain.memory.knows(name) or distance > config.FACE_MATCH_DISTANCE:
+        return None
+    name = brain.memory.people[name.lower()]["name"]
+    print(f"(face: {name}, distance {distance:.0f})")
+    if distance > config.FACE_SURE_DISTANCE:          # probably them: ask, never assume
+        say(brain.say_line("face_maybe", name=name))
+        answer = listen(timeout=30)
+        if not answer or not YES.search(answer):
+            return None                               # "no": she asks the name as usual
+    camera.learn_more(name)                           # sure now: learn this face a bit better
+    global _recognized
+    _recognized = True
+    return name
+
+
+def offer_to_remember_face(brain, name):
+    """Ask (once per person) if she may remember their face. Only a clear yes saves photos.
+    Returns their answer if it wasn't a yes/no (it's then a normal message), else None."""
+    brain.user["face_asked"] = True
+    brain.memory.save()
+    say(brain.say_line("face_offer"))
+    answer = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
+    if answer is None or wants_to_quit(answer):
+        return answer
+    face.you_said(answer)
+    if YES.search(answer):
+        say(brain.say_line("face_hold_still"))
+        photos = camera.enroll(name)
+        print(f"(saved {photos} face photos)")
+        if photos >= config.FACE_PHOTOS // 2:
+            sounds.play("learned", wait=True)
+            say(brain.say_line("face_saved"))
+        else:
+            say(brain.say_line("face_failed"))
+            brain.user["face_asked"] = False          # ask again next time
+            brain.memory.save()
+        return None
+    if NO.search(answer):
+        say(brain.say_line("face_declined"))
+        return None
+    return answer
+
+
+YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|ya|sure|ok|okay|of course|go ahead|why not|alright|do it|please|fine)\b",
+                 re.IGNORECASE)
+NO = re.compile(r"^\W*(?:no|nope|nah|no thanks|don'?t|never|not now|i'?d rather not|maybe later)\b", re.IGNORECASE)
+
+
 def identify_user(brain, first=None):
     """
     Find out who we're talking to. Returns (name, question), or (None, None) to quit.
@@ -217,6 +291,9 @@ def identify_user(brain, first=None):
             return (brain.memory.closest(name) if _spoken else name), None
         if looks_like_question(first):
             question = first
+    known = recognize(brain)
+    if known:
+        return known, question
     say(brain.say_line("ask_name"))
     while True:
         text = listen(timeout=config.IDLE_TIMEOUT_SECONDS if config.SLEEP_MODE else None)
@@ -235,10 +312,32 @@ def identify_user(brain, first=None):
         name = brain.extract_name(text, allow_bare=True)
         if name:
             # Whisper may write "Sarah" today and "Sara" tomorrow: same person
-            return (brain.memory.closest(name) if _spoken else name), question
+            name = brain.memory.closest(name) if _spoken else name
+            if camera.knows(name) and camera.sees_face():
+                camera.learn_more(name)               # she didn't recognize them: learn the face better
+            return name, question
         if looks_like_question(text):
             question = text                  # answer it once we know who's asking
         say(brain.say_line("name_missing"))
+
+
+def safe_respond(brain, text):
+    """brain.respond, but a bug in the brain never ends the demo: she says her brain
+    hiccuped and keeps going. The error is printed (and saved) so it can be fixed later."""
+    try:
+        return brain.respond(text)
+    except Exception:
+        import traceback
+        from brain import Reply
+        trace = traceback.format_exc()
+        print(f"\n[brain error, she kept going]\n{trace}")
+        try:
+            with open(config.DATA_DIR / "errors.txt", "a", encoding="utf-8") as log:
+                log.write(f"--- {time.strftime('%Y-%m-%d %H:%M')} message: {text!r}\n{trace}\n")
+        except OSError:
+            pass
+        brain.pending = None
+        return Reply(brain.say_line("brain_hiccup"), "confused", 0.0, "fallback")
 
 
 def show_debug(reply):
@@ -254,9 +353,27 @@ def show_debug(reply):
 def chat_with(brain, name, question=None):
     """One person's conversation. Returns False if the program should quit,
     "next" if someone else wants to talk, True when they left (then she sleeps)."""
-    say(brain.start_session(name))
+    global _recognized
+    welcome = brain.start_session(name)
+    if _recognized:                   # she knew the face: "Wait, I know that face! Ali! You're back!"
+        welcome = brain.say_line("face_known") + " " + welcome
+        _recognized = False
+    say(welcome)
+    # May she remember this face? Asked once, when she isn't waiting for an answer to something else
+    ask_face = (config.ASK_TO_REMEMBER_FACE and camera.ready and not camera.knows(name)
+                and not brain.user.get("face_asked"))
     text = question                   # asked before saying their name: answer it now
     while True:
+        # (asked right after hello, or later once a face shows up: her line before it may
+        #  end with a question, so the offer starts with "Oh, and..." in intents.json)
+        if text is None and ask_face and camera.sees_face():
+            ask_face = False
+            text = offer_to_remember_face(brain, name)
+            if text is not None and wants_to_quit(text):
+                return False
+            if text == "":
+                text = None
+            continue
         if text is None:
             text = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
             if text is None:          # silence: they probably walked away
@@ -269,7 +386,7 @@ def chat_with(brain, name, question=None):
             return False
         face.you_said(text)
         face.set_thinking()           # eyes look up while the brain works
-        reply = brain.respond(text)
+        reply = safe_respond(brain, text)
         if brain.just_learned:
             sounds.play("learned", wait=True)
         if question and text == question:
@@ -278,6 +395,12 @@ def chat_with(brain, name, question=None):
         else:
             say(reply.text, reply)
         text = None
+        if reply.intent == "forget_me" and reply.end_conversation:
+            camera.forget(name)       # "forget me" deletes her face photos too
+        if reply.intent == "forget_face":
+            camera.forget(name)       # "delete my photos": only the face photos
+            brain.user["face_asked"] = True       # and don't ask again
+            brain.memory.save()
         if reply.end_conversation:    # goodbye, or someone else wants to talk
             brain.end_session()
             print()
@@ -316,6 +439,13 @@ def run():
         how = "Type to talk"
         print(f"[ears off] {ears.problem}")
     brain.can_hear = ears.ready              # so "can you hear me?" gets the true answer
+    if camera.start():
+        face.look = camera.look              # her eyes follow your face
+        brain.can_see, brain.sees_face = True, camera.sees_face
+        known = ", ".join(camera._names) or "nobody yet"
+        print(f"[camera on] camera {config.CAMERA_INDEX}. Faces she knows: {known}")
+    else:
+        print(f"[camera off] {camera.problem}")
     print(f"--- {config.ROBOT_NAME} is online. {how}. Type 'quit' to exit. ---\n")
 
     woke = None
@@ -342,3 +472,4 @@ if __name__ == "__main__":
         print(f"\n{config.ROBOT_NAME}: Whoa, okay, shutting down! Bye!")
     finally:
         face.close()
+        camera.close()

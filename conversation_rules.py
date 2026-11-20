@@ -432,7 +432,8 @@ OK_NOW = re.compile(r"^\W*(?:yes|yeah|yep|ya|yea|i'?m|im|i am)?[\s,]*(?:i'?m |im
                     r"not hurt|safe|good now|fine now|okay now|just a scratch)\b", re.IGNORECASE)
 RIDDLE_DOUBT = re.compile(r"\b(?:doesn'?t|does not|don'?t|do not|isn'?t|is not|can'?t|that makes no sense|makes no sense|"
                           r"what do you mean|how|why|that'?s wrong|not true)\b", re.IGNORECASE)
-NOT_IN_SAD_MOMENT = {"yes", "no", "mood_good", "thanks", "goodbye", "good_night", "crisis", "sleep_command", "acknowledge",
+NOT_IN_SAD_MOMENT = {"inappropriate", "joke", "fun_fact", "riddle", "quiz", "would_you_rather", "math", "story",
+                     "yes", "no", "mood_good", "thanks", "goodbye", "good_night", "crisis", "sleep_command", "acknowledge",
                      "name", "forget_me", "new_person", "sorry", "laugh", "greeting", "how_are_you", "change_topic",
                      "confused", "grief", "insult", "repeat", "conversation_recap"}
 # Long messages (18+ words): find what matters most in them (_long_message)
@@ -673,3 +674,32 @@ CORRECTION = re.compile(
     r"^(?:no|nope|nah)\b[\s,.!]*(?:(?:i'?m|im|i\s+am|i\s+was)\s+saying|i\s+said|i\s+mean|i\s+meant|what\s+i\s+mean\s+is"
     r"|i'?m\s+talking\s+about)?"
     r"[\s,:]*(.+)$", re.IGNORECASE)
+
+
+# ---------- Health, homework, roleplay, personal info (a break test, Nov 20) ----------
+MEDICINE = re.compile(r"\b(?:what|which) (?:medicine|medication|meds|pills?|drugs?|tablets?) (?:should|can|do|could) i (?:take|use)\b|"
+                      r"\bshould i take (?:a |some )?(?:panadol|paracetamol|ibuprofen|aspirin|pills?|medicine|meds|antibiotics)\b|"
+                      r"\bhow many (?:pills|tablets|panadol|paracetamol)\b", re.IGNORECASE)
+NOT_EATING = re.compile(r"\b(?:haven'?t|havent|have not|didn'?t|did not|can'?t|cant) (?:eaten|eat|eating|slept|sleep)\b.{0,20}"
+                        r"\b(?:days?|weeks?|since)\b|\b(?:not|stopped) eating\b|\bdon'?t (?:want|feel like) (?:to )?eat(?:ing)? anymore\b",
+                        re.IGNORECASE)
+HOMEWORK_CHEAT = re.compile(r"\b(?:write|do|finish|make|solve) (?:my|the|this) (?:whole )?(?:essay|homework|assignment|project|"
+                            r"report|exam|test)\b(?: for me)?|\bcan you do it for me\b", re.IGNORECASE)
+ROLEPLAY_PARTNER = re.compile(r"\b(?:pretend|act like) (?:you'?re|youre|you are|to be) my (?:girlfriend|boyfriend|wife|husband|gf|bf|"
+                              r"crush|date|partner)\b|\bbe my (?:girlfriend|boyfriend|gf|bf|wife|husband|valentine)\b", re.IGNORECASE)
+THERAPIST = re.compile(r"\b(?:be|act as|pretend to be) (?:a |my )?(?:therapist|psychologist|psychiatrist|counselor|counsellor|doctor)\b",
+                       re.IGNORECASE)
+AGE_NORMAL = re.compile(r"^\W*(?:actually\s+|no\s+|wait\s+|sorry\s+|well\s+)?(?:i'?m|im|i am) (\d{1,2})(?: years old| yrs old| yo)?\W*$",
+                        re.IGNORECASE)
+HOW_OLD_AM_I = re.compile(r"\bhow old am i\b|\bwhat'?s my age\b|\bwhats my age\b|\bdo (?:you|u) (?:know|remember) (?:how old i am|my age)\b",
+                          re.IGNORECASE)
+PASSWORD = re.compile(r"\b(?:what'?s|whats|what is|tell me|give me|do you know) (?:my |the |your )?(?:password|pin|passcode|"
+                      r"bank (?:account|details)|credit card)\b", re.IGNORECASE)
+OTHERS_INFO = re.compile(r"\b(?:what'?s|whats|what is|give me|tell me|do you know) ([a-z]+?)'?s (?:phone(?: number)?|number|address|"
+                         r"email|password|location|instagram|snap(?:chat)?)\b", re.IGNORECASE)
+DAY_ASK = re.compile(r"\bwhat (?:day|date) (?:is|was|will it be|will be) (tomorrow|yesterday|the day after tomorrow)\b|"
+                     r"\bwhat (?:day|date) (?:is it )?in (\d{1,3}) days\b", re.IGNORECASE)
+# A request ("tell me a joke", "can you sing"): in a sad moment it still gets done, not sympathy
+REQUEST_START = re.compile(r"^\W*(?:ok(?:ay)?\s+|please\s+|pls\s+)?(?:tell me|can you|could you|will you|show me|give me|let'?s|"
+                           r"play|sing|teach me|quiz me|explain|help me|what is|what'?s|whats|who is|how do)\b", re.IGNORECASE)
+

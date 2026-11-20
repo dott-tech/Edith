@@ -150,7 +150,18 @@ def solve_math(text):
     formula = formula.replace(" ", "")
     shown = formula.replace("**", "^").replace("*", " × ").replace("/", " ÷ ").replace("+", " + ")
     shown = re.sub(r"(?<=\d)-", " - ", shown).replace("sqrt", "√")
+    while shown.startswith("(") and shown.endswith(")") and _balanced(shown[1:-1]):
+        shown = shown[1:-1]                    # "(9 ÷ 2)" -> "9 ÷ 2" (her lines add their own brackets)
     return shown, result
+
+
+def _balanced(text):
+    depth = 0
+    for char in text:
+        depth += {"(": 1, ")": -1}.get(char, 0)
+        if depth < 0:
+            return False
+    return depth == 0
 
 
 def flip_coin():

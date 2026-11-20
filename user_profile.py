@@ -51,7 +51,7 @@ ABOUT = [
     ("study", re.compile(r"\bmy major is\s+([a-z' -]{3,30}?)(?=[.,!?]|$)", re.IGNORECASE)),
     ("from", re.compile(r"\bi(?:'m| am) from\s+([a-z' -]{3,25}?)(?=[.,!?]|$)", re.IGNORECASE)),
     ("lives in", re.compile(r"\bi live in\s+([a-z' -]{3,25}?)(?=[.,!?]|$)", re.IGNORECASE)),
-    ("age", re.compile(r"\bi(?:'m| am) (\d{1,2})(?: years old)?\b", re.IGNORECASE)),
+    ("age", re.compile(r"\b(?:i'm|i am|im) (\d{1,2})(?: years old)?\b", re.IGNORECASE)),   # ("im 20" typed fast)
     ("birthday", re.compile(r"\bmy birthday is (?:on |in )?([a-z0-9 ]{3,20}?)(?=[.,!?]|$)", re.IGNORECASE)),
     ("university", re.compile(r"\b(?:go to|study at|am at|'m at|at)\s+((?:the )?university of [a-z]+|[a-z]+ university)\b", re.IGNORECASE)),
 ]

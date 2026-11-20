@@ -185,6 +185,9 @@ PRONUNCIATIONS = {"Eidith": "Ee-dith"}
 LISTENING_ENABLED = True     # False = typing only
 WHISPER_MODEL = "small.en"   # tiny.en / base.en / small.en (tools/download_whisper.py)
                              # small.en hears better (fewer wrong words); until it's downloaded, base.en is used
+# Measured with her own voice saying 12 sentences: base.en 4.9% wrong words, small.en 2.5%;
+# small.en takes 0.73 s a sentence on the graphics card, 2.75 s on the CPU
+WHISPER_DEVICE = "auto"      # "auto" = the graphics card if it works, else the CPU; or "cpu" / "cuda"
 WHISPER_DIR = MODELS_DIR / "whisper"
 MIC_NAME = None              # part of the microphone's name, e.g. "USB"; None = system default
 LISTEN_MODE = "push"         # "push": press Enter to talk / "auto": she listens all the time

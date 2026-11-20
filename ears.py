@@ -39,6 +39,25 @@ HALLUCINATIONS = {"you", "thank you", "thank you.", "thanks for watching", "than
                   "thank you for watching", "the end.", "okay.", "uh", "um", "hmm", ".", "...", "so", "oh"}
 
 
+def load_whisper(WhisperModel, model_dir):
+    """Whisper on the GPU (config.WHISPER_DEVICE "auto"/"cuda"), using the CUDA libraries that
+    came with PyTorch (no extra download), or on the CPU if that doesn't work."""
+    if config.WHISPER_DEVICE in ("auto", "cuda"):
+        try:
+            import torch
+            if torch.cuda.is_available():
+                lib = os.path.join(os.path.dirname(torch.__file__), "lib")
+                if hasattr(os, "add_dll_directory") and os.path.isdir(lib):
+                    os.add_dll_directory(lib)         # (Windows: where cuBLAS / cuDNN live)
+                    os.environ["PATH"] = lib + os.pathsep + os.environ.get("PATH", "")
+                model = WhisperModel(str(model_dir), device="cuda", compute_type="int8")
+                return model, "GPU"
+        except Exception as error:
+            print(f"[ears] graphics card not usable for Whisper ({str(error)[:80]}), using the CPU")
+    model = WhisperModel(str(model_dir), device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) // 2))
+    return model, "CPU"
+
+
 def find_mic(sd, name):
     """The input device whose name contains `name` (None = the system default)."""
     if not name:
@@ -73,9 +92,10 @@ class Ears:
             from faster_whisper import WhisperModel
             self._sd = sd
             self.device = find_mic(sd, config.MIC_NAME)
-            # int8 = numbers stored as small integers: ~2x faster on a CPU, almost as accurate
-            self.model = WhisperModel(str(model_dir), device="cpu", compute_type="int8",
-                                      cpu_threads=max(1, (os.cpu_count() or 2) // 2))
+            # On the graphics card if possible (measured: small.en 0.73 s a sentence on the GPU,
+            # 2.75 s on the CPU), else the CPU. int8 = numbers stored as small integers: faster,
+            # almost as accurate.
+            self.model, self.device_name = load_whisper(WhisperModel, model_dir)
             # Some mics can't record at 16 kHz (Windows WASAPI): then record at the
             # mic's own rate and convert afterwards, instead of crashing
             try:

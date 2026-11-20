@@ -25,6 +25,7 @@ Phase 6: she SEES (camera.py). Her eyes follow your face, a face walking up
 wakes her, and she recognizes people who let her remember their face
 ("Wait, I know that face!"), so they don't have to say their name.
 """
+import os
 import queue
 import re
 import sys
@@ -513,7 +514,7 @@ def run():
         print(f"[face off] {face.problem}")
     threading.Thread(target=_read_keyboard, daemon=True).start()
     if ears.ready:
-        print(f"[ears on] Whisper {ears.model_name}")
+        print(f"[ears on] Whisper {ears.model_name} on the {ears.device_name}")
     if ears.ready and config.LISTEN_MODE == "auto":
         how = "Just talk (or type)"
     elif ears.ready:
@@ -554,6 +555,18 @@ if __name__ == "__main__":
         run()
     except (KeyboardInterrupt, EOFError):   # Ctrl+C or closed input
         print(f"\n{config.ROBOT_NAME}: Whoa, okay, shutting down! Bye!")
+    except Exception:                       # a real error: show it (os._exit below would hide it)
+        import traceback
+        traceback.print_exc()
+        exit_code = 1
     finally:
         face.close()
         camera.close()
+        # Exit for sure: with Whisper AND her GPT on the graphics card, Python sometimes waited
+        # forever at exit (two CUDA libraries shutting down). A save still running gets a moment.
+        for thread in threading.enumerate():
+            if thread is not threading.current_thread() and not thread.daemon:
+                thread.join(timeout=10)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(globals().get("exit_code", 0))

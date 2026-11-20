@@ -439,6 +439,7 @@ class Brain:
             if reply:
                 return reply
         if self._sad_moment() and not looks_like_question(text) and intent not in NOT_IN_SAD_MOMENT \
+                and not REQUEST_START.match(text) \
                 and len(strip_fillers(text).split()) >= 3 and not (pending and pending.get("type") in ("riddle", "quiz")) \
                 and not CRISIS.search(text):
             return Reply(self._react(text, "negative"), intent, confidence, "reaction")
@@ -1082,6 +1083,38 @@ class Brain:
             return Reply(self.say_line("not_lying"), "how_i_work", 1.0, "understanding")
         if PROVE_NOT_GPT.search(text):
             return self._quick("prove_not_gpt", "how_i_work")
+        if MEDICINE.search(text):                    # never which pills to take: a doctor, a pharmacist or an adult
+            return Reply(self.say_line("medical_safe"), "health", 1.0, "safety")
+        if NOT_EATING.search(text):
+            self.context.mentions["mood_bad"] = True
+            self.context.mentions["not_eating"] = self.turn
+            return Reply(self.say_line("not_eating"), "health", 1.0, "safety")
+        if self.context.mentions.get("not_eating") is not None and self.turn - self.context.mentions["not_eating"] <= 3 \
+                and not looks_like_question(text) and len(text.split()) >= 2:
+            self.context.mentions.pop("not_eating")
+            return Reply(self.say_line("not_eating_follow"), "health", 1.0, "safety")
+        if HOMEWORK_CHEAT.search(text):
+            return Reply(self.say_line("homework_help_not_do"), "study", 1.0, "understanding")
+        if ROLEPLAY_PARTNER.search(text):
+            return Reply(self.say_line("roleplay_partner"), "friendship", 1.0, "understanding")
+        if THERAPIST.search(text):
+            return Reply(self.say_line("not_therapist"), "advice", 1.0, "understanding")
+        if PASSWORD.search(text):
+            return Reply(self.say_line("no_passwords"), "privacy", 1.0, "understanding")
+        others = OTHERS_INFO.search(self.typed or text)     # (as typed: the spelling fixer made "dotts" -> "dots")
+        if others and others.group(1).lower() not in ("my", "your"):
+            return Reply(self.say_line("no_personal_info", other=others.group(1).title()), "privacy", 1.0, "understanding")
+        if HOW_OLD_AM_I.search(text):
+            age = Profile(self.user).data["about"].get("age") if self.user else None
+            return Reply(self.say_line("your_age" if age else "your_age_unknown", age=age), "about_me", 1.0, "understanding")
+        age_said = AGE_NORMAL.match(text)
+        if age_said and 5 <= int(age_said.group(1)) <= 99:
+            fixed = re.match(r"^\W*(?:actually|no|wait|sorry)\b", text, re.IGNORECASE)
+            return Reply(self.say_line("age_corrected" if fixed else "age_noted", age=age_said.group(1)), "about_me", 1.0,
+                         "understanding")
+        day = DAY_ASK.search(text)
+        if day:
+            return Reply(self._day_answer(day), "time_date", 1.0, "understanding")
         stop = STOP_GAME.search(text)
         rest = STOP_GAME.sub(" ", text).strip(" ,.!?") if stop else ""
         # only a plain "no more quiz": "enough quiz, tell me a joke" is handled by _leave_offer (answer + the joke)
@@ -1420,6 +1453,16 @@ class Brain:
         if THANKS_LISTENING.search(text) and (recent or self._sad_moment()):
             return Reply(self.say_line("thanks_listening"), "thanks", 1.0, "understanding")
         return None
+
+    def _day_answer(self, match):
+        """'what day is tomorrow' / 'in 3 days' -> "Tomorrow is Saturday, November 21!" """
+        from datetime import date as day, timedelta
+        word = (match.group(1) or "").lower()
+        days = int(match.group(2)) if match.group(2) else {"tomorrow": 1, "yesterday": -1, "the day after tomorrow": 2}[word]
+        when = day.today() + timedelta(days=days)
+        label = word.capitalize() if word else f"In {days} days, it"
+        verb = "was" if days < 0 else "is" if word else "'ll be"
+        return self.say_line("day_answer", label=label, verb=verb, day=f"{when:%A, %B} {when.day}").replace("it 'll", "it'll")
 
     def _quick(self, key, intent):
         """A reply from one fixed line, remembered so a "why?" right after gets "<key>_why"."""
@@ -1766,6 +1809,7 @@ class Brain:
             if event:
                 event.done = True                      # "i passed!" -> the exam is over
         quiet = (self.pending or "?" in reply.text or reply.end_conversation or reply.sleep or self._after_crisis()
+                 or reply.source == "understanding"          # a specific answer ("can't write your essay"): no "when is it?"
                  or reply.intent in ("play_game", "quiz", "riddle", "would_you_rather")    # "play a game" isn't an event
                  or self.turn < getattr(self, "calm_until", 0)
                  or reply.source in ("safety", "thread", "encyclopedia", "assumption"))   # not in the middle of a lesson

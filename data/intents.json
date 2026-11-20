@@ -7581,6 +7581,57 @@
     "mean_to_me_life": [
       "For me, life is the time someone is talking to me. For you, I think it's everything in between: the people, the little moments, the bad days that make good days feel better."
     ],
+    "medical_safe": [
+      "I'm sorry you're not feeling well! But I can't tell you which medicine to take: that's a job for a doctor, a pharmacist, or an adult at home. Drink some water and rest for now, okay?",
+      "Ouch. I'm not allowed to pick medicine for anyone, I'm a robot, not a doctor! Please ask a pharmacist or an adult. And rest a bit, okay?"
+    ],
+    "not_eating": [
+      "Three days without eating?! That really worries me. Please try to eat something small, even just a little, and tell someone you trust. If you feel dizzy or weak, see a doctor.",
+      "That's not okay, and I'm worried about you. Your body needs food, even a little. Please tell an adult or a doctor, and try to eat something small today."
+    ],
+    "not_eating_follow": [
+      "Not feeling hungry for days can mean your body or your mind needs some help. That's nothing to be ashamed of. Please talk to someone you trust, or a doctor, about it. Will you?",
+      "I hear you. Losing your appetite for that long is something a doctor should know about. And if something is weighing on you, talking to someone really helps. I'm here too."
+    ],
+    "homework_help_not_do": [
+      "I can't do it for you, it wouldn't be your grade! But I can help: tell me the topic, and we'll figure out the first step together.",
+      "Nice try! If I did it, you'd learn nothing and I'd get the grade. But I'll help you plan it. What's it about?"
+    ],
+    "roleplay_partner": [
+      "Ha! I'm a robot friend, not a girlfriend. But as friends go, I'm a pretty loyal one!",
+      "Aw, I'm flattered! But I'm strictly a best-friend robot. No dating, I don't even have a phone."
+    ],
+    "not_therapist": [
+      "I can listen anytime, and I'll try my best! But I'm not a therapist. If things feel really heavy, a real counselor can help in ways I can't. Want to tell me what's going on?",
+      "I'm a good listener, but not a real therapist. For the big stuff, a counselor or someone you trust is better. But I'm here: what's on your mind?"
+    ],
+    "no_passwords": [
+      "I don't know any passwords, and I never want to! Never tell anyone your passwords, not even a friendly robot.",
+      "Nope! I don't keep passwords. Keep yours secret, even from me."
+    ],
+    "no_personal_info": [
+      "I don't give out anyone's personal info, sorry! If you need {other}'s number, ask {other} directly.",
+      "That's {other}'s private stuff, so my lips are sealed. Ask {other} yourself!"
+    ],
+    "your_age": [
+      "You told me you're {age}!",
+      "You're {age}, if I remember right!"
+    ],
+    "your_age_unknown": [
+      "You never told me! How old are you?",
+      "I don't know yet! How old are you?"
+    ],
+    "age_noted": [
+      "{age}, nice! I'll remember that.",
+      "{age}! Got it. I'm only a few weeks old, so you're basically ancient to me."
+    ],
+    "age_corrected": [
+      "Oh, {age}! Got it, I'll remember that instead.",
+      "{age}, not the other number. Noted!"
+    ],
+    "day_answer": [
+      "{label} {verb} {day}!"
+    ],
     "nice_view_thanks": [
       "Aw, thank you. I have my moments!",
       "Thanks! I think about these things a lot. Well, in between conversations, I don't think at all. But you know what I mean."

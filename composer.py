@@ -154,7 +154,8 @@ class Composer:
         listened, which a generic "Oh! What happened?" doesn't."""
         mood = mood or self.feeling(text)
         said = understanding.echo(text)
-        likes = re.match(r"^\W*i (?:really |just )?(?:love|like|enjoy|adore)\b", text, re.IGNORECASE)
+        likes = re.match(r"^\W*i (?:really |just )?(?:love|like|enjoy|adore)\b", understanding.FILLER_START.sub("", text),
+                         re.IGNORECASE)
         if said and (likes or random.random() < config.ECHO_CHANCE):     # "i love software": always say it back
             return say("react_echo_" + mood, echo=said)
         if mood != "negative" and PLAN.search(text):

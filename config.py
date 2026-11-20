@@ -242,6 +242,9 @@ FACE_SUBTITLES = True               # show what she says (and what she heard) un
 FACE_HOLD_SECONDS = 4.0             # how long an expression stays after she finishes talking
 DISCUSSION_TURNS = 3          # discussion.py: a discussion stays open this many messages after her last move
 BRIDGE_EVERY = 8              # a stalled chat gets a new topic at most once per 8 messages (was 4: too naggy)
+# Something from a PREVIOUS conversation ("how did your exam go?") is asked once, and only
+# after this many messages (never right at hello, never about this same conversation)
+FOLLOW_UP_AFTER = 4
 PROFILE_CALLBACK_CHANCE = 0.5  # user_profile.py: how often a returning person is greeted with something she learned about them
 SODA_EVERY = 4                # tools/build_replies.py: use every 4th SODA conversation (it has 1.2 million)
 CONTEXT_REPLY_BONUS = 0.1     # replies.py: bonus for a human reply whose earlier turn looked like ours

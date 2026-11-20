@@ -110,7 +110,8 @@ def is_math_question(text):
         return True                    # "10 divided by 0" IS a sum (brain.py says why it can't be done)
 
 
-CLAIM = re.compile(r"^(?:is|does|so)\s+(.+?)\s+(?:equals?\s+(?:to\s+)?|=\s*|makes?\s+|is\s+)?(-?\d+(?:\.\d+)?)\s*\??$",
+CLAIM = re.compile(r"^(?:(?:is|does|so)\s+(.+?)\s+(?:equals?\s+(?:to\s+)?|=\s*|makes?\s+|is\s+)?|(.+?)\s*(?:=|equals?|makes)\s*)"
+                   r"(-?\d+(?:\.\d+)?)\s*(?:,?\s*(?:right|correct|yes|no|true))?\s*\??$",
                    re.IGNORECASE)
 
 
@@ -121,12 +122,12 @@ def check_math(text):
     if not match:
         return None
     try:
-        solved = solve_math(match.group(1))
+        solved = solve_math(match.group(1) or match.group(2))
     except ZeroDivisionError:
         return None                    # "is 10 divided by 0 five?": answered as a normal sum (math_zero)
     if not solved:
         return None
-    claimed = float(match.group(2))
+    claimed = float(match.group(3))
     return solved[0], solved[1], int(claimed) if claimed.is_integer() else claimed
 
 

@@ -41,7 +41,7 @@ EVENTS = ["exam", "test", "quiz", "presentation", "project", "assignment", "inte
           "midterms", "trip", "vacation", "holiday", "match", "party", "wedding", "birthday", "appointment",
           "flight", "concert", "surgery", "meeting", "competition", "tournament", "race", "recital", "show",
           "homework", "essay", "deadline", "game", "graduation", "engagement", "operation", "audition", "exam results",
-          "results", "date", "performance", "speech", "defense", "driving test"]
+          "results", "date", "performance", "speech", "defense", "driving test", "demo", "discussion", "exhibition"]
 # Celebrations: news about these is happy ("my sister is getting married" -> wedding)
 CELEBRATIONS = {"wedding", "birthday", "graduation", "engagement", "party", "trip", "vacation", "holiday", "concert"}
 EVENT_WORDS = [(re.compile(r"\b(?:getting|get|got) married\b"), "wedding"), (re.compile(r"\b(?:getting|got) engaged\b"), "engagement"),
@@ -134,6 +134,8 @@ class Life:
         """Find people / events / things in a message. Returns the threads it touched."""
         touched = []
         lower = text.lower()
+        # "you're my girlfriend now" / "be my best friend": about Eidith, not someone in your life
+        lower = re.sub(r"\b(?:you'?re|youre|ur|you are|u r|be|will you be|you'?ll be) (?:like )?my \w+(?: \w+)?", " ", lower)
         for person in sorted(PEOPLE, key=len, reverse=True):
             if re.search(rf"\bmy {person}\b", lower) or re.search(rf"\b(?:with|to|and) my {person}\b", lower):
                 touched.append(self._get("pet" if PEOPLE[person] == "pet" else "person", person, PEOPLE[person]))

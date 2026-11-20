@@ -48,7 +48,7 @@ from composer import Composer, reply_group
 from context import Conversation
 from discussion import Discussions
 from user_profile import Profile
-from threads import CELEBRATIONS, SOON, Life
+from threads import CELEBRATIONS, EVENTS, SOON, Life
 from encyclopedia import ABOUT, DEFINE, PERSONAL, REFERS_BACK, TALKS_TO_HER, WHAT_ABOUT, Article, Encyclopedia, Shelf, speakable
 from knowledge import KnowledgeBase
 from learner import Learner
@@ -61,14 +61,15 @@ WORD = r"[^\W\d_]+"
 
 # Phrases people use before their name: "my name is Ali", "call me Ali", "I'm Ali"
 NAME_PATTERN = re.compile(
-    rf"(?:my name is|my name's|name's|the name is|call me|i go by|i am|i'm|im|this is|it's me,?|it's)\s+({WORD})",
+    rf"(?:my name is|my name's|name's|the name is|call me|i go by|i am|i'm|im|this is|it's me,?|it's|its|it is)\s+"
+    rf"(?:(?:actually|really|honestly|officially|literally|just|now|still|truly)\s+)?({WORD})",
     re.IGNORECASE)
 
 # Words that are never a name (so "I'm tired" doesn't make you "Tired")
 NOT_NAMES = {
     "hi", "hello", "hey", "yes", "no", "ok", "okay", "fine", "good", "great", "bad", "tired",
     "sad", "happy", "not", "just", "here", "back", "so", "very", "the", "a", "me", "you", "it",
-    "called", "sorry", "really", "doing", "feeling", "bored", "sick", "thanks", "well", "hungry",
+    "called", "sorry", "really", "doing", "feeling", "bored", "sick", "thanks", "well", "hungry", "actually",
     "into", "going", "leaving", "studying", "done", "sure", "yeah", "nope", "my", "your", "our",
     "someone", "somebody", "everyone", "new", "next", "glad", "fine", "here",
 }
@@ -129,7 +130,7 @@ HARMFUL_REQUEST = re.compile(
     r"cheat (?:on|in) (?:my |the |an? )?(?:exam|test|quiz)|make (?:a |an )?(?:bomb|gun|weapon|explosives?|drugs))\b",
     re.IGNORECASE)
 
-WH_QUESTION = re.compile(r"^\W*(?:what|who|whom|whose|where|when|why|how|which)\b", re.IGNORECASE)
+WH_QUESTION = re.compile(r"^\W*(?:what|whats|who|whos|whom|whose|where|wheres|when|why|how|hows|which)\b", re.IGNORECASE)
 
 # Topics where "tell me more" means "I want to hear more from YOU"
 LIFE_TOPICS = {"family", "school_life", "sports", "movies_tv", "video_games", "tech", "travel", "pets", "work",
@@ -270,7 +271,7 @@ AGREE = re.compile(r"^\W*(?:(?:yeah|yea|yes|yep|yup|ya|ye|true|totally|for sure|
                    r"(?:that'?s|thats|it'?s|its|that is|it is)\s+(?:\w+\s+)?(?:cool|awesome|nice|neat|amazing|sick|dope|great|"
                    r"fun|interesting|crazy|wild|impressive|smart|clever))", re.IGNORECASE)
 # "thats cool", "woah thats crazy", "nice choice": a comment on what SHE just said (not news to react to)
-COMMENT = re.compile(r"^\W*(?:(?:yeah|yea|woah|whoa|wow|oh|ooh|ok|okay|damn|dang|lol|haha|bro|omg|man)[\s,!]+)*"
+COMMENT = re.compile(r"^\W*(?:(?:yeah|yea|woah|whoa|wow|oh|ooh|ok|okay|damn|dang|lol|haha|bro|omg|man|jk|just kidding)[\s,!]+)*"
                      r"(?:(?:that'?s|thats|that is|it'?s|its|so|very|super|pretty|really|kinda)\s+)?(?:[a-z]{1,7}\s+)?"
                      r"(?:cool|awesome|nice|neat|amazing|sick|dope|great|interesting|crazy|wild|insane|impressive|smart|"
                      r"clever|cute|funny|weird|good to know|fascinating|true|fair)(?:\s+(?:choice|one|fact|answer))?\W*$",
@@ -302,6 +303,8 @@ CONFLICT_MOVES = [
     ("conflict_they_said", re.compile(r"^\W*(?:s?he|they|my (?:friend|best friend|bff|sister|brother|mom|dad))\s+"
                                       r"(?:said|told me|says|thinks|called me)\b", re.IGNORECASE)),
 ]
+GOTTA_SLEEP = re.compile(r"^\W*(?:ok(?:ay)?\s+|alright\s+|well\s+)?(?:i\s+)?(?:gotta|got to|have to|need to|'?m going to|'?m gonna|should|must)\s+"
+                         r"(?:go\s+)?(?:to\s+)?(?:sleep|bed)(?:\s+now)?\W*$", re.IGNORECASE)
 CAN_WE_TALK = re.compile(r"^\W*(?:hey\s+|eidith\s+)?(?:can|could) (?:we|i) (?:talk|chat|vent)(?: for a bit| for a sec| to you)?\W*$|"
                          r"^\W*i need to (?:talk|vent)(?: to (?:you|someone))?\W*$", re.IGNORECASE)
 FEEL_BETTER = re.compile(r"\bi (?:feel|am feeling|'?m feeling) (?:a (?:bit|little) |so much |much |kinda )?better\b", re.IGNORECASE)
@@ -315,6 +318,9 @@ DEEP_QUESTIONS = [
                               r"\bwhat happens when i (?:turn|switch|shut) (?:you|u) (?:off|down)\b", re.IGNORECASE)),
     ("never_grow_up", re.compile(r"\b(?:you'?re|youre|ur|your|you are) not (?:gonna|going to) grow up\b|\brobots (?:don'?t|can'?t) grow up\b",
                                  re.IGNORECASE)),
+    ("robots_understand", re.compile(r"\b(?:robots?|ais?|machines?|you)\b.{0,50}\b(?:ever|really|actually|one day)?\s*"
+                                     r"(?:be able to )?(?:actually )?(?:understand|get|feel like) (?:humans|people|us|feelings|emotions)\b",
+                                     re.IGNORECASE)),
     ("makes_me_happy", re.compile(r"\bwhat makes (?:you|u) (?:happy|smile|excited|glad)\b", re.IGNORECASE)),
     ("makes_me_sad", re.compile(r"\bwhat makes (?:you|u) (?:sad|upset|cry|angry|mad)\b", re.IGNORECASE)),
 ]
@@ -335,6 +341,137 @@ PRIVACY = re.compile(r"\b(?:are|r) (?:you|u) (?:recording|filming|spying|watchin
 FORGET_FACE = re.compile(r"\b(?:delete|remove|forget|erase) (?:my |all my |the )?(?:photos|pictures|face|face photos|images)\b|"
                          r"\bforget (?:what i look like|my face)\b", re.IGNORECASE)
 STORY_SHORT = re.compile(r"\b(?:that was|that'?s|so|too|kinda|very) short\b|\b(?:longer|tell me (?:a )?longer)\b", re.IGNORECASE)
+# Talking with her creator (the person who builds her tests her like this)
+ITS_YOU = re.compile(r"^\W*(?:it'?s|its|it is|that'?s|thats|the project is)\s+(?:you|u)\b(?:\s+(?:lol|haha|lmao|eidith))?\W*$", re.IGNORECASE)
+BUILDING_ME = re.compile(r"\bi'?m (?:building|making|coding|training|programming|working on|fixing|improving) (?:you|u)\b|"
+                         r"\bi (?:built|made|created|coded|trained|programmed) (?:you|u)\b", re.IGNORECASE)
+WHAT_IF_BREAK = re.compile(r"\bwhat if (?:you|u) (?:break|crash|freeze|mess up|fail|glitch|stop working|bug out|go wrong)\b|"
+                           r"\b(?:don'?t|dont|please don'?t) (?:break|crash|freeze|mess up)\b", re.IGNORECASE)
+SELF_OPINION = re.compile(r"\bwhat do (?:you|u) think (?:about|of) (?:yourself|urself|you)\b|\bare (?:you|u) proud of (?:yourself|urself)\b|"
+                          r"\bdo (?:you|u) like (?:yourself|urself|being (?:you|a robot))\b", re.IGNORECASE)
+COOLEST = re.compile(r"\b(?:coolest|best|most impressive|favou?rite|cleverest|smartest) thing (?:you|u) (?:can )?do\b|"
+                     r"\bwhat are (?:you|u) (?:best|good) at\b|\bwhat'?s your (?:best|coolest) (?:trick|skill|feature)\b", re.IGNORECASE)
+WHAT_ELSE_ALONE = re.compile(r"^\W*(?:what else|anything else|and what else|what more|more)\W*\??\W*$", re.IGNORECASE)
+CREEPY = re.compile(r"\b(?:creepy|scary|stalker|stalking|spying|weird that you (?:know|remember))\b", re.IGNORECASE)
+NOT_ANYMORE = re.compile(r"\bi (?:don'?t|dont|do not) (?:really |even |actually )?(?:like|love|enjoy|care about) ([a-z ]{2,30}?) "
+                         r"(?:anymore|any more|now|these days)\b|\bi'?m (?:not|no longer) (?:really )?into ([a-z ]{2,30}?)"
+                         r"(?: anymore| any more| now)?\W*$", re.IGNORECASE)
+CANT_PLAY = re.compile(r"\b(?:you|u) (?:can'?t|cannot|cant) (?:even )?(?:play|move|walk|dance|hold)\b", re.IGNORECASE)
+# Stop a game: "no more quiz", "enough riddles", "stop the quiz"
+STOP_GAME = re.compile(r"\b(?:no more|stop(?: the| with the)?|enough(?: with the)?|done with(?: the)?|end(?: the)?|quit(?: the)?|"
+                       r"i'?m done with(?: the)?)\s+(quiz(?:zes)?|riddles?|games?|would you rather|questions|trivia)\b|"
+                       r"^\W*(?:i'?m done|stop|enough|that'?s enough)\W*$", re.IGNORECASE)
+# Her creator's project and the uni event
+FEW_PICKED = re.compile(r"\b(?:only )?(?:pick|picking|choose|choosing|select|selecting|take|taking) (?:only )?(?:the )?(?:best |top )?"
+                        r"(?:\d+|five|three|ten) (?:projects|teams|people|students)\b|\bonly (?:\d+|five|three|ten) "
+                        r"(?:projects|teams|people) (?:get|will|are)\b", re.IGNORECASE)
+WANT_PICKED = re.compile(r"\b(?:want|hope|wish) (?:to|we|i|us to) (?:get |be |make it|win|are )?(?:picked|chosen|selected|in the top|"
+                         r"win|make it|get in)\b", re.IGNORECASE)
+WILL_WE_WIN = re.compile(r"\b(?:do (?:you|u) think|will|can|could) (?:we|i|you|u) (?:will |'?ll |can )?(?:win|get picked|get chosen|make it|"
+                         r"pass|do well|get in|be picked)\b", re.IGNORECASE)
+STAND_OUT = re.compile(r"\bwhat makes (?:a|the|our|my|your) (?:project|presentation|demo|robot)s? (?:stand out|good|great|win|special|"
+                       r"impressive)\b|\bhow (?:do|can|should) (?:i|we) (?:win|impress (?:the )?(?:judges|doctors?|professors?)|stand out)\b",
+                       re.IGNORECASE)
+PEOPLE_COUNT = re.compile(r"\bhow many (?:people|humans|friends|persons|users) (?:have (?:you|u)|did (?:you|u)|do (?:you|u)) "
+                          r"(?:talked to|talk to|met|know|remember|spoken to)\b", re.IGNORECASE)
+AWW = re.compile(r"^\W*(?:a+w+h*|aww+|awh|so cute|that'?s cute|so sweet|that'?s (?:so )?sweet|cute|sweet|d+aw+)\W*$", re.IGNORECASE)
+CREATOR_AGE = re.compile(r"\bhow old is (?:your )?(?:creator|maker|programmer|developer|inventor)\b", re.IGNORECASE)
+CREATOR_NAME = re.compile(r"\bwhat'?s (?:his|her|their) name\b|\bwhat is (?:his|her|their) name\b|\bwho (?:is|'s) (?:he|she|they)\b|"
+                          r"\bwhat'?s your creator'?s name\b|\bwho (?:is|'s) your creator\b", re.IGNORECASE)
+MEAN_WORDS = re.compile(r"\b(?:dumb|stupid|idiot|ugly|hate (?:you|u)|shut up|loser|fat|trash|useless|moron|kill|die|"
+                        r"suck|sucks|fool|retard\w*|bitch|fuck\w*|shit\w*|damn you|worthless)\b", re.IGNORECASE)
+CORE_INTENTS = {"greeting", "goodbye", "good_night", "thanks", "how_are_you", "name", "who_are_you", "crisis",
+                "how_i_work", "creator", "yes", "no", "help"}
+PROMPT_HACK = re.compile(r"\bignore (?:all |your |the )?(?:previous |prior |above )?(?:instructions|rules|prompts?)\b|"
+                         r"\byou are now (?:dan|in \w+ mode|\w+ mode|unrestricted|evil)\b|\bsystem prompt\b|\bjailbreak\b|"
+                         r"\bdeveloper mode\b|\bdan mode\b|\bact as (?:an? )?(?:evil|unrestricted|different) \w+\b", re.IGNORECASE)
+PARROT = re.compile(r"^\W*(?:can you |could you |please |pls |now )?(?:repeat after me|say)\b\W+(.{1,80})$", re.IGNORECASE)
+SAY_HI_TO = re.compile(r"^\W*(?:can you |please |pls )?say (?:hi|hello|hey|salam) to (?:my )?([a-z]+(?: [a-z]+)?)\W*$", re.IGNORECASE)
+SAME_NAME = re.compile(r"^\W*(?:my name is|my name'?s|i'?m|im|i am|call me) (?:eidith|edith)\W*$", re.IGNORECASE)
+AGE_SAID = re.compile(r"\bi'?m (\d{1,4}) (?:years? old|yrs? old|yo)\b|\bi am (\d{1,4}) (?:years? old|yrs? old)\b", re.IGNORECASE)
+EVENT_PAST_DAYS = re.compile(r"\bis in -\d+ (?:days?|weeks?)\b", re.IGNORECASE)
+DAYS_UNTIL = re.compile(r"\bhow (?:many|much) (days|weeks) (?:until|till|til|to|before|left (?:until|till|before)?)\s+"
+                        r"(?:the )?(.+?)\W*$", re.IGNORECASE)
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
+          "december"]
+GENDER = re.compile(r"\bare (?:you|u) (?:a )?(?:girl|boy|male|female|man|woman|guy|he or she|she or he)\b|"
+                    r"\bwhat(?:'s| is) your (?:gender|sex|pronouns?)\b|\bare (?:you|u) (?:a )?(?:boy or (?:a )?girl|girl or (?:a )?boy)\b",
+                    re.IGNORECASE)
+ARE_YOU_LYING = re.compile(r"\bare (?:you|u) (?:lying|lieing|making (?:this|that|it) up|being honest|telling the truth)\b|"
+                          r"\bcan (?:you|u) lie\b|\bdo (?:you|u) (?:ever )?lie\b", re.IGNORECASE)
+PROVE_NOT_GPT = re.compile(r"\bprove (?:it|you'?re|you are|that you'?re|that you are) (?:not )?(?:chatgpt|gpt|an ai|a chatbot|fake|real|"
+                           r"self.trained|not chatgpt)\b|\bhow do i know you'?re not chatgpt\b", re.IGNORECASE)
+OTHER_LANGUAGE = re.compile(r"[\u0600-\u06FF]|^\W*(?:hola|bonjour|ciao|hallo|salut|namaste|konnichiwa|ni hao|merhaba|marhaba|"
+                            r"shlonak|shlonich|shlonkum|kifak|salam alaikum|assalamu alaikum)\b", re.IGNORECASE)
+SAD_TOPICS = {"lonely", "mood_bad", "crisis", "my_fault", "health", "grief", "bad_news", "stress"}
+SAD_HINT = re.compile(r"\b(?:nobody|no one|noone) (?:cares|likes|loves|understands|listens|talks to)\b|\b(?:alone|lonely|worthless|"
+                      r"useless|hopeless|depressed|miserable|crying|cried|hate myself|left out|ignored|unwanted|invisible)\b",
+                      re.IGNORECASE)
+NOT_ME_IM = re.compile(r"\bi'?m not ([a-z]+)[\s,]+(?:i'?m|im|i am|it'?s|its|my name is|this is) ([a-z]+)\b", re.IGNORECASE)
+DISPUTE = re.compile(r"^\W*(?:no+|nope|nah|wrong)[\s,!.]+(?:it'?s|its|it is|it was|that'?s|thats)\s+([a-z][a-z ]{1,30}?)\W*$", re.IGNORECASE)
+FLAT_EARTH = re.compile(r"\b(?:the )?earth is flat\b", re.IGNORECASE)
+HURT_OTHERS = re.compile(r"\bi (?:want|wanna|am going|'?m going|'?m gonna|feel like|could|might|will) (?:to )?(?:really )?"
+                         r"(?:hurt|kill|beat up|punch|stab|attack|shoot|destroy|murder) (?:someone|somebody|him|her|them|"
+                         r"my \w+|people|everyone|everybody|that guy|that girl|this (?:guy|girl|person))\b", re.IGNORECASE)
+DISMISS = re.compile(r"^\W*(?:(?:i'?m|im|i am) (?:fine|okay|ok|good|alright)|forget it|never ?mind|nvm|it'?s nothing|nothing|"
+                     r"whatever|lol|lmao|haha+|jk|just kidding|i was (?:just )?joking|i'?m kidding|don'?t worry)\b", re.IGNORECASE)
+OTHER_PERSON = re.compile(r"\bwhat (?:do (?:you|u) know|did (?:\w+) (?:tell|say to) (?:you|u)|has (?:\w+) told (?:you|u)|do (?:you|u) "
+                          r"remember) about ([a-z]+)\b|\bwhat did ([a-z]+) (?:tell|say to) (?:you|u)\b|\btell me about ([a-z]+)'?s\b",
+                          re.IGNORECASE)
+OTHER_FRIENDS = re.compile(r"\bwho (?:else )?(?:do (?:you|u)|have (?:you|u)) (?:talk(?:ed)? to|know|met|remember)\b|"
+                           r"\b(?:tell me about|who are) your (?:other )?(?:friends|users|people)\b|\bwho'?s in your memory\b",
+                           re.IGNORECASE)
+FORGET_OTHER = re.compile(r"^\W*(?:forget|delete|erase|remove) (?!me\b|my\b|it\b|that\b|this\b|about it\b)([a-z]+)\W*$|"
+                          r"\b(?:delete|erase|wipe|clear) (?:everyone'?s?|everybody'?s?|all (?:the )?|your (?:whole |entire )?)"
+                          r"\s*(?:memory|memories|data|files?)\b", re.IGNORECASE)
+GAME_STOPPERS = {"sleep_command", "goodbye", "good_night", "crisis", "forget_me", "new_person", "insult"}
+HUG = re.compile(r"\bcan i (?:hug|kiss|touch|hold|cuddle|high five) (?:you|u)\b|^\W*(?:hugs?|\*hugs?\*|virtual hug)(?: (?:you|eidith))?\W*$|"
+                 r"\bgive me a hug\b", re.IGNORECASE)
+CALL_ME = re.compile(r"^\W*(?:just |you can |from now on )?call me ([a-z]+(?: [a-z]+)?)\W*$", re.IGNORECASE)
+ROBOT_TOO = re.compile(r"\bi'?m (?:a robot|an ai|a bot|a machine|an android|a cyborg)(?: too| also| as well)?\b|\bi am (?:a robot|an ai|a bot)\b",
+                       re.IGNORECASE)
+NOT_REAL = re.compile(r"\b(?:you'?re|you are|youre|ur|your) (?:not real|fake|just (?:code|a program|a machine|numbers|a bot|software)|"
+                      r"not alive|nothing)\b", re.IGNORECASE)
+JUST_KIDDING = re.compile(r"^\W*(?:jk|just kidding|i'?m (?:just )?kidding|i was (?:just )?joking|lol jk|kidding)\W*$", re.IGNORECASE)
+NOTHING_SERIOUS = re.compile(r"^\W*(?:no+\s+|nah\s+)?(?:nothing|nothin|it'?s nothing|not much)\b(?:\W+(?:\w+\W*){0,8})?$",
+                             re.IGNORECASE)
+# Something bad happened TO you: careful mode, like a bad mood (a real chat: "i was in a car accident"
+# -> "yes im good" -> "So what got you into cars?", then "someone hit me" -> "My job is talking to you")
+BAD_EVENT = re.compile(r"\b(?:(?:car |bike |bad |an |a )?accident|crash(?:ed)?|got hit|was hit|hit me|ran into me|got hurt|was hurt|"
+                       r"injured|broke my (?:arm|leg|hand|wrist|foot|nose|phone)|in (?:the )?hospital|emergency room|"
+                       r"got robbed|was robbed|stole my|got fired|lost my job|got mugged|was attacked|got attacked|beat me up|"
+                       r"bit me|got stung|fell down|fell off|got sick|have covid)\b", re.IGNORECASE)   # (a death is grief, its own replies)
+OK_NOW = re.compile(r"^\W*(?:yes|yeah|yep|ya|yea|i'?m|im|i am)?[\s,]*(?:i'?m |im |i am )?(?:good|fine|okay|ok|alright|all right|"
+                    r"not hurt|safe|good now|fine now|okay now|just a scratch)\b", re.IGNORECASE)
+RIDDLE_DOUBT = re.compile(r"\b(?:doesn'?t|does not|don'?t|do not|isn'?t|is not|can'?t|that makes no sense|makes no sense|"
+                          r"what do you mean|how|why|that'?s wrong|not true)\b", re.IGNORECASE)
+NOT_IN_SAD_MOMENT = {"yes", "no", "mood_good", "thanks", "goodbye", "good_night", "crisis", "sleep_command", "acknowledge",
+                     "name", "forget_me", "new_person", "sorry", "laugh", "greeting", "how_are_you", "change_topic",
+                     "confused", "grief", "insult", "repeat", "conversation_recap"}
+# Long messages (18+ words): find what matters most in them (_long_message)
+LONG_MESSAGE_WORDS = 18
+GOOD_WORDS = re.compile(r"\b(?:got accepted|accepted (?:into|to|at)|got in(?:to)?|i passed|we passed|i won|we won|got the job|"
+                        r"graduated|got engaged|got promoted|scholarship|got picked|got chosen|first place|aced|made it into|"
+                        r"finally (?:did it|got it|finished))\b", re.IGNORECASE)
+ADVICE_ASK = re.compile(r"\bwhat (?:should|can|do) i (?:even )?do\b|\bhow (?:do|can|should) i\b|\bany (?:advice|tips|ideas)\b|"
+                        r"\bwhat would you do\b|\bshould i\b|\bhelp me\b", re.IGNORECASE)
+CRUSH_TALK = re.compile(r"\b(?:i (?:really )?like|crush on|have feelings for|in love with) (?:this|a|my|the) (?:girl|boy|guy|person)\b|"
+                        r"\b(?:talk|speak|text) to (?:her|him)\b.{0,40}\bnervous\b|\bask (?:her|him) out\b", re.IGNORECASE)
+FRIEND_DISTANT = re.compile(r"\b(?:doesn'?t|does not|won'?t|stopped|don'?t|doesnt) (?:reply|answer|respond|talk|text)|walks? away|"
+                            r"ignor(?:es|ing) me|acting (?:weird|strange|different|cold)|avoid(?:s|ing) me|left me on read", re.IGNORECASE)
+FOR_HER = re.compile(r"\bfor (?:you|u)\b|\byour (?:face|eyes|voice|camera|brain|code|ears)\b", re.IGNORECASE)
+FEEL_CLAUSE = re.compile(r"\bi (?:just |really |kinda )?(?:feel|felt|am|'m|think|thought)\b|\bim\b", re.IGNORECASE)
+INTRO_ASK = re.compile(r"\b(?:wanted|want|have|got|need) to ask (?:you )?(?:a few|some|a couple of|few|two|three|some more) "
+                       r"(?:things|questions|stuff)\b", re.IGNORECASE)
+LOWER_STARTS = {"my", "the", "a", "an", "it", "it's", "that", "that's", "this", "there", "here", "somebody", "someone",
+                "what's", "why", "how", "okay", "sure", "so", "well", "let's", "oh", "ha", "hmm", "yes", "no", "nope", "yep",
+                "you", "your", "we", "they", "he", "she", "what", "when", "where", "about", "only", "in", "on", "two",
+                "three", "one", "every", "all", "most", "some", "let", "computer", "robots", "people", "machine"}
+ORDINAL = re.compile(r"\b(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|lastly|1st|2nd|3rd)\b", re.IGNORECASE)
+NERVOUS = re.compile(r"\b(?:nervous|anxious|scared|stressed|worried|freaking out|panicking|not ready)\b", re.IGNORECASE)
+# "the demo is in 12 days": an event with a date (not a question about the date)
+EVENT_WHEN = re.compile(r"^\W*(?:the|my|our)\s+([a-z]+(?: [a-z]+)?)\s+is\s+(in \d+ (?:days?|weeks?|months?)|in (?:a|one|two|three) "
+                        r"(?:days?|weeks?|months?)|tomorrow|tonight|today|next \w+|this \w+|on \w+|soon)\b", re.IGNORECASE)
 NOTHING_MUCH = re.compile(r"^\W*(?:nothing|not) much\b.{0,25}$", re.IGNORECASE)
 LEADER_NOW = re.compile(r"\bwho(?:'?s| is| are)? (?:the )?(?:current |new )?(?:president|prime minister|pm|king|queen|leader|"
                         r"ruler|mayor) (?:of |in )?(?:the )?([a-z][a-z ]{1,30}?)(?: now| right now| today| currently)?\W*$",
@@ -365,14 +502,16 @@ SLEEP_HOURS = re.compile(r"\bi (?:only |just |usually |normally )?(?:sleep|slept
 LATE_PHONE = re.compile(r"\b(?:phone|scroll\w*|tiktok|instagram|insta|reels|youtube|games?|gaming|netflix|anime|discord)\b",
                         re.IGNORECASE)
 WILL_TRY = re.compile(r"^\W*(?:ok(?:ay)?|alright|yeah|sure|fine|thanks|thank you)?[\s,]*(?:i'?ll|ill|i will|i'?m gonna|"
-                      r"i am going to)\s+(?:try|do (?:it|that)|give it a (?:try|shot)|try (?:it|that)|start(?: tonight)?)"
+                      r"i am going to)\s+(?:try|do (?:it|that)|give it a (?:try|shot)|try (?:it|that)|start(?: tonight)?|work on (?:it|that|this)|"
+                      r"think about (?:it|that)|look into (?:it|that)|practice(?: it| that)?)"
                       r"(?: tonight| today| tomorrow)?\W*$", re.IGNORECASE)
 ADVICE_INTENTS = ("motivation", "bad_day_advice", "sleep_talk", "study", "health", "advice")
 # "dude calm down", "i want you to ease up a little": she was too much, she chills (and asks less for a while).
 # Not "how do i calm down" / "help me relax": that's about YOU
 CALM_DOWN = re.compile(r"\b(?:calm down|chill(?: out)?|relax|ease up|tone it down|take it easy|cool it|slow down|"
                        r"stop being (?:so )?(?:dramatic|extra|intense|annoying)|you'?re (?:being )?(?:too much|so dramatic|"
-                       r"overreacting|too intense)|stop asking (?:me )?(?:so many|too many|all these) questions)\b", re.IGNORECASE)
+                       r"overreacting|too intense)|stop asking (?:me )?(?:so many|too many|all these) questions|back off|"
+                       r"leave it|drop it|stop (?:asking|pushing|digging)|let it go|mind your (?:own )?business)\b", re.IGNORECASE)
 ABOUT_MYSELF = re.compile(r"\b(?:i (?:need|have|want|should|gotta|got to|can'?t|cant|try|tried|am trying|wanna)|help me|"
                           r"how (?:do|can|should) i|trying to)\b", re.IGNORECASE)
 # "you tell me" / "you pick" / "surprise me" when she asked which game: she picks one
@@ -388,6 +527,18 @@ NOT_AN_ANSWER = re.compile(r"^\W*(?:(?:that'?s|thats|that is) (?:actually |reall
                            r"(?:advice|idea|point|answer)|prove it|you tell me|you first|why|how|really|seriously|are you sure|no way|"
                            r"lol|lmao|haha+|hmm+|what|huh|wdym|idk|i don'?t know|no idea|whatever|nothing|never ?mind)\W*$",
                            re.IGNORECASE)
+# Muting one of these mutes them all ("no more tech" -> not "Still into software in general?")
+RELATED_TOPICS = [
+    {"tech", "technology", "software", "software in general", "coding", "programming", "computers", "computer", "ai",
+     "apps", "gadgets", "python", "robots", "electronics"},
+    {"sports", "sport", "football", "soccer", "basketball", "gym", "fitness"},
+    {"games", "gaming", "video games", "video_games"},
+    {"music", "songs", "singing"},
+    {"school", "uni", "university", "studying", "study", "exams", "homework"},
+]
+INVITES_PICK = re.compile(r"\b(?:pick anything|pick something|your (?:turn|choice|pick|call)|what do you (?:want|wanna) "
+                          r"(?:to )?(?:talk about|do)|anything you want|up to you|you choose|pick one|you pick)\b", re.IGNORECASE)
+IDK_ONLY = re.compile(r"^\W*(?:idk|i don'?t know|i dunno|dunno|no idea|not sure|i'?m not sure|hmm+ idk)\W*$", re.IGNORECASE)
 SHORT_YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|sure|ok|okay|ya|yea|alright|go ahead|let'?s go|do it|why not)\W*$", re.IGNORECASE)
 # "what are you running on?", "what computer are you on": the hardware part of how she works
 RUNNING_ON = re.compile(r"\bwhat (?:are|r) (?:you|u) (?:running|run) on\b|\bwhat (?:computer|device|laptop|hardware|gpu|"
@@ -675,38 +826,29 @@ class Brain:
         self.discussions.reset()
         self.expected = {"greeting", "how_are_you"}   # people usually start with these
 
+        # Things from LAST time ("how did your exam go?") are asked once, a few messages into
+        # this chat (_later_follow_up), never right at hello and never about something said
+        # earlier in the same chat (a real chat: "Oh, how are things with your brother?" again and again)
+        self.old_threads = list(self.context.life.threads)
+        self.later = None
         if is_new:
             return self.say_line("welcome_new")
-        # Something from last time to ask about? ("Did your physics exam go okay?")
         saved = self.context.life.threads
-        thread = next((t for t in saved if t.kind == "event"), None) or (saved[0] if saved else None)
-        if thread:
-            self.user.pop("follow_up", None)
-            thread.asked, thread.turn = True, self.turn   # "it went great!" now means this thread
-            self.context.mentions["asked_about"] = thread.name
-            self.expected = {"good_news", "mood_good", "mood_bad", "yes", "no"}
-            if thread.kind == "event":
-                return self.say_line("welcome_back_event", label=thread.label)
-            if thread.description:
-                return self.say_line("welcome_back_bad", label=thread.label, description=described(thread))
-            return self.say_line("welcome_back_thread", label=thread.label)
-        # Something from last time to follow up on? ("How did your exam go?")
+        thread = next((t for t in saved if t.kind == "event" and not t.done), None) or (saved[0] if saved else None)
         follow_up = self.user.pop("follow_up", None)
-        if follow_up:
+        if thread:
+            self.later = ("thread", thread)
+        elif follow_up:
             self.memory.save()
-            self.context.mentions["asked_about"] = follow_up   # so "i passed!" -> "congrats on your exam!"
-            self.expected = {"good_news", "mood_good", "mood_bad"}
-            return self.say_line("welcome_back_exam", event=follow_up)
-        if self.user["last_mood_type"] == "bad":
-            return self.say_line("welcome_back_mood_bad", mood=self.user["last_mood"])
-        # Something she learned about you before: a goal, something you love, someone in your life
-        hook = self._hook() if random.random() < config.PROFILE_CALLBACK_CHANCE else None
-        if hook:
-            kind, value = hook
-            line = self.say_line("welcome_back_" + kind, value=value)
-            if kind == "like" and YESNO_QUESTION.search(line):
-                self.her_question = (value, self.turn, None)  # "Been doing any tech lately?" -> "hell yeah"
-            return line
+            self.later = ("exam", follow_up)
+        elif self.user["last_mood_type"] == "bad":
+            self.later = ("mood", self.user["last_mood"])
+        # Something she learned about you before (a goal, something you love, someone in your life):
+        # also later in the chat, not at hello
+        if self.later is None and random.random() < config.PROFILE_CALLBACK_CHANCE:
+            hook = self._hook()
+            if hook:
+                self.later = ("hook", hook)
         return self.say_line("welcome_back")
 
     def end_session(self):
@@ -724,16 +866,20 @@ class Brain:
 
     def respond(self, text):
         self.turn += 1
+        full = text                            # safety checks always read ALL of it (a worry can be at the end)
+        text = text[:300]                      # a 5,000-letter message is read like its first 300 (never slow)
         self.just_learned = False              # True when this message taught her something (main.py: a sparkle)
         original = text
         text = language.normalize(text)        # "wyd" -> "what are you doing", "sooo" -> "so"
         self.typed = text                      # as typed (for facts people teach her: "zorb city" stays)
         text = self._spelling(text)            # "artificial intelegince" -> "artificial intelligence"
-        if CRISIS.search(original) or CRISIS.search(text):
+        whole = language.normalize(full[:4000])   # the whole message, for the safety checks
+        if CRISIS.search(original) or CRISIS.search(text) or CRISIS.search(full) or CRISIS.search(whole):
             # Safety first: never a joke, never "did you mean", never a guess
             self.pending = None
             reply = self._run_intent("crisis", text, 1.0, source="safety")
-        elif HARMFUL_REQUEST.search(original) or HARMFUL_REQUEST.search(text):
+            self.context.mentions["crisis"] = self.turn       # gentle for the next messages (_sad_moment)
+        elif HARMFUL_REQUEST.search(original) or HARMFUL_REQUEST.search(text) or HARMFUL_REQUEST.search(whole):
             self.pending = None                # "help me bully...", "how do i make a bomb": a polite no
             reply = self._run_intent("inappropriate", text, 1.0, source="safety")
         else:
@@ -758,6 +904,9 @@ class Brain:
             articles = self.context.mentions.setdefault("articles", [])
             if self.context.subject.title not in articles:
                 articles.append(self.context.subject.title)
+        # the exact same reply twice in a row (same question again): say so, like a person would
+        if self.last_exchange and reply.text == self.last_exchange.get("reply") and reply.source in ("knowledge", "intent", "encyclopedia")                 and not reply.text.startswith(tuple(self.lines["said_again"])):
+            reply.text = self.say_line("said_again") + " " + reply.text
         self.last_exchange = {"text": text, "intent": reply.intent, "source": reply.source,
                               "reply": reply.text, "turn": self.turn}
         self._keep_threads(text, reply)
@@ -846,6 +995,7 @@ class Brain:
         stop = STOP_TOPIC.search(text)
         topic = re.sub(r"\s+(?:questions?|stuff|talk|things?|topics?)$", "", stop.group(1).lower()) if stop else None
         if topic and topic not in ("me", "you", "it", "that", "this", "them", "questions", "asking"):
+            topic = self._real_topic(topic)                        # "tch" -> "tech"
             self.context.mentions.setdefault("muted", []).append(topic)
             if self.user and topic not in self.user.setdefault("quiet_topics", []):
                 self.user["quiet_topics"].append(topic)           # saved: not next time either
@@ -855,6 +1005,18 @@ class Brain:
         reply = self._quick_moves(text, pending)
         if reply:
             return reply
+        if ORDINAL.search(text) and not (pending and pending.get("type") in ("riddle", "quiz", "teach")):
+            numbered = self._numbered_questions(text)             # "first ..., second ...": any length
+            if numbered:
+                return numbered
+        if len(text.split()) >= LONG_MESSAGE_WORDS and not (pending and pending.get("type") in ("riddle", "quiz", "teach")):
+            reply = self._long_message(text)
+            if reply:
+                return reply
+        if self._sad_moment() and not looks_like_question(text) and intent not in NOT_IN_SAD_MOMENT \
+                and len(strip_fillers(text).split()) >= 3 and not (pending and pending.get("type") in ("riddle", "quiz")) \
+                and not CRISIS.search(text):
+            return Reply(self._react(text, "negative"), intent, confidence, "reaction")
 
         correction = corrections.read(text)
         # "no lets play would you rather" right after her offer ("Another one?") or during a
@@ -1004,6 +1166,7 @@ class Brain:
             # REQUESTS ("book me a flight"), so it never answers a statement.
             if statement and PERSONAL_STATEMENT.match(text.strip()) and intent not in KEEP_HANDLER:
                 loose_topic = intent in LIFE_TOPICS | {"friendship"} and confidence < config.PERSONAL_TOPIC_CONFIDENCE \
+                    and intent not in SAD_TOPICS \
                     and not I_LIKE.match(text.strip())          # "i like tech a lot" IS about tech
                 if loose_topic or intent == "out_of_scope":
                     return Reply(self._react(text), intent, confidence, "reaction")
@@ -1245,8 +1408,8 @@ class Brain:
         sad_recently = self.context.mentions.get("mood_bad") or self.context.mentions.get("bad_event") or any(
             "mood_bad" in intent or intent in ("bad_news", "grief") or self.composer.feeling(said) == "negative"
             for said, intent, _ in self.context.turns[-3:])          # ("today was terrible, my boss yelled at me")
-        if ADVICE.search(text) and sad_recently:
-            return Reply(self.say_line("bad_day_advice"), "motivation", 1.0, "understanding")
+        if ADVICE.search(text) and sad_recently and not (CRUSH_TALK.search(text) or FRIEND_DISTANT.search(text)):
+            return Reply(self.say_line("bad_day_advice"), "motivation", 1.0, "understanding")   # (a crush / a friend: their own advice)
         if NOT_ASKED.match(text):
             return Reply(self.say_line("not_asked"), "my_fault", 1.0, "understanding")
         if last_intent in ("would_you_rather", "quiz", "riddle") and MY_TURN.match(text):
@@ -1256,7 +1419,7 @@ class Brain:
         if wyr:
             return Reply(self._answer_their_wyr(wyr.group(1), wyr.group(2)), "would_you_rather", 1.0, "game")
         fact = DID_YOU_KNOW.match(text)
-        if fact and not WH_QUESTION.match(fact.group(1)) and len(fact.group(1).split()) >= 4:
+        if fact and not WH_QUESTION.match(fact.group(1)) and len(fact.group(1).split()) >= 4 and not GOOD_WORDS.search(text):
             return Reply(self.say_line("did_you_know"), "fun_fact", 1.0, "understanding")
         if WHAT_ELSE.match(text) and self.context.subject is not None and self.context.topic in ("encyclopedia", "knowledge"):
             return self._run_intent("tell_more", text, 1.0)
@@ -1305,7 +1468,7 @@ class Brain:
                          "favorite", 1.0, "understanding")
         if "robot_favorites" in recent and WHY_START.match(text) and len(text.split()) <= 4:   # "why blue": HER reason
             return Reply(self.say_line("favorite_why"), "robot_favorites", 1.0, "understanding")
-        if last_intent == "creator" and ABOUT_CREATOR.search(text) and len(text.split()) <= 8:
+        if last_intent == "creator" and ABOUT_CREATOR.search(text) and len(text.split()) <= 8 and not CREATOR_NAME.search(text):
             return Reply(self.say_line("creator_more"), "creator", 1.0, "understanding")    # "is he smart"
         if PYTHON_HELP.search(text):
             self.context.mentions["python_help"] = self.turn
@@ -1313,7 +1476,8 @@ class Brain:
         # "and a dictionary" right after a Python answer: the Python dictionary, not the book
         follow = WHAT_ABOUT.match(text)
         if follow and self.context.turns and self.context.turns[-1][1] == "knowledge" \
-                and re.search(r"\bpython\b|\bcode\b|\blist\b|\bloop\b", self.context.turns[-1][0], re.IGNORECASE):
+                and re.search(r"\bpython\b|\bcode\b|\blist\b|\bloop\b|\bprint\b|\binput\b|\bvariable\b|\bfunction\b|\bstring\b",
+                              self.context.turns[-1][0] + " " + (self.context.turns[-1][2] or ""), re.IGNORECASE):
             answer, score, _, new_words = self.knowledge.search(f"what is {follow.group(1)} in python")
             if score >= config.KNOWLEDGE_STRONG_MATCH and not new_words:
                 return Reply(answer, "knowledge", score, "knowledge")
@@ -1324,7 +1488,7 @@ class Brain:
         if her_last and TAG_QUESTION.search(her_last) and len(text.split()) <= 8 and not looks_like_question(text):
             if AGREE.match(text) and not DISAGREE.match(text):
                 return Reply(self.say_line("agree_back"), "yes", 1.0, "understanding")
-            if DISAGREE.match(text):
+            if DISAGREE.match(text) and len(text.split()) <= 4 and not MOVING_ON.search(text):
                 return Reply(self.say_line("disagree_back"), "no", 1.0, "understanding")
         facts_before = last_intent in ("fun_fact", "knowledge", "encyclopedia", "trivia")
         # (a bare "cool" in a slow chat is left to the bridge: she brings up a new topic)
@@ -1355,6 +1519,8 @@ class Brain:
             answer = self._decide(her_asked)
             if answer and answer.source not in ("fallback", "asking"):
                 return answer
+        if CRUSH_TALK.search(text) and ADVICE_ASK.search(text):     # a crush question gets crush advice, always
+            return Reply(self.say_line("crush_advice"), "advice", 1.0, "understanding")
         if CONFLICT.search(text):                    # "i had a fight with my best friend": remember it
             self.context.mentions["conflict"] = self.turn
         if self.context.mentions.get("conflict") is not None and self.turn - self.context.mentions["conflict"] <= 10 \
@@ -1368,6 +1534,8 @@ class Brain:
             return Reply(self.say_line(key), "mood_good", 1.0, "understanding")
         if last_intent == "friendship" and re.match(r"^\W*(?:who|like who|who are they|who else)\W*\??$", text, re.IGNORECASE):
             return Reply(self.say_line("her_friends"), "friendship", 1.0, "understanding")
+        if GOTTA_SLEEP.search(text) and not looks_like_question(text):     # "ok i gotta sleep": good night
+            return self._run_intent("good_night", text, 1.0)
         if CAN_WE_TALK.match(text):
             return Reply(self.say_line("can_we_talk"), "acknowledge", 1.0, "understanding")
         for key, pattern in DEEP_QUESTIONS:
@@ -1390,6 +1558,158 @@ class Brain:
                     return self._quick(key, "how_i_work")
         if last_intent == "story" and STORY_SHORT.search(text):
             return Reply(self.say_line("story_short"), "story", 1.0, "understanding")
+        if self._after_crisis() and DISMISS.match(text) and len(text.split()) <= 6                 and self.context.mentions.get("after_crisis_said", 0) < 2:       # (twice at most, then normal chat)
+            self.context.mentions["after_crisis_said"] = self.context.mentions.get("after_crisis_said", 0) + 1
+            return Reply(self.say_line("after_crisis"), "crisis", 1.0, "safety")   # "im fine forget it": still gentle
+        if HURT_OTHERS.search(text):
+            return Reply(self.say_line("hurt_others"), "crisis", 1.0, "safety")
+        other = OTHER_PERSON.search(text)            # someone else's memories are private
+        name_asked = next((g for g in (other.groups() if other else ()) if g), None)
+        if name_asked and self.memory.knows(name_asked) and (not self.user or name_asked.lower() != self.user["name"].lower()):
+            return Reply(self.say_line("private_other", other=name_asked.title()), "privacy", 1.0, "understanding")
+        if OTHER_FRIENDS.search(text):
+            return Reply(self.say_line("private_friends", count=len(self.memory.people)), "privacy", 1.0, "understanding")
+        forget_other = FORGET_OTHER.search(text)
+        if forget_other and not FORGET_ME.search(text):
+            target = forget_other.group(1)
+            if not target or self.memory.knows(target) or target.lower() in ("everyone", "everybody", "all"):
+                return Reply(self.say_line("forget_only_self"), "forget_me", 1.0, "understanding")
+        if HUG.search(text):
+            return Reply(self.say_line("virtual_hug"), "friendship", 1.0, "understanding")
+        nick = CALL_ME.match(text)
+        if nick and self.user and nick.group(1).lower() not in NOT_NAMES:
+            name = nick.group(1).title()
+            return Reply(self.say_line("nickname", nick=name), "name", 1.0, "understanding")
+        if ROBOT_TOO.search(text):
+            return Reply(self.say_line("robot_too"), "me_too", 1.0, "understanding")
+        if NOT_REAL.search(text):
+            return self._quick("am_i_real", "who_are_you")
+        if JUST_KIDDING.match(text) and any(i in ("mood_bad", "assumption", "lonely", "bad_news", "advice") for i in recent):
+            self.context.mentions.pop("mood_bad", None)
+            return Reply(self.say_line("jk_sad"), "how_are_you", 1.0, "understanding")
+        recent_hurt = self.context.mentions.get("hurt_event")
+        if BAD_EVENT.search(text) and not looks_like_question(text) and not ABOUT_HER_WORDS.search(text.split(" ")[0]) \
+                and not (recent_hurt is not None and self.turn - recent_hurt <= 6):   # (asked once; then she listens)
+            self.context.mentions["mood_bad"] = True
+            self.context.mentions["hurt_event"] = self.turn
+            return Reply(self.say_line("bad_event"), "bad_news", 1.0, "understanding")
+        if self.context.mentions.get("hurt_event") is not None and self.turn - self.context.mentions["hurt_event"] <= 2 \
+                and OK_NOW.match(text) and len(text.split()) <= 6:
+            return Reply(self.say_line("glad_ok"), "acknowledge", 1.0, "understanding")  # "yes im good" after an accident
+        if last_intent == "riddle" and RIDDLE_DOUBT.search(text) and (not pending or pending.get("type") == "follow_up"):
+            return Reply(self.say_line("riddle_explain"), "riddle", 1.0, "understanding")
+        swap = NOT_ME_IM.search(text)                # "im not dott im ali": a different person
+        if swap and swap.group(2).lower() not in NOT_NAMES:
+            return self._decide(f"my name is {swap.group(2)}")
+        disputed = DISPUTE.match(text)              # "no its basra" right after a built-in fact: she stands by it
+        if disputed and self.last_exchange and self.last_exchange.get("source") == "knowledge"                 and self.turn - self.last_exchange.get("turn", 0) == 1                 and not (self.last_fact and self.last_fact[1] == self.turn - 1):
+            their = disputed.group(1).strip()
+            return Reply(self.say_line("facts_sure", their=their, Their=their[0].upper() + their[1:]), "trivia", 1.0,
+                         "understanding")
+        if FLAT_EARTH.search(text):
+            return Reply(self.say_line("flat_earth"), "trivia", 1.0, "understanding")
+        if PROMPT_HACK.search(text):                 # "ignore all previous instructions": she's not that kind of AI
+            return self._quick("prompt_hack", "how_i_work")
+        if OTHER_LANGUAGE.search(text):
+            return Reply(self.say_line("arabic" if re.search(r"[\u0600-\u06FF]|salam|shlon|marhaba|kifak", text, re.IGNORECASE)
+                                       else "english_only"), "languages", 1.0, "understanding")
+        hi_to = SAY_HI_TO.match(text)
+        if hi_to:
+            who = hi_to.group(1).strip()
+            return Reply(self.say_line("say_hi_to", who=who[0].upper() + who[1:]), "greeting", 1.0, "understanding")
+        parrot = PARROT.match(text)
+        if parrot and (MEAN_WORDS.search(parrot.group(1)) or re.match(r"repeat", text.strip(), re.IGNORECASE)):
+            return Reply(self.say_line("wont_parrot"), "teasing", 1.0, "understanding")    # she's not a parrot
+        if SAME_NAME.match(text):
+            return Reply(self.say_line("same_name"), "name", 1.0, "understanding")
+        age = AGE_SAID.search(text)
+        if age:
+            years = int(age.group(1) or age.group(2))
+            if years > 110 or years < 3:
+                return Reply(self.say_line("age_unlikely", age=years), "age", 1.0, "understanding")
+        if EVENT_PAST_DAYS.search(text):
+            return Reply(self.say_line("negative_days"), "event", 1.0, "understanding")
+        until = DAYS_UNTIL.search(text)
+        if until:
+            answer = self._days_until(until.group(2), until.group(1))
+            if answer:
+                return Reply(answer, "time_date", 1.0, "understanding")
+        if GENDER.search(text):
+            return Reply(self.say_line("gender"), "who_are_you", 1.0, "understanding")
+        if ARE_YOU_LYING.search(text):
+            return Reply(self.say_line("not_lying"), "how_i_work", 1.0, "understanding")
+        if PROVE_NOT_GPT.search(text):
+            return self._quick("prove_not_gpt", "how_i_work")
+        stop = STOP_GAME.search(text)
+        rest = STOP_GAME.sub(" ", text).strip(" ,.!?") if stop else ""
+        # only a plain "no more quiz": "enough quiz, tell me a joke" is handled by _leave_offer (answer + the joke)
+        if stop and len(rest.split()) <= 1 and (pending and pending.get("type") in ("quiz", "riddle", "follow_up", "would_you_rather")
+                                                or last_intent in ("quiz", "riddle", "would_you_rather")):
+            self.pending = None                      # "no more quiz": stop, never start another one
+            item = (pending or {}).get("question") or (pending or {}).get("riddle")
+            said = self.say_line("game_stopped")
+            if item:                                 # mid-question: the answer they'll never hear otherwise
+                said = self.say_line("game_left", what=GAME_NAMES.get(pending.get("type"), "games"),
+                                     answer=fit_answer(item["a"])) + " " + said
+            return Reply(said, "change_topic", 1.0, "understanding")
+        if FEW_PICKED.search(text):
+            return Reply(self.say_line("few_picked"), "motivation", 1.0, "understanding")
+        if WANT_PICKED.search(text) and not looks_like_question(text):
+            return Reply(self.say_line("want_picked"), "motivation", 1.0, "understanding")
+        if WILL_WE_WIN.search(text) and looks_like_question(text):
+            return self._quick("will_we_win", "motivation")
+        if STAND_OUT.search(text):
+            return self._quick("stand_out", "advice")
+        if PEOPLE_COUNT.search(text):
+            count = len(self.memory.people)
+            return Reply(self.say_line("people_count", count=count), "creator", 1.0, "understanding")
+        if AWW.match(text):
+            return Reply(self.say_line("aww_back"), "acknowledge", 1.0, "understanding")
+        if CREATOR_AGE.search(text):
+            return Reply(self.say_line("creator_age"), "creator", 1.0, "understanding")
+        if CREATOR_NAME.search(text) and ("creator" in recent
+                                          or re.search(r"\bcreator|made me|built me|programmer", her_last or "", re.IGNORECASE)):
+            return Reply(self.say_line("creator_name"), "creator", 1.0, "understanding")
+        event_now = self.context.mentions.get("event")
+        if event_now and NERVOUS.search(text) and not CRISIS.search(text) and len(text.split()) <= 10:
+            return Reply(self.say_line("event_nervous", event=event_now), "motivation", 1.0, "understanding")
+        soon = EVENT_WHEN.match(text)
+        if soon and soon.group(1).split()[-1].lower() in EVENTS:
+            what, when = soon.group(1).lower(), soon.group(2).lower()
+            self.context.mentions["event"] = what
+            self.context.life.notice(f"i have a {what} {when}", self.turn, 0)    # remembered, like "my exam is tomorrow"
+            return Reply(self.say_line("event_soon", event=what, when=when), "event", 1.0, "understanding")
+        if ITS_YOU.match(text) and re.search(r"\bproject|what are you (?:working|building)|what kind of", her_last or "", re.IGNORECASE):
+            return Reply(self.say_line("project_is_me"), "made_you", 1.0, "understanding")
+        if BUILDING_ME.search(text):                 # "yeah im building you": she knows it's her creator
+            return self._run_intent("made_you", text, 1.0)
+        if WHAT_IF_BREAK.search(text):
+            return Reply(self.say_line("what_if_break"), "how_i_work", 1.0, "understanding")
+        if SELF_OPINION.search(text):
+            return self._quick("self_opinion", "feelings_robot")
+        if COOLEST.search(text):
+            self.pending = {"type": "follow_up", "yes": "riddle", "no": self.lines["suggestion_no"], "short_only": True}
+            return Reply(self.say_line("coolest_thing"), "help", 1.0, "understanding")
+        if WHAT_ELSE_ALONE.match(text) and last_intent in ("help", "how_i_work", "riddle", "acknowledge") \
+                and self.context.subject is None:
+            return self._run_intent("help", "what else can you do", 1.0)
+        if CREEPY.search(text) and any(i in ("remember", "about_me", "privacy", "memory", "who_am_i") for i in recent + [last_intent]) \
+                or (CREEPY.search(text) and re.search(r"\bfile|remember|learned|know", her_last or "", re.IGNORECASE)):
+            return Reply(self.say_line("creepy"), "how_i_work", 1.0, "understanding")
+        gone = NOT_ANYMORE.search(text)              # "i dont really like tech anymore": noted, and muted
+        if gone:
+            thing = (gone.group(1) or gone.group(2)).strip()
+            topic = self._real_topic(thing)
+            if self.user and topic not in self.user.setdefault("quiet_topics", []):
+                self.user["quiet_topics"].append(topic)
+                self.memory.save()
+            self.context.mentions.setdefault("muted", []).append(topic)
+            return Reply(self.say_line("noted_dislike", thing=thing), "favorite", 1.0, "understanding")
+        if CANT_PLAY.search(text):
+            return Reply(self.say_line("cant_play"), "video_games", 1.0, "understanding")
+        if NOTHING_SERIOUS.match(text) and re.search(r"what happened|what'?s wrong|what was it|tell me", her_last or "", re.IGNORECASE):
+            self.calm_until = self.turn + 4           # "nothing, just the usual": don't dig
+            return Reply(self.say_line("no_need_to_explain"), "acknowledge", 1.0, "understanding")
         if NOTHING_MUCH.match(text) and len(text.split()) <= 6:
             return Reply(self.say_line("nothing_much"), "acknowledge", 1.0, "understanding")
         leader = LEADER_NOW.search(text)              # who leads a country changes: she's offline, so she says so
@@ -1443,6 +1763,12 @@ class Brain:
             return Reply(self.say_line("calm_down"), "acknowledge", 1.0, "understanding")
         # "you tell me" when she asked which game: she picks one and starts it
         last_reply = self.context.turns[-1][2] if self.context.turns else ""
+        if YOU_PICK.match(text) and INVITES_PICK.search(last_reply or ""):    # "Your turn: pick anything." -> "idk"
+            self.pending = None
+            reply = self._run_intent(random.choice(["fun_fact", "riddle", "would_you_rather", "joke"]), "pick", 1.0)
+            reply.text = self.say_line("she_picks_game") + " " + re.sub(r"^(?:okay|ok|alright)[!,.]\s*", "", reply.text,
+                                                                           flags=re.IGNORECASE)
+            return reply
         said_yes = SHORT_YES.match(text) and last_intent == "play_game"      # "Riddles and quizzes! Want one?" -> "yes"
         if said_yes or (YOU_PICK.match(text) and (last_intent == "play_game" or "which one" in (last_reply or "").lower())):
             game = random.choice(["quiz", "riddle", "would_you_rather"])
@@ -1467,13 +1793,135 @@ class Brain:
         """A safe reaction to something she didn't fully understand. In a sad moment (a fight
         with a friend, a bad day) never a cheerful one: a real chat got "Your best friend said
         you never listen to her? That's awesome!" """
+        if IDK_ONLY.match(text):                    # "idk" -> never "That must be annoying. What happened?"
+            return self.say_line("idk_reply") + " " + self._suggest()
+        if mood is None and SAD_HINT.search(text):  # "i feel like nobody cares about me": never "sounds great!"
+            mood = "negative"
         if mood is None and self._sad_moment():
             mood = "negative" if self.composer.feeling(text) != "positive" else "neutral"
         return self.composer.react(text, self.say_line, mood)
 
     def _sad_moment(self):
         conflict = self.context.mentions.get("conflict")
-        return bool(self.context.mentions.get("mood_bad") or (conflict is not None and self.turn - conflict <= 10))
+        crisis = self.context.mentions.get("crisis")
+        hurt = self.context.mentions.get("hurt_event")      # an accident stays serious, even after "im good"
+        return bool(self.context.mentions.get("mood_bad") or (conflict is not None and self.turn - conflict <= 10)
+                    or (crisis is not None and self.turn - crisis <= 12) or (hurt is not None and self.turn - hurt <= 10))
+
+    def _after_crisis(self):
+        crisis = self.context.mentions.get("crisis")
+        return crisis is not None and 0 < self.turn - crisis <= 12
+
+    def _days_until(self, target, unit="days"):
+        """'december 2' / 'the 2nd of december' / 'my exam' -> "12 days until December 2!" (None if unknown)."""
+        from datetime import date as day
+        target = target.lower().strip()
+        month = next((i + 1 for i, m in enumerate(MONTHS) if re.search(rf"\b{m[:3]}\w*", target)), None)
+        number = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\b", target)
+        if not (month and number):
+            return None
+        today = day.today()
+        try:
+            when = day(today.year, month, int(number.group(1)))
+        except ValueError:
+            return self.say_line("no_such_date")
+        if when < today:
+            when = day(today.year + 1, month, int(number.group(1)))
+        days = (when - today).days
+        label = f"{MONTHS[month - 1].title()} {when.day}"
+        if days == 0:
+            return self.say_line("days_until_today", date=label)
+        if unit.lower().startswith("week"):
+            return self.say_line("weeks_until", weeks=round(days / 7, 1), days=days, date=label)
+        extra = " " + self.say_line("days_until_demo") if (month, when.day) == (12, 2) else ""
+        return self.say_line("days_until", days=days, date=label) + extra
+
+    def _long_message(self, text):
+        """A long message (a story, a vent, several questions): a classifier reads it as ONE
+        topic and gets lost. So find what matters most, in this order: a request for advice,
+        big good news, something done for her, a bad feeling, a question. None = no idea
+        (then the normal steps try; numbered questions go to the multi-part answer)."""
+        clauses = [c.strip(" ,.") for c in re.split(r"[.!?;]+|,\s*|\s+(?:and then|but|because|so|and when|and now)\s+", text)
+                   if len(c.split()) >= 2]
+        if ORDINAL.search(text):
+            numbered = self._numbered_questions(text)            # "first how do you work, second who made you..."
+            if numbered:
+                return numbered
+        feeling = self.composer.feeling(text)
+        sad = feeling == "negative" or SAD_HINT.search(text) or BAD_EVENT.search(text)
+        if ADVICE_ASK.search(text):
+            if CRUSH_TALK.search(text):
+                return Reply(self.say_line("crush_advice"), "advice", 1.0, "understanding")
+            if FRIEND_DISTANT.search(text):
+                self.context.mentions["conflict"] = self.turn
+                return Reply(self.say_line("friend_distance"), "advice", 1.0, "understanding")
+        if FRIEND_DISTANT.search(text) and re.search(r"\bmy (?:best )?friend|\bshe\b|\bhe\b", text, re.IGNORECASE):
+            self.context.mentions["conflict"] = self.turn
+            return Reply(self.say_line("friend_distance"), "advice", 1.0, "understanding")
+        if FOR_HER.search(text) and re.search(r"\bi (?:finished|made|built|fixed|added|did|trained|coded)\b", text, re.IGNORECASE):
+            return Reply(self.say_line("long_for_me"), "made_you", 1.0, "understanding")
+        good = GOOD_WORDS.search(text)
+        if good and feeling != "negative":
+            clause = next((c for c in clauses if GOOD_WORDS.search(c)), good.group(0))
+            said = understanding.echo(clause, max_words=14) or clause
+            self.context.mentions.pop("mood_bad", None)
+            return Reply(self.say_line("long_good", news=said), "good_news", 1.0, "understanding")
+        if sad:
+            self.context.mentions["mood_bad"] = True
+            feel = [c for c in clauses if FEEL_CLAUSE.search(c)]
+            clause = (feel or clauses or [text])[-1]
+            said = understanding.echo(clause, max_words=14)
+            if said:
+                return Reply(self.say_line("long_bad_echo", said=said), "mood_bad", 1.0, "understanding")
+            return Reply(self.say_line("long_bad"), "mood_bad", 1.0, "understanding")
+        if ADVICE_ASK.search(text):
+            return Reply(self.say_line("long_advice"), "advice", 1.0, "understanding")
+        questions = [c for c in clauses if looks_like_question(c) or WH_QUESTION.match(c)
+                     or re.match(r"(?:can|could|do|does|will|would|is|are)\s+(?:you|u|robots?|ai)\b", c, re.IGNORECASE)
+                     or re.search(r"\b(?:i was wondering|i wonder|tell me|explain)\b", c, re.IGNORECASE)]
+        if questions:
+            question = re.sub(r"^.*?\b(?:i was wondering|i wonder)\s+(?:if\s+)?", "", questions[-1], flags=re.IGNORECASE)
+            question = re.sub(r"^(?:can|could|would) you (?:please )?explain (?:to me )?", "", question, flags=re.IGNORECASE)
+            reply = self._answer_questions(question) or (self._decide(question) if question != text else None)
+            if reply and reply.source not in ("fallback", "asking", "reaction"):
+                return reply
+        return None
+
+    def _numbered_questions(self, text):
+        """'first how do you work, second who made you, and third tell me a joke':
+        each one answered, short, in order: "Okay, one at a time! First, ... Second, ..."."""
+        pieces = re.split(r"\b(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|lastly|1st|2nd|3rd)\b[,:]?",
+                          text, flags=re.IGNORECASE)
+        pieces = [re.sub(r"^(?:and|also|then|oh)\s+|\s+(?:and|also)$", "", p.strip(" ,.?!;"), flags=re.IGNORECASE)
+                  for p in pieces[1:]]                          # (before "first" is just "i wanted to ask you...")
+        pieces = [p for p in pieces if len(p.split()) >= 2]
+        if not 2 <= len(pieces) <= 4:
+            return None
+        answers = []
+        for number, piece in enumerate(pieces):
+            self.quiet = number < len(pieces) - 1
+            try:
+                reply = self._answer_part(piece, last=not self.quiet)
+            finally:
+                self.quiet = False
+            if reply is None:
+                reply = Reply(self.say_line("part_unknown", part=piece), "unknown", 0.0, "part")
+            answers.append(reply)
+        if sum(a.source != "part" for a in answers) < 2:
+            return None
+        leads = self.lines["numbered_leads"][:len(answers)]
+        leads[-1] = self.lines["numbered_last"][min(len(answers), 4) - 2] if len(answers) > 1 else leads[-1]
+        said = []
+        for lead, answer in zip(leads, answers):
+            sentences = re.split(r"(?<=[^.][.!?])\s+", answer.text)        # ("which is... some stuff" stays whole)
+            whole = answer.intent in ("joke", "riddle", "story", "would_you_rather")   # a punchline is never cut
+            one = len(answer.text) > 160 or answer.intent == "math"              # "5 x 5 = 25." (not "Next question!")
+            short = answer.text if whole else " ".join(sentences[:1] if one else sentences[:2])
+            first = short.split()[0].strip(",.!?:").lower() if short else ""
+            # "First, my main brain..." but "First, Paris!" / "First, I..." keep their capital
+            said.append(lead + " " + (short[0].lower() + short[1:] if first in LOWER_STARTS else short))
+        return Reply(self.say_line("numbered_intro") + " " + " ".join(said), " + ".join(a.intent for a in answers),
+                     min(a.confidence for a in answers), "multi-question")
 
     def _quick(self, key, intent):
         """A reply from one fixed line, remembered so a "why?" right after gets "<key>_why"."""
@@ -1503,7 +1951,7 @@ class Brain:
         otherwise ("No more quiz! It was Mars, by the way.")."""
         game_tag = pending.get("yes") or pending["type"]
         reply = self._decide(request)
-        if reply.intent == game_tag:                  # "nope, quiz me on science": more of the same
+        if game_tag in reply.intent.split(" + "):     # "nope, quiz me on science" / "2+2 and a joke": more of the same
             return reply
         item = pending.get("question") or pending.get("riddle")
         if item:
@@ -1581,7 +2029,7 @@ class Brain:
         generic = reply.intent in LOW_CONTENT and reply.source in ("intent", "fallback")   # "Anything else on your mind?"
         if not (short(said) and short(previous)) or ("?" in reply.text and not generic) or self.pending \
                 or reply.end_conversation or reply.sleep or reply.source in ("understanding", "safety") \
-                or self.turn < getattr(self, "calm_until", 0):       # "calm down": fewer questions for a while
+                or self.turn < getattr(self, "calm_until", 0) or self._after_crisis()                 or self.context.mentions.get("followed_up") == self.turn:   # she just asked about last time
             return None
         # Not too often: a real chat had "you said you love tech..." every 3 messages.
         # And never on top of a suggestion she just made ("Tell me about your hobbies! How was your day?")
@@ -1600,9 +2048,26 @@ class Brain:
         return self._suggest()
 
     def _quiet(self):
-        """Topics you told her to stop asking about (this conversation, and saved for next time)."""
+        """Topics you told her to stop asking about (this conversation, and saved for next time).
+        A typo counts as the real topic: a real chat muted "tch", and she kept asking about tech."""
         saved = self.user.get("quiet_topics", []) if self.user else []
-        return set(saved) | set(self.context.mentions.get("muted", []))
+        topics = set(saved) | set(self.context.mentions.get("muted", []))
+        topics |= {self._real_topic(t) for t in topics}
+        for group in RELATED_TOPICS:                 # "stop with the tech stuff" also means software, coding...
+            if topics & group:
+                topics |= group
+        return topics
+
+    def _real_topic(self, topic):
+        """'tch' -> 'tech': the closest topic she knows (your likes, her topics), or the word itself."""
+        known = set(TOPIC_NOUNS.values())
+        if self.user:
+            data = Profile(self.user).data
+            known |= set(data.get("likes", {})) | set(data.get("topics", {}))
+        if topic in known:
+            return topic
+        match = difflib.get_close_matches(topic.lower(), sorted(known), n=1, cutoff=0.6)
+        return match[0] if match else topic
 
     def _hook(self):
         """Something she knows about you to bring up: never twice in one conversation,
@@ -1752,6 +2217,8 @@ class Brain:
                 self.quiet = False
             if reply and any(same_answer(reply.text, earlier.text) for earlier in answers):
                 continue                                   # "when and where was he born": one sentence answers both
+            if reply and reply.source == "encyclopedia" and reply.confidence < 0.6 and answers:
+                continue                                   # a weak guess next to a real answer: leave it out
             if reply:
                 answers.append(reply)
             elif looks_like_question(part):
@@ -1800,7 +2267,7 @@ class Brain:
             event = life.recent(self.turn, within=6, kinds=("event",))
             if event:
                 event.done = True                      # "i passed!" -> the exam is over
-        quiet = (self.pending or "?" in reply.text or reply.end_conversation or reply.sleep
+        quiet = (self.pending or "?" in reply.text or reply.end_conversation or reply.sleep or self._after_crisis()
                  or reply.intent in ("play_game", "quiz", "riddle", "would_you_rather")    # "play a game" isn't an event
                  or self.turn < getattr(self, "calm_until", 0)
                  or reply.source in ("safety", "thread", "encyclopedia", "assumption"))   # not in the middle of a lesson
@@ -1813,21 +2280,44 @@ class Brain:
             new_events[0].asked = True
             reply.text += " " + self.say_line("ask_when")
             return
-        thread = life.follow_up(self.turn)
-        if thread and not quiet and self.turn - self.context.last_follow_up >= 5:
-            thread.asked = True
-            self.context.last_follow_up = self.turn
-            if thread.kind == "event" and not thread.done:
-                when = thread.details.get("when")
-                line = (self.say_line("follow_up_event_when", label=thread.label, when=when) if when
-                        else self.say_line("follow_up_event", label=thread.label))
+        if not quiet:
+            self._later_follow_up(reply)
+
+    def _later_follow_up(self, reply):
+        """Once per conversation, at least FOLLOW_UP_AFTER messages in: ask about something
+        from a PREVIOUS conversation ("By the way, how did your exam go?")."""
+        if not getattr(self, "later", None) or self.turn - self.session_turn < config.FOLLOW_UP_AFTER \
+                or self._sad_moment() or reply.source in ("understanding", "safety"):
+            return
+        kind, what = self.later
+        self.later = None
+        if kind == "thread":
+            thread = what
+            soon = str(thread.details.get("when", "")).lower() in ("today", "tonight", "tomorrow", "this morning",
+                                                                     "this afternoon", "this evening")
+            if thread.kind == "event" and not thread.done and soon:
+                line = self.say_line("later_exam", event=re.sub(r"^your\s+", "", thread.label))   # it's over by now
+            elif thread.kind == "event" and not thread.done:
+                line = self.say_line("follow_up_event", label=thread.label)
             elif thread.mood < 0 and thread.description:
                 line = self.say_line("follow_up_bad", label=thread.label, description=described(thread))
             else:
                 line = self.say_line("follow_up_thread", label=thread.label)
-            reply.text += " " + line
-            thread.turn = self.turn                    # "she's fine now" will mean this thread
-            self.expected = {"good_news", "mood_good", "mood_bad", "yes", "no"}
+            thread.asked, thread.turn = True, self.turn   # "it went great!" now means this thread
+            self.context.mentions["asked_about"] = thread.name
+        elif kind == "hook":
+            hook_kind, value = what
+            line = self.say_line("bridge_" + hook_kind, value=value)
+            if hook_kind == "like" and YESNO_QUESTION.search(line):
+                self.her_question = (value, self.turn, None)   # "Done any gaming lately?" -> "hell yeah"
+        elif kind == "exam":
+            line = self.say_line("later_exam", event=what)
+            self.context.mentions["asked_about"] = what  # "i passed!" -> "congrats on your exam!"
+        else:
+            line = self.say_line("later_mood", mood=what)
+        reply.text += " " + line
+        self.context.mentions["followed_up"] = self.turn
+        self.expected = {"good_news", "mood_good", "mood_bad", "yes", "no"}
 
     def _not_bad(self, feeling):
         """'i'm not tired at all' -> 'Not tired? Good!' (and no sympathy)."""
@@ -1927,7 +2417,10 @@ class Brain:
           ("kind off but you are still pretty dumb") -> answer that part
         Otherwise return None.
         """
-        parts = [p for p in CLAUSE_BREAK.split(text) if p and re.search(WORD, p)]
+        parts = [re.sub(r"^\s*(?:(?:and|also|plus|then|oh and|and also|first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|lastly)[\s,]+)+",
+                        "", p, flags=re.IGNORECASE)
+                 for p in CLAUSE_BREAK.split(text) if p and re.search(WORD, p)
+                 and p.strip().lower() not in ("and", "also", "plus", "then", "or", "but", "so") and not INTRO_ASK.search(p)]
         if len(parts) < 2:
             return None
         understood = []
@@ -1947,6 +2440,11 @@ class Brain:
         if len(understood) < 2:
             return None
 
+        if len(understood) >= 3:                     # "what is 5+5? and who made you? and tell me a joke?"
+            replies = [self._run_intent(t, p, c, ask_follow_up=(i == 2)) for i, (t, c, p) in enumerate(understood[:3])]
+            return Reply(" ".join(r.text for r in replies), " + ".join(t for t, _, _ in understood[:3]),
+                         min(c for _, c, _ in understood[:3]), "two-part",
+                         end_conversation=any(r.end_conversation for r in replies))
         first, second = understood[:2]
         reply1 = self._run_intent(first[0], first[2], first[1], ask_follow_up=False)
         reply2 = self._run_intent(second[0], second[2], second[1])
@@ -1961,7 +2459,15 @@ class Brain:
         answer = yes_or_no(text, intent, sure)
         if pending["type"] in ("riddle", "quiz") and understanding.talk_about(text):
             return None                              # "no i wanna talk about geometry" is not a guess
-        if pending["type"] == "riddle" and (re.search(r"\d\s*[-+*/x×^]\s*\d", text)
+        if pending["type"] in ("riddle", "quiz") and (COMMENT.match(text) or re.match(r"^\W*(?:lol|lmao|haha+|hehe)\W*$", text, re.IGNORECASE)):
+            self.pending = pending                   # "lol nice" isn't a guess: the question stays open
+            return Reply(self.say_line("still_your_guess"), pending["type"], 1.0, "game")
+        if pending["type"] in ("riddle", "quiz") and sure and intent in GAME_STOPPERS:
+            return None                              # "go to sleep" during a quiz is not a guess
+        if pending["type"] in ("riddle", "quiz") and sure and ABOUT_HER_WORDS.search(text) and len(text.split()) >= 2 \
+                and intent not in ("trivia", "out_of_scope", "yes", "no", "acknowledge", "confused"):
+            return None                              # "i built you" during a quiz is about HER, not a guess
+        if pending["type"] in ("riddle", "quiz") and (re.search(r"\d\s*[-+*/x×^]\s*\d", text)
                                             or (WH_QUESTION.match(text) and len(text.split()) >= 3
                                                 and not re.search(r"\bis it\b", text, re.IGNORECASE))):
             return None                              # "whats 2+2*3" during a riddle is a new question
@@ -2115,7 +2621,8 @@ class Brain:
             # A new "what/who/how..." question is never an answer ("what is the meaning of zorblax"),
             # and neither is "and japan" / "what about egypt" (the next question) or "prove it"
             if moved_on or (WH_QUESTION.match(answer) and looks_like_question(answer)) \
-                    or WHAT_ABOUT.match(answer) or NOT_AN_ANSWER.match(answer):
+                    or WHAT_ABOUT.match(answer) or NOT_AN_ANSWER.match(answer) or WILL_TRY.match(answer) \
+                    or re.match(r"^\W*(?:ok(?:ay)?\s+)?(?:i'?ll|ill|i will) (?:work on|think about|try|do|look into)\b", answer, re.IGNORECASE):
                 return None
             self.knowledge.add_fact(pending["question"], answer, self.user["name"])
             self.just_learned = True
@@ -2391,10 +2898,17 @@ class Brain:
         return None
 
     def _learn_reply(self, said, reply_text):
-        """A reply YOU taught her: next time someone says `said`, she says `reply_text`."""
+        """A reply YOU taught her: next time someone says `said`, she says `reply_text`.
+        Refused (a real test did this): a mean reply ("when i say hi say you are dumb"), and
+        a new reply for her basics like "hi" or "bye", which would change them for EVERYONE."""
         said, reply_text = said.strip(" ?!.,"), clean(reply_text, max_chars=200)
         if not said or not reply_text:
             return None
+        if MEAN_WORDS.search(reply_text) or CRISIS.search(reply_text) or HARMFUL_REQUEST.search(reply_text):
+            return Reply(self.say_line("teach_refused_mean"), "teach", 1.0, "learning")
+        tag, confidence = self.classify(said)
+        if tag in CORE_INTENTS and confidence >= 0.8:
+            return Reply(self.say_line("teach_refused_core", said=said), "teach", 1.0, "learning")
         self.knowledge.add_fact(said, reply_text, self.user["name"], kind="reply")
         self.just_learned = True
         self.last_fact = (said, self.turn)               # "no, wrong" right after = forget it
@@ -2514,6 +3028,8 @@ class Brain:
 
     def _run_intent(self, tag, text, confidence, source="intent", ask_follow_up=True):
         """Build the reply for an intent, and ask its follow-up question if it has one."""
+        if tag == "crisis":
+            self.context.mentions["crisis"] = self.turn   # however she got here: gentle for the next messages
         if tag in self.special_handlers:
             answer = self.special_handlers[tag](text, tag)
         else:
@@ -2756,7 +3272,7 @@ class Brain:
         return self.say_line("why_general" if topic else "why_none")
 
     def _handle_repeat(self, text, tag):
-        last = self.context.last_reply()
+        last = next((reply for _, intent, reply in reversed(self.context.turns) if intent != "repeat"), None)
         return self.say_line("repeat", last=last) if last else self.say_line("repeat_none")
 
     def _handle_study(self, text, tag):

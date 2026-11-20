@@ -53,6 +53,7 @@ brain_lines = None   # brain.say_line, for "I didn't catch that"
 _ear_errors = 0
 _spoken = False      # was the last thing the person said spoken (not typed)?
 _recognized = False  # did she recognize this person's face? (phase 6)
+_handoff = None      # what a NEW person said when they woke her from someone else's nap
 
 
 def _read_keyboard():
@@ -216,9 +217,28 @@ def still_to_answer(text):
     return text if len(rest) >= 2 else None
 
 
+def still_them(brain, name):
+    """She woke up in the middle of a chat with `name`: is it still them?
+    The camera checks first; if it can't tell, she asks. Anything but a yes = someone new."""
+    if camera.ready:
+        end = time.monotonic() + 3
+        while not camera.sees_face(0.3) and time.monotonic() < end:
+            time.sleep(0.1)
+        if camera.sees_face():
+            seen, distance = camera.recognize()
+            if seen and seen.lower() == name.lower() and distance <= config.FACE_MATCH_DISTANCE:
+                return True
+            if camera.knows(name):                    # she knows their face, and this isn't it
+                return False
+    say(brain.say_line("still_you", name=name))
+    answer = listen(timeout=30)
+    return answer is None or bool(YES.search(answer))   # no answer: probably still them
+
+
 def recognize(brain):
     """Someone in front of the camera whose face she learned? Returns their name, or None.
     (Not sure = None: then she asks the name, better than calling someone the wrong name.)"""
+    global _recognized
     if not camera.ready:
         return None
     # the camera may have just started (or she just woke up): give it a moment to find a face
@@ -236,10 +256,15 @@ def recognize(brain):
         say(brain.say_line("face_maybe", name=name))
         answer = listen(timeout=30)
         if not answer or not YES.search(answer):
+            other = brain.extract_name(answer) if answer else None
+            if other and other.lower() != name.lower():
+                return other                          # "no, I'm Sara": no need to ask again
             return None                               # "no": she asks the name as usual
-    camera.learn_more(name)                           # sure now: learn this face a bit better
-    global _recognized
-    _recognized = True
+        camera.learn_more(name)                       # they said yes: learn this face a bit better
+        _recognized = "confirmed"                     # "Yay, I knew it!" (not "facial recognition says... it's you")
+        return name
+    camera.learn_more(name)                           # sure: learn this face a bit better
+    _recognized = "sure"
     return name
 
 
@@ -253,6 +278,12 @@ def offer_to_remember_face(brain, name):
     if answer is None or wants_to_quit(answer):
         return answer
     face.you_said(answer)
+    if not YES.search(answer) and not NO.search(answer) and (looks_like_question(answer) or ABOUT_OFFER.search(answer)):
+        say(brain.say_line("face_offer_explain"))   # "what do you need it for?" / "is it safe?"
+        answer = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
+        if answer is None or wants_to_quit(answer):
+            return answer
+        face.you_said(answer)
     if YES.search(answer):
         say(brain.say_line("face_hold_still"))
         photos = camera.enroll(name)
@@ -271,9 +302,31 @@ def offer_to_remember_face(brain, name):
     return answer
 
 
+LAUGH_WORDS = re.compile(r"\b(?:lol|lmao|haha+|hehe+|xd|lmfao|jk)\b|[:;]-?[)dp]", re.IGNORECASE)
+ABOUT_OFFER = re.compile(r"\b(?:why|what for|safe|privacy|private|where|who (?:can|will) see|delete|online|internet|"
+                         r"what do you (?:need|want|do)|how long|creepy)\b", re.IGNORECASE)
 YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|ya|sure|ok|okay|of course|go ahead|why not|alright|do it|please|fine)\b",
                  re.IGNORECASE)
 NO = re.compile(r"^\W*(?:no|nope|nah|no thanks|don'?t|never|not now|i'?d rather not|maybe later)\b", re.IGNORECASE)
+
+
+def not_a_bare_name(brain, text):
+    """'whats up', 'hello there', 'good morning': clearly something else, so not a name."""
+    words = text.split()
+    if len(words) > 2:
+        return False                         # longer messages need "my name is" anyway
+    tag, confidence = brain.classify(text)
+    return tag not in ("name", "out_of_scope", "trivia") and confidence >= 0.75
+
+
+def worth_answering(brain, text):
+    """Something to answer after hello: a question or a sum ("what is a for loop", "whats 2+2")."""
+    if not text or brain.extract_name(text):
+        return False
+    rest = re.sub(r"^(?:hey|hi|hello|ok|okay|so|um|eidith|edith)[\s,!]+", "", text.strip(), flags=re.IGNORECASE)
+    rest = re.sub(r"^(?:hey|hi|hello|eidith|edith)[\s,!]+", "", rest, flags=re.IGNORECASE)
+    from skills import is_math_question
+    return bool(looks_like_question(rest) or is_math_question(rest) or rest.endswith("?"))
 
 
 def identify_user(brain, first=None):
@@ -289,8 +342,8 @@ def identify_user(brain, first=None):
         name = brain.extract_name(first)
         if name:
             return (brain.memory.closest(name) if _spoken else name), None
-        if looks_like_question(first):
-            question = first
+        if worth_answering(brain, first):
+            question = first                 # "hey eidith whats 2+2": answered right after hello
     known = recognize(brain)
     if known:
         return known, question
@@ -309,16 +362,23 @@ def identify_user(brain, first=None):
         if not text:
             continue
         face.you_said(text)
-        name = brain.extract_name(text, allow_bare=True)
+        # a bare word is a name only if it isn't something else she clearly understands:
+        # "whats up" at hello was saved as a person called "Whats"
+        bare = LAUGH_WORDS.sub(" ", text).strip(" ,.!?") or text      # "zaid lol" -> "zaid"
+        name = brain.extract_name(text) or brain.extract_name(bare, allow_bare=not not_a_bare_name(brain, bare))
         if name:
             # Whisper may write "Sarah" today and "Sara" tomorrow: same person
             name = brain.memory.closest(name) if _spoken else name
             if camera.knows(name) and camera.sees_face():
                 camera.learn_more(name)               # she didn't recognize them: learn the face better
             return name, question
-        if looks_like_question(text):
+        if worth_answering(brain, text):
             question = text                  # answer it once we know who's asking
-        say(brain.say_line("name_missing"))
+        tag, confidence = brain.classify(text)
+        if tag == "greeting" and confidence >= 0.7:
+            say(brain.say_line("name_after_hi"))     # "whats up" -> "Hey! But who are you?"
+        else:
+            say(brain.say_line("name_missing"))
 
 
 def safe_respond(brain, text):
@@ -353,10 +413,11 @@ def show_debug(reply):
 def chat_with(brain, name, question=None):
     """One person's conversation. Returns False if the program should quit,
     "next" if someone else wants to talk, True when they left (then she sleeps)."""
-    global _recognized
+    global _recognized, _handoff
     welcome = brain.start_session(name)
     if _recognized:                   # she knew the face: "Wait, I know that face! Ali! You're back!"
-        welcome = brain.say_line("face_known") + " " + welcome
+        key = "face_confirmed" if _recognized == "confirmed" else "face_known"
+        welcome = brain.say_line(key) + " " + welcome
         _recognized = False
     say(welcome)
     # May she remember this face? Asked once, when she isn't waiting for an answer to something else
@@ -405,10 +466,19 @@ def chat_with(brain, name, question=None):
             brain.end_session()
             print()
             return "next" if reply.intent == "new_person" or not config.SLEEP_MODE else True
-        if reply.sleep:               # "go to sleep": nap, then carry on with the same person
+        if reply.sleep:               # "go to sleep": nap, then carry on, IF it's still the same person
             woke = sleep_until_woken()
             if woke is None:
                 return False
+            named = brain.extract_name(woke) if woke else None
+            if (named and named.lower() != name.lower()) or not still_them(brain, name):
+                # someone else woke her (a real test: she kept calling the new person "Dott")
+                _handoff = woke if named else None
+                brain.end_session()
+                print()
+                if not named:
+                    say(brain.say_line("someone_new"))
+                return "next"
             text = still_to_answer(woke)      # "hey eidith, what's 5 times 6?" -> a quick hi, then the answer
             say(brain.say_line("wake_up_quick" if text else "wake_up_same"))
     brain.end_session()
@@ -417,7 +487,7 @@ def chat_with(brain, name, question=None):
 
 
 def run():
-    global voice, ears, sounds, brain_lines, feeling
+    global voice, ears, sounds, brain_lines, feeling, _handoff
     sys.stdout.reconfigure(errors="replace")   # never crash on emoji the console can't show
     memory = Memory(config.MEMORY_FILE)
     brain = Brain(memory)
@@ -453,10 +523,11 @@ def run():
         name, question = identify_user(brain, woke)
         if name is None:
             break
+        _handoff = None
         result = chat_with(brain, name, question)
         if result is False:
             break
-        woke = None
+        woke = _handoff                # "hi im sara" woke her mid-nap: Sara's turn now
         if result is True:            # they left: sleep until the next person wakes her
             woke = sleep_until_woken()
             if woke is None:

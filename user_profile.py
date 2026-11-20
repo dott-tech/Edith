@@ -26,7 +26,9 @@ LIKE = re.compile(r"\bi (?:really |absolutely |kinda |kind of )?(?:love|like|enj
                   r"(?!you\b|it\b|that\b|this\b|them\b|him\b|her\b|to\b)([a-z0-9' -]{2,40}?)(?=[.,!?]|\s+(?:and|but|because|so|too|a lot|so much)\b|$)",
                   re.IGNORECASE)
 FAVORITE_IS = re.compile(r"\b([a-z0-9' -]{2,30}?) is my (?:favou?rite|fave)\b", re.IGNORECASE)
-DISLIKE = re.compile(r"\bi (?:really |absolutely |kinda |kind of )?(?:hate|dislike|can'?t stand|don'?t like|do not like)\s+"
+DISLIKE = re.compile(r"\bi (?:really |absolutely |kinda |kind of )?(?:hate|dislike|can'?t stand|"
+                     r"(?:don'?t|do not) (?:really |even |actually )?(?:like|love|enjoy|care about)|"
+                     r"(?:'?m|am) (?:not|no longer) (?:really )?into|stopped liking)\s+"
                      r"(?!you\b|it\b|that\b|this\b|them\b|him\b|her\b|when\b)([a-z0-9' -]{2,40}?)(?=[.,!?]|\s+(?:and|but|because|so|honestly)\b|$)",
                      re.IGNORECASE)
 PERSON = re.compile(r"\bmy (best friend|friend|sister|brother|mom|mother|dad|father|cousin|uncle|aunt|grandma|grandpa|"
@@ -34,7 +36,13 @@ PERSON = re.compile(r"\bmy (best friend|friend|sister|brother|mom|mother|dad|fat
                     r"professor|cat|dog)(?:'s name is|,| called| named)?\s+([A-Z][a-z]+|[a-z]{3,})\b")
 NOT_A_NAME = {"is", "was", "and", "but", "the", "has", "had", "got", "says", "said", "just", "will", "can", "who", "lives",
               "loves", "likes", "hates", "took", "gave", "made", "wants", "thinks", "always", "never", "really", "too", "also",
-              "came", "went", "told", "keeps", "doesn't", "didn't", "isn't", "wasn't", "from", "in", "at", "for", "with", "to"}
+              "came", "went", "told", "keeps", "doesn't", "didn't", "isn't", "wasn't", "from", "in", "at", "for", "with", "to",
+              # "a fight with my brother last night" is not a brother named Last (real chat)
+              "last", "yesterday", "today", "tonight", "tomorrow", "again", "this", "that", "every", "here", "there", "now",
+              "then", "on", "about", "because", "so", "home", "back", "out", "over", "won", "lost", "did", "does", "got",
+              "after", "before", "when", "while", "since", "still", "even", "only", "all", "both", "some", "any", "and",
+              "or", "not", "never", "sometimes", "usually", "who's", "is", "are", "were", "be", "being", "been", "has",
+              "won't", "can't", "cannot", "might", "should", "would", "could", "must", "maybe", "probably", "literally"}
 ABOUT = [
     ("job", re.compile(r"\bi(?:'m| am) an? (student|engineer|doctor|teacher|nurse|programmer|developer|designer|artist|"
                        r"chef|lawyer|pharmacist|dentist|architect|freelancer|intern|writer|musician)\b", re.IGNORECASE)),
@@ -62,6 +70,8 @@ TOPIC_NAMES = {"sports": "sports", "video_games": "video games", "music": "music
 
 def _clean(value):
     value = re.sub(r"^(?:the|a|an|my|playing|to)\s+", "", value.strip(" .,!?'").lower())
+    # "i like gaming now" -> "gaming" (a real chat later asked "what do you love most about gaming now?")
+    value = re.sub(r"\s+(?:now|these days|lately|anymore|any more|nowadays|recently|right now|too|also|either)$", "", value)
     return value if value and value not in NOT_INTERESTING and len(value) <= 40 else None
 
 
@@ -91,7 +101,8 @@ class Profile:
             if thing:
                 new += self._count("dislikes", thing)
                 self.data["likes"].pop(thing, None)
-        for match in PERSON.finditer(text):
+        about_her = re.compile(r"\b(?:you'?re|youre|ur|you are|u r|be|will you be) (?:like )?my\b", re.IGNORECASE)
+        for match in PERSON.finditer(about_her.sub(" ", text)):
             who, name = match.group(1).lower(), match.group(2)
             # "my friend ignored me" is not a friend named Ignored (real chat): a lowercase
             # word ending like a verb is never a name
@@ -213,7 +224,8 @@ class Profile:
         Picks at random among your recent goals, top likes and people, so it isn't
         always your number one like (real chat: "tech" came up every 3 messages)."""
         options = [("goal", g) for g in self.data["goals"][-2:]] + [("like", x) for x in self.top("likes", 4)]
-        options += [("person", f"your {who} {name}") for who, name in list(self.data["people"].items())[:3]]
+        options += [("person", f"your {who} {name}") for who, name in list(self.data["people"].items())[:3]
+                    if str(name).lower() not in NOT_A_NAME]          # ("your brother Last": saved before a fix)
         options = [(kind, value) for kind, value in options
                    if value not in exclude and not any(q in value.lower() for q in quiet)]
         return random.choice(options) if options else None

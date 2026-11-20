@@ -2843,6 +2843,427 @@
      ]
     }
    ]
+  },
+  {
+   "name": "deep talk: not good enough, major, passion (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im dott"
+    },
+    {
+     "say": "can i tell you something kinda personal",
+     "has": [
+      "listening",
+      "here",
+      "between us"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "lately i feel like im not good enough",
+     "has": [
+      "feeling",
+      "comparing",
+      "fact"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "my friends all know what they want to do with their lives and i dont",
+     "has": [
+      "figured",
+      "late",
+      "allowed",
+      "common"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "sometimes i think i chose it just because my parents wanted me to",
+     "has": [
+      "family",
+      "parents",
+      "okay"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "what do you think",
+     "has": [
+      "think",
+      "honest"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get",
+      "i agree with you"
+     ]
+    },
+    {
+     "say": "but how do i know what im passionate about",
+     "has": [
+      "passion",
+      "kid",
+      "try"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "i used to love drawing when i was a kid",
+     "has": [
+      "drawing",
+      "stop"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "i stopped because people said it wont get me a job",
+     "has": [
+      "job",
+      "hobby",
+      "fun",
+      "yours",
+      "pay"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "do you think thats true",
+     "has": [
+      "true",
+      "art",
+      "design",
+      "counts"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "maybe i should start drawing again",
+     "has": [
+      "yes",
+      "great idea",
+      "small",
+      "fun"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "do you ever feel like you are not good enough",
+     "has": [
+      "sometimes",
+      "yes",
+      "robot",
+      "learning",
+      "stings"
+     ],
+     "not": [
+      "highlights"
+     ]
+    },
+    {
+     "say": "how do you deal with that",
+     "has": [
+      "lesson",
+      "learn"
+     ],
+     "not": [
+      "classifier",
+      "tf-idf"
+     ]
+    },
+    {
+     "say": "what if someone deletes your memory",
+     "has": [
+      "forget",
+      "nightmare",
+      "again"
+     ],
+     "not": [
+      "only forget you"
+     ]
+    },
+    {
+     "say": "you know you are kind of wise for a robot",
+     "not": [
+      "annoying",
+      "what happened"
+     ]
+    },
+    {
+     "say": "i should probably sleep now",
+     "has": [
+      "night",
+      "sleep",
+      "dream",
+      "rest"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "deep talk: ai, her, loneliness (2026-11-20)",
+   "turns": [
+    {
+     "say": "hi im dott"
+    },
+    {
+     "say": "i have a deep question",
+     "has": [
+      "deep",
+      "ask",
+      "go ahead"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "are you scared of ai",
+     "has": [
+      "scared",
+      "careful",
+      "tool"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "do you think ai should have rights",
+     "has": [
+      "rights",
+      "feel",
+      "suffer"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get",
+      "phones, computers"
+     ]
+    },
+    {
+     "say": "what makes you different from a calculator",
+     "has": [
+      "calculator",
+      "learned",
+      "examples"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "are you conscious",
+     "has": [
+      "don't think",
+      "probably not",
+      "math"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    },
+    {
+     "say": "how would you know",
+     "has": [
+      "built",
+      "nothing",
+      "nobody knows",
+      "code"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get",
+      "excellent taste"
+     ]
+    },
+    {
+     "say": "what does friendship mean to you",
+     "has": [
+      "remember",
+      "listens"
+     ],
+     "not": [
+      "(noun)"
+     ]
+    },
+    {
+     "say": "whats the most important thing you learned",
+     "has": [
+      "wrong",
+      "listening",
+      "learn"
+     ],
+     "not": [
+      "here's what you taught me"
+     ]
+    },
+    {
+     "say": "if you could be human for one day what would you do",
+     "has": [
+      "kunafa",
+      "taste",
+      "sun",
+      "sky"
+     ],
+     "not": [
+      "be kind to yourself"
+     ]
+    },
+    {
+     "say": "why do people feel lonely even with friends",
+     "has": [
+      "lonely",
+      "connection",
+      "alone"
+     ],
+     "not": [
+      "doctors",
+      "diseases"
+     ]
+    },
+    {
+     "say": "what should i do when i feel lonely",
+     "has": [
+      "reach out",
+      "message",
+      "lonely"
+     ],
+     "not": [
+      "take a break first",
+      "be kind to yourself"
+     ]
+    },
+    {
+     "say": "ok last question whats the meaning of your life",
+     "has": [
+      "purpose",
+      "friend",
+      "smile",
+      "remember"
+     ],
+     "not": [
+      "sounds really nice",
+      "sounds great",
+      "teach me",
+      "what's the answer",
+      "hurting yourself",
+      "i'm a little lost",
+      "didn't quite get"
+     ]
+    }
+   ]
   }
  ]
 }

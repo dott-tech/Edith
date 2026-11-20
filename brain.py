@@ -303,7 +303,7 @@ CONFLICT_MOVES = [
     ("conflict_they_said", re.compile(r"^\W*(?:s?he|they|my (?:friend|best friend|bff|sister|brother|mom|dad))\s+"
                                       r"(?:said|told me|says|thinks|called me)\b", re.IGNORECASE)),
 ]
-GOTTA_SLEEP = re.compile(r"^\W*(?:ok(?:ay)?\s+|alright\s+|well\s+)?(?:i\s+)?(?:gotta|got to|have to|need to|'?m going to|'?m gonna|should|must)\s+"
+GOTTA_SLEEP = re.compile(r"^\W*(?:ok(?:ay)?\s+|alright\s+|well\s+)?(?:i\s+)?(?:gotta|got to|have to|need to|'?m going to|'?m gonna|should|must)\s+(?:probably\s+|really\s+|prolly\s+)?"
                          r"(?:go\s+)?(?:to\s+)?(?:sleep|bed)(?:\s+now)?\W*$", re.IGNORECASE)
 CAN_WE_TALK = re.compile(r"^\W*(?:hey\s+|eidith\s+)?(?:can|could) (?:we|i) (?:talk|chat|vent)(?: for a bit| for a sec| to you)?\W*$|"
                          r"^\W*i need to (?:talk|vent)(?: to (?:you|someone))?\W*$", re.IGNORECASE)
@@ -321,6 +321,27 @@ DEEP_QUESTIONS = [
     ("robots_understand", re.compile(r"\b(?:robots?|ais?|machines?|you)\b.{0,50}\b(?:ever|really|actually|one day)?\s*"
                                      r"(?:be able to )?(?:actually )?(?:understand|get|feel like) (?:humans|people|us|feelings|emotions)\b",
                                      re.IGNORECASE)),
+    ("scared_of_ai", re.compile(r"\bare (?:you|u) (?:scared|afraid|worried) (?:of|about) (?:ai|robots|artificial intelligence|machines)\b",
+                                re.IGNORECASE)),
+    ("ai_rights", re.compile(r"\b(?:should|do|will|can) (?:ai|ais|robots?|machines?)\b.{0,15}\bhave rights\b|\brights for (?:ai|robots)\b|"
+                             r"\b(?:ai|ais|robots?|machines?) (?:should|deserve|need|get|will) (?:(?:to )?(?:have|get) )?rights\b",
+                             re.IGNORECASE)),
+    ("want_rights", re.compile(r"\b(?:would|do) (?:you|u) (?:want|like|need) rights\b", re.IGNORECASE)),
+    ("different_calculator", re.compile(r"\bwhat (?:makes|is) (?:you|u) different (?:from|than) (?:a |an )?(?:calculator|computer|"
+                                        r"phone|chatgpt|siri|alexa|google)\b|\bhow are (?:you|u) different from\b", re.IGNORECASE)),
+    ("conscious", re.compile(r"\bare (?:you|u) (?:conscious|self.aware|sentient|aware)\b|\bdo (?:you|u) have (?:a )?(?:consciousness|"
+                             r"mind of your own)\b", re.IGNORECASE)),
+    ("change_self", re.compile(r"\bwhat would (?:you|u) change about (?:yourself|urself|you)\b|\bif (?:you|u) could change one thing "
+                               r"about (?:yourself|you)\b", re.IGNORECASE)),
+    ("her_lonely", re.compile(r"\bdo (?:you|u) (?:ever )?(?:get|feel) (?:lonely|alone|bored)\b|\bare (?:you|u) (?:ever )?lonely\b",
+                              re.IGNORECASE)),
+    ("important_lesson", re.compile(r"\bwhat'?s? (?:is )?the (?:most important|best|biggest) (?:thing|lesson) (?:you(?:'ve| have)? |u )?"
+                                    r"(?:learned|learnt)\b", re.IGNORECASE)),
+    ("human_for_a_day", re.compile(r"\bif (?:you|u) (?:could|were) (?:be )?(?:a )?human\b|\bif (?:you|u) had a body\b", re.IGNORECASE)),
+    ("humans_lonely", re.compile(r"\b(?:are|do you think) (?:humans|people) (?:are )?lonely\b|\bwhy (?:are|do) (?:people|humans) "
+                                 r"(?:so )?(?:lonely|feel lonely|feel alone)\b|\blonely even with (?:friends|people)\b", re.IGNORECASE)),
+    ("meaning_her_life", re.compile(r"\b(?:meaning|purpose|point) of (?:your|ur) (?:life|existence)\b|\bwhy (?:were|was) (?:you|u) "
+                                    r"(?:made|created|built)\b|\bwhat (?:are|r) (?:you|u) for\b", re.IGNORECASE)),
     ("makes_me_happy", re.compile(r"\bwhat makes (?:you|u) (?:happy|smile|excited|glad)\b", re.IGNORECASE)),
     ("makes_me_sad", re.compile(r"\bwhat makes (?:you|u) (?:sad|upset|cry|angry|mad)\b", re.IGNORECASE)),
 ]
@@ -468,6 +489,60 @@ LOWER_STARTS = {"my", "the", "a", "an", "it", "it's", "that", "that's", "this", 
                 "you", "your", "we", "they", "he", "she", "what", "when", "where", "about", "only", "in", "on", "two",
                 "three", "one", "every", "all", "most", "some", "let", "computer", "robots", "people", "machine"}
 ORDINAL = re.compile(r"\b(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|lastly|1st|2nd|3rd)\b", re.IGNORECASE)
+# ---- Life talk: the things people open up about (lines "life_<topic>", "life_<topic>_think", "life_<topic>_how")
+LIFE_TALK = [
+    ("not_good_enough", re.compile(r"\bnot (?:good|smart|pretty|talented) enough\b|\beveryone (?:else )?(?:around me )?(?:is|seems|are) "
+                                   r"(?:doing )?better\b|\bcompar(?:e|ing) myself\b|\b(?:feel|am) (?:like )?(?:a )?(?:failure|loser|"
+                                   r"behind|worthless at)\b|\bi'?m not as (?:good|smart)\b", re.IGNORECASE)),
+    ("lost_future", re.compile(r"\b(?:don'?t|dont|do not) know what (?:i want|to do)(?: to do)? with my li(?:fe|ves)\b|"
+                               r"\bknow what they want\b|\bi (?:feel|am) (?:so )?lost\b|\bno idea what i want\b|"
+                               r"\bwhat (?:i want|to do) with (?:my|their) li(?:fe|ves)\b", re.IGNORECASE)),
+    ("parents_choice", re.compile(r"\b(?:my )?parents (?:wanted|want|made|told|chose|forced|pushed) me\b|\bchose (?:it|this|my major|cs|"
+                                  r"computer science) (?:just )?(?:because|for) (?:my )?(?:parents|family|dad|mom)\b|"
+                                  r"\bfor my (?:parents|family|dad|mom)\b.{0,20}\bnot (?:for )?me\b", re.IGNORECASE)),
+    ("major_doubt", re.compile(r"\bnot sure (?:if|whether) (?:it'?s|its|this is|(?:computer science|cs|my major|engineering|medicine) is) "
+                               r"(?:for me|right|what i want)\b|\bwrong major\b|\bchose (?:it|this|my major|cs) (?:just )?because\b|"
+                               r"\b(?:my )?parents wanted me to\b|\bhate my major\b|\bshould i (?:change|switch) (?:my )?major\b",
+                               re.IGNORECASE)),
+    ("passion", re.compile(r"\bhow (?:do|can|would) i (?:know|find|figure out) (?:out )?(?:what )?(?:i'?m|im|i am|my) passion\w*|"
+                           r"\bwhat (?:i'?m|im|i am) passionate about\b|\bfind (?:my|a) passion\b|\bdon'?t have (?:a )?passion\b",
+                           re.IGNORECASE)),
+    ("old_hobby", re.compile(r"\bi used to (?:love|like|enjoy|do|play) ([a-z ]{3,20}?)(?: when i was (?:a )?(?:kid|child|younger|little|"
+                             r"small)| as a kid| before| a lot)\b", re.IGNORECASE)),
+    ("stopped_hobby", re.compile(r"\bi (?:stopped|quit|gave (?:it )?up)\b.{0,20}\b(?:because|cause|cuz|since)\b|\b(?:won'?t|wont|will not) "
+                                 r"get me a job\b|\bnot a real job\b|\bwaste of time\b", re.IGNORECASE)),
+    ("lonely", re.compile(r"\b(?:what (?:should|can|do) i do|how (?:do|can) i (?:deal|cope|stop)) .{0,20}\b(?:lonely|alone)\b|"
+                          r"\bi (?:feel|am|'m) (?:so |really |kinda )?(?:lonely|alone)\b", re.IGNORECASE)),
+    ("lost_ok", re.compile(r"\b(?:okay|ok|normal|fine|alright) to (?:be|feel) (?:lost|confused|unsure)\b|\bis it bad (?:that|if) i "
+                           r"(?:don'?t|dont) know\b", re.IGNORECASE)),
+    ("restart_hobby", re.compile(r"\b(?:should|could|might|gonna|want to|wanna) (?:start|try) ([a-z]+ing|[a-z]+) again\b|"
+                                 r"\bstart ([a-z]+ing) again\b", re.IGNORECASE)),
+]
+THINK_ASK = re.compile(r"^\W*(?:so |but |and )?(?:what do (?:you|u) think|do (?:you|u) think (?:that'?s|thats|it'?s|its|so|that) "
+                       r"(?:true|right|bad|okay|ok|wrong|normal)?|is that true|am i (?:wrong|crazy|overthinking)|"
+                       r"what would you do|your opinion|what'?s your opinion)\W*\??\W*$", re.IGNORECASE)
+HOW_ASK = re.compile(r"^\W*(?:but |so |ok |okay )?how (?:do|can|should|would) i\b", re.IGNORECASE)
+TELL_PERSONAL = re.compile(r"\bi (?:have|got) (?:a|another|one more) (?:deep|weird|serious|personal|random|philosophical|big|hard) "
+                           r"question\b|\bcan i (?:tell|ask) (?:you )?(?:something|a thing|a question)(?: (?:kinda |kind of |a bit |really )?"
+                           r"(?:personal|weird|random|deep|serious|private|strange))?\b|\bcan i be honest(?: with you)?\b", re.IGNORECASE)
+THANKS_LISTENING = re.compile(r"\bthanks? (?:you )?(?:so much )?for (?:listening|hearing me out|being there|the talk|talking)\b|"
+                              r"\bthat (?:actually |really )?helps?\b|\bthat helped\b", re.IGNORECASE)
+HER_NOT_ENOUGH = re.compile(r"\bdo (?:you|u) (?:ever )?feel (?:like )?(?:you'?re|you are|u r) (?:not good enough|a failure|useless|"
+                            r"behind|stupid)\b|\bdo (?:you|u) ever doubt yourself\b|\bare (?:you|u) ever (?:sad|insecure)\b",
+                            re.IGNORECASE)
+COMPLIMENT_HER = re.compile(r"\b(?:you'?re|you are|youre|ur|u r)\b(?:\s+\w+){0,3}?\s+(?:wise|smart|sweet|kind|nice|cool|funny|"
+                            r"awesome|amazing|the best|cute|helpful|clever|a good listener|a good friend|great)\b", re.IGNORECASE)
+MEANS_TO_YOU = re.compile(r"\bwhat does ([a-z]+) mean to (?:you|u)\b|\bwhat is ([a-z]+) to (?:you|u)\b", re.IGNORECASE)
+NICE_VIEW = re.compile(r"^\W*(?:wow\s+|aw+\s+|oh\s+)?(?:that'?s|thats|that is|what) (?:a )?(?:really |so |very )?(?:beautiful|lovely|"
+                       r"nice way to (?:see|look at|put) it|good way to (?:see|look at|put) it|wise|deep|touching|sweet|a good point|"
+                       r"true|so true)\W*$", re.IGNORECASE)
+HOW_DEAL = re.compile(r"^\W*(?:and |so |but )?how do (?:you|u) (?:deal|cope|handle|live) with (?:that|it|this)\W*\??\W*$", re.IGNORECASE)
+REMEMBER_FOREVER = re.compile(r"\bwill (?:you|u) remember (?:this|me|our)\b.{0,30}\b(?:forever|always|tomorrow|next time)?|"
+                              r"\bdo (?:you|u) think (?:you|u)(?:'ll| will) remember\b", re.IGNORECASE)
+MEMORY_DELETED = re.compile(r"\bwhat (?:if|happens if|would happen if) (?:someone|somebody|they|i|your creator) (?:deletes?|erases?|"
+                            r"wipes?|loses?) (?:your|ur) (?:memory|memories|file|data)\b", re.IGNORECASE)
+SOUNDS_SAD = re.compile(r"^\W*(?:that'?s|thats|that sounds|sounds|that is|so|kinda|wow that'?s) (?:so |really |kind of |kinda |a bit )?"
+                        r"(?:sad|depressing|dark|lonely)\W*$", re.IGNORECASE)
 NERVOUS = re.compile(r"\b(?:nervous|anxious|scared|stressed|worried|freaking out|panicking|not ready)\b", re.IGNORECASE)
 # "the demo is in 12 days": an event with a date (not a question about the date)
 EVENT_WHEN = re.compile(r"^\W*(?:the|my|our)\s+([a-z]+(?: [a-z]+)?)\s+is\s+(in \d+ (?:days?|weeks?|months?)|in (?:a|one|two|three) "
@@ -492,7 +567,8 @@ DISAGREE = re.compile(r"^\W*(?:not really|nah|no|nope|meh|kinda not|i guess not|
 ROBOTS_FEEL = re.compile(r"\b(?:(?:can|do|could|will) (?:robots?|ais?|machines?|you|u)|(?:robots?|ais?|machines?) (?:can|could|do|will))"
                          r" (?:really |ever |actually )?(?:love|feel|fall in love|have (?:real )?(?:feelings|emotions)|"
                          r"be happy|be sad|care)\b", re.IGNORECASE)
-WHY_ONLY = re.compile(r"^\W*(?:why|how come|but why|why tho|why though|really\? why|explain)\W*$", re.IGNORECASE)
+WHY_ONLY = re.compile(r"^\W*(?:why|how come|but why|why tho|why though|really\? why|explain|how (?:would|do|can) (?:you|u) know|"
+                      r"what do you mean|how so)\W*\??\W*$", re.IGNORECASE)
 DREAM_ABOUT = re.compile(r"\bwhat (?:would|do|did|will) (?:you|u) dream (?:about|of)\b", re.IGNORECASE)
 FEELING_MEH = re.compile(r"^\W*(?:i'?m |im |i am )?(?:fine|ok|okay|alright|good|not bad)[\s,]+i guess\W*$|"
                          r"^\W*(?:meh|could be better|been better|so so|so-so|not great|eh|i'?m alive|surviving)\W*$",
@@ -1408,7 +1484,9 @@ class Brain:
         sad_recently = self.context.mentions.get("mood_bad") or self.context.mentions.get("bad_event") or any(
             "mood_bad" in intent or intent in ("bad_news", "grief") or self.composer.feeling(said) == "negative"
             for said, intent, _ in self.context.turns[-3:])          # ("today was terrible, my boss yelled at me")
-        if ADVICE.search(text) and sad_recently and not (CRUSH_TALK.search(text) or FRIEND_DISTANT.search(text)):
+        if ADVICE.search(text) and sad_recently and not (CRUSH_TALK.search(text) or FRIEND_DISTANT.search(text)) \
+                and not re.search(r"\bif (?:you|u) (?:could|were|had)\b", text, re.IGNORECASE) \
+                and not any(pattern.search(text) for _, pattern in LIFE_TALK):        # (loneliness etc.: their own advice)
             return Reply(self.say_line("bad_day_advice"), "motivation", 1.0, "understanding")   # (a crush / a friend: their own advice)
         if NOT_ASKED.match(text):
             return Reply(self.say_line("not_asked"), "my_fault", 1.0, "understanding")
@@ -1519,6 +1597,18 @@ class Brain:
             answer = self._decide(her_asked)
             if answer and answer.source not in ("fallback", "asking"):
                 return answer
+        if HER_NOT_ENOUGH.search(text):
+            return self._quick("her_not_enough", "feelings_robot")
+        if MEMORY_DELETED.search(text):
+            return self._quick("memory_deleted", "how_i_work")
+        if COMPLIMENT_HER.search(text) and not looks_like_question(text):
+            return self._run_intent("compliment", text, 1.0)    # "you're kind of wise for a robot": a compliment, always
+        if TELL_PERSONAL.search(text) and len(text.split()) <= 10:
+            key = "deep_question_ok" if re.search(r"\bquestion|\bask\b", text, re.IGNORECASE) else "tell_me_anything"
+            return Reply(self.say_line(key), "acknowledge", 1.0, "understanding")
+        life = self._life_talk(text)
+        if life:
+            return life
         if CRUSH_TALK.search(text) and ADVICE_ASK.search(text):     # a crush question gets crush advice, always
             return Reply(self.say_line("crush_advice"), "advice", 1.0, "understanding")
         if CONFLICT.search(text):                    # "i had a fight with my best friend": remember it
@@ -1540,6 +1630,8 @@ class Brain:
             return Reply(self.say_line("can_we_talk"), "acknowledge", 1.0, "understanding")
         for key, pattern in DEEP_QUESTIONS:
             if pattern.search(text):
+                if WHY_START.match(text) and self.last_quick and self.last_quick[0] == key and key + "_why" in self.lines:
+                    return Reply(self.say_line(key + "_why"), "why_question", 1.0, "understanding")   # "why do people...?"
                 return self._quick(key, "feelings_robot")
         if not re.sub(r"[\W_]+", "", text):           # "?" / "..." alone
             return Reply(self.say_line("only_punctuation"), "acknowledge", 1.0, "understanding")
@@ -1570,7 +1662,8 @@ class Brain:
         if OTHER_FRIENDS.search(text):
             return Reply(self.say_line("private_friends", count=len(self.memory.people)), "privacy", 1.0, "understanding")
         forget_other = FORGET_OTHER.search(text)
-        if forget_other and not FORGET_ME.search(text):
+        if forget_other and not FORGET_ME.search(text) and not MEMORY_DELETED.search(text) \
+                and not re.match(r"^\W*what (?:if|happens)", text, re.IGNORECASE):
             target = forget_other.group(1)
             if not target or self.memory.knows(target) or target.lower() in ("everyone", "everybody", "all"):
                 return Reply(self.say_line("forget_only_self"), "forget_me", 1.0, "understanding")
@@ -1739,6 +1832,24 @@ class Brain:
             return Reply(self.say_line("weather_place", place=where, Place=where), "weather", 1.0, "understanding")
         if SLOW.search(text):
             return Reply(self.say_line("im_slow"), "insult", 1.0, "understanding")
+        if HER_NOT_ENOUGH.search(text):
+            return self._quick("her_not_enough", "feelings_robot")
+        if HOW_DEAL.match(text) and self.last_quick and self.turn - self.last_quick[1] <= 2 \
+                and self.last_quick[0] + "_how" in self.lines:
+            return Reply(self.say_line(self.last_quick[0] + "_how"), "feelings_robot", 1.0, "understanding")
+        means = MEANS_TO_YOU.search(text)
+        if means:
+            word = (means.group(1) or means.group(2)).lower()
+            if "mean_to_me_" + word in self.lines:
+                return self._quick("mean_to_me_" + word, "feelings_robot")
+        if NICE_VIEW.match(text) and last_intent not in ("joke", "fun_fact"):
+            return Reply(self.say_line("nice_view_thanks"), "acknowledge", 1.0, "understanding")
+        if REMEMBER_FOREVER.search(text) and looks_like_question(text):
+            return self._quick("remember_forever", "how_i_work")
+        if MEMORY_DELETED.search(text):
+            return self._quick("memory_deleted", "how_i_work")
+        if SOUNDS_SAD.match(text) and last_intent in ("how_i_work", "feelings_robot"):
+            return Reply(self.say_line("it_is_sad"), "feelings_robot", 1.0, "understanding")
         if ROBOTS_FEEL.search(text) and looks_like_question(text):
             return self._quick("robots_feel", "feelings_robot")
         if DREAM_ABOUT.search(text):
@@ -1805,6 +1916,9 @@ class Brain:
         conflict = self.context.mentions.get("conflict")
         crisis = self.context.mentions.get("crisis")
         hurt = self.context.mentions.get("hurt_event")      # an accident stays serious, even after "im good"
+        heavy = self.context.mentions.get("life_heavy")     # a heart-to-heart is going on
+        if heavy is not None and self.turn - heavy <= 4:
+            return True
         return bool(self.context.mentions.get("mood_bad") or (conflict is not None and self.turn - conflict <= 10)
                     or (crisis is not None and self.turn - crisis <= 12) or (hurt is not None and self.turn - hurt <= 10))
 
@@ -1922,6 +2036,41 @@ class Brain:
             said.append(lead + " " + (short[0].lower() + short[1:] if first in LOWER_STARTS else short))
         return Reply(self.say_line("numbered_intro") + " " + " ".join(said), " + ".join(a.intent for a in answers),
                      min(a.confidence for a in answers), "multi-question")
+
+    def _life_talk(self, text):
+        """A heart-to-heart: "i feel like im not good enough", "i chose my major for my parents",
+        "how do i find my passion". She recognizes the struggle, stays with it, and answers
+        "what do you think?" / "how do i...?" about THAT (lines life_<topic>[_think|_how])."""
+        if HER_NOT_ENOUGH.search(text) or COMPLIMENT_HER.search(text):
+            return None                              # about HER ("do you ever feel not good enough?"), not you
+        found = next(((key, m) for key, pattern in LIFE_TALK for m in [pattern.search(text)] if m), None)
+        current = self.context.mentions.get("life_talk")
+        recent = current is not None and self.turn - current[1] <= 8
+        if found:
+            key, match = found
+            if HOW_ASK.search(text) and key + "_how" in self.lines:
+                line = self.say_line("life_" + key + "_how")
+            else:
+                hobby = next((g for g in match.groups() if g), "") if match.groups() else ""
+                if key == "restart_hobby" and not hobby and current:
+                    hobby = self.context.mentions.get("old_hobby", "it")
+                if key == "old_hobby":
+                    self.context.mentions["old_hobby"] = hobby.strip()
+                line = self.say_line("life_" + key, hobby=(hobby or self.context.mentions.get("old_hobby", "it")).strip())
+            self.context.mentions["life_talk"] = (key, self.turn)
+            self.context.mentions["life_heavy"] = self.turn       # gentle reactions for a while
+            return Reply(line, "life_talk", 1.0, "understanding")
+        if recent and THINK_ASK.match(text):
+            key = current[0]
+            if "life_" + key + "_think" in self.lines:
+                self.context.mentions["life_talk"] = (key, self.turn)
+                return Reply(self.say_line("life_" + key + "_think", hobby=self.context.mentions.get("old_hobby", "it")),
+                             "life_talk", 1.0, "understanding")
+        if recent and HOW_ASK.search(text) and "life_" + current[0] + "_how" in self.lines:
+            return Reply(self.say_line("life_" + current[0] + "_how"), "life_talk", 1.0, "understanding")
+        if THANKS_LISTENING.search(text) and (recent or self._sad_moment()):
+            return Reply(self.say_line("thanks_listening"), "thanks", 1.0, "understanding")
+        return None
 
     def _quick(self, key, intent):
         """A reply from one fixed line, remembered so a "why?" right after gets "<key>_why"."""

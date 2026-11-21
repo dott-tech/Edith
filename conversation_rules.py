@@ -733,6 +733,27 @@ NOT_ANSWERING = re.compile(r"\bwhy (?:are|r) (?:you|u) (?:not|n'?t) (?:answering
                            r"\bwhy (?:aren'?t|arent) (?:you|u) (?:answering|replying|responding|listening)\b", re.IGNORECASE)
 POINTLESS = re.compile(r"\bwhat'?s the point (?:of|in) (?:anything|it all|trying|even trying)\b|\bwhats the point (?:of|in) (?:anything|it all|trying)\b|"
                        r"\bi can'?t do this any ?more\b", re.IGNORECASE)
+WHATS_NEW = re.compile(r"^\W*(?:so |and |alright |ok )*(?:what'?s|whats|what) new(?: with you)?\W*$", re.IGNORECASE)
+WHAT_LEARNED = re.compile(r"^\W*(?:so )?what (?:did|have) (?:you|u) learn(?:ed)?(?: today| lately| so far)?\W*$", re.IGNORECASE)
+PLAY_GAME = re.compile(r"^\W*(?:no\W+|ok\W+|okay\W+)*(?:let'?s|lets|can we|i want to|i wanna|wanna)?\s*play (?:another|a different|some other|a|some) game\W*$",
+                       re.IGNORECASE)
+LIKED_PART = re.compile(r"^\W*(?:idk\W+|i (?:don'?t|do not) know\W+|i guess\W+|probably\W+|maybe\W+|mostly\W+|i like\W+|i liked\W+|its\W+|it'?s\W+)*the "
+                        r"(story|plot|characters?|action|music|ending|fights?|acting|villain|soundtrack)\W*$", re.IGNORECASE)
+LIKED_MOVIE = re.compile(r"^\W*i (?:like|liked|love|loved) the (?:new |latest |last )?([a-z0-9' -]{3,30}?) (?:movie|film|show|series)\W*$", re.IGNORECASE)
+STORY_REQUEST = re.compile(r"\b(?:tell|give|read|share|make up|narrate|invent|create|do|want|hear|another|one more|next|know any|have a|"
+                           r"any)\b.*\b(?:story|stories|tale|legend|something)\b|^\W*(?:a )?(?:short )?(?:story|storytime|once upon)|"
+                           r"\bnarrate\b", re.IGNORECASE)
+JOKE_CONFUSED = re.compile(r"\b(?:don'?t get it|dont get it|didn'?t get it|makes? no sense|doesn'?t make (?:any )?sense|doesnt make (?:any )?sense|"
+                           r"what does that mean|explain (?:it|that|the joke)|how is that funny|i don'?t understand)\b", re.IGNORECASE)
+SWORE_AT_ME = re.compile(r"^\W*(?:fuck|screw|f\*+k|fk) (?:you|u|off)\W*$", re.IGNORECASE)
+JUST_KIDDING_NOW = re.compile(r"^\W*(?:just|im|i'?m|i was)? ?(?:jok(?:e|ing)|jock|kidding|playing)\W*$|^\W*jk\W*$", re.IGNORECASE)
+GRIEF_OK = re.compile(r"^\W*(?:i think |yeah |ya |yes )?(?:i'?m|im|i am) (?:good|ok|okay|fine|alright|all right)\W*$", re.IGNORECASE)
+GRIEF_QUIET = re.compile(r"^\W*(?:ok(?:ay)?|k|yeah|yea|ya|yes|yep|hmm+|alright|sure|i know|it does|yeah it does|true|right)\W*$", re.IGNORECASE)
+GRIEF_POINT = re.compile(r"\bwhat'?s the point\b|\bwhats the point\b", re.IGNORECASE)
+GRIEF_HE = re.compile(r"\b(?:brother|dad|father|son|uncle|grandpa|grandfather|husband|boyfriend|he|him)\b", re.IGNORECASE)
+GRIEF_SHE = re.compile(r"\b(?:sister|mom|mother|daughter|aunt|grandma|grandmother|wife|girlfriend|she)\b", re.IGNORECASE)
+WHAT_ABOUT_TOPIC = re.compile(r"^\W*(?:and |so |ok |okay )?(?:what|how) about (?:the )?([a-z ]{2,20}?)\W*$", re.IGNORECASE)
+EVERYDAY_TOPICS = {"math", "maths", "soccer", "football", "horses", "video games", "volcanoes", "energy", "cars", "car", "america"}
 SAME_THING = re.compile(r"\b(?:gonna|going to) say the same thing\b", re.IGNORECASE)
 TELL_PARENT = re.compile(r"\b(?:should i|do (?:you|u) think i should) (?:tell|talk to) my (?:dad|father|mom|mother|parents)\b", re.IGNORECASE)
 SAY_IT_HOW = re.compile(r"^\W*(?:so |ok |okay |but )?how (?:should|do|can) i (?:say|tell|bring) (?:it|him|her|them|that|this)\b", re.IGNORECASE)
@@ -743,8 +764,8 @@ PARENT_WILL_TRY = re.compile(r"^\W*(?:ok(?:ay)?|alright|fine|yeah)?\W*i(?:'?ll| 
                       re.IGNORECASE)
 NOT_SERIOUS = re.compile(r"\b(?:i )?(?:didn'?t|did not|don'?t) mean it (?:like that|that way)\b|\b(?:i'?m|im|i am) not (?:gonna|going to) "
                          r"(?:do anything|hurt myself)\b|\bi won'?t do anything\b", re.IGNORECASE)
-CHANGE_SUBJECT = re.compile(r"^\W*(?:ok(?:ay)?\W+|anyway\W+|alright\W+)?(?:change of (?:topic|subject)|new topic|different topic|"
-                            r"change the (?:topic|subject))\W*(.*)$", re.IGNORECASE)
+CHANGE_SUBJECT = re.compile(r"^\W*(?:(?:ok(?:ay)?|anyway|alright|no|please)\W+)*(?:(?:let'?s|lets|can we|could we)\s+)?"
+                            r"(?:change of (?:topic|subject)|new topic|different topic|change the (?:topic|subject))\W*(.*)$", re.IGNORECASE)
 HAPPY_TOPIC = re.compile(r"\b(?:talk|chat) about something (?:happy|happier|fun|nice|good|positive|else)\b", re.IGNORECASE)
 REMEMBER_ME = re.compile(r"^\W*(?:do|did) (?:you|u) (?:still )?(?:remember|recognize|know) me\W*$", re.IGNORECASE)
 RELATIVE = (r"best friend|friend|sister|brother|mom|mother|dad|father|cousin|uncle|aunt|grandma|grandpa|grandmother|grandfather|"

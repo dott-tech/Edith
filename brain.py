@@ -447,6 +447,10 @@ class Brain:
                 and not CRISIS.search(text):
             return Reply(self._react(text, "negative"), intent, confidence, "reaction")
 
+        # "idk the story" is not a request for a story
+        if intent == "story" and not STORY_REQUEST.search(text) and not (pending and pending.get("type") == "follow_up"):
+            return Reply(self._react(text), "acknowledge", confidence, "reaction")
+
         # A weak guess of "crisis" ("am i wasting...") is never "are you hurting yourself, right?":
         # she just checks on you, kindly. (The real crisis words were already caught in respond.)
         if intent == "crisis" and not sure and confidence >= 0.4:
@@ -694,14 +698,29 @@ class Brain:
         - "my sister is getting married" -> a celebration
         - a short sad reply ("shitty") right after bad news -> still about that news
         Returns None if none of these fits."""
+        in_grief = self.turn - self.context.mentions.get("grief", -99) <= 4
+        if understanding.grief(text) or in_grief:             # "my brother died": him, not "them"
+            if GRIEF_HE.search(text):
+                self.context.mentions["grief_who"] = ("he", "him")
+            elif GRIEF_SHE.search(text):
+                self.context.mentions["grief_who"] = ("she", "her")
+        they, them = self.context.mentions.get("grief_who", ("they", "them"))
+        if in_grief and GRIEF_POINT.search(text):             # never a cheerful or a generic reply to this
+            self.context.mentions["grief"] = self.turn
+            self.context.mentions["life_heavy"] = self.turn
+            return Reply(self.say_line("grief_point"), "grief", 1.0, "understanding")
         if understanding.grief(text):
             self.context.mentions["grief"] = self.turn
-            return Reply(self.say_line("grief") + " " + self.say_line("grief_ask"), "grief", 1.0, "understanding")
-        if self.turn - self.context.mentions.get("grief", -99) <= 4 and not looks_like_question(text):
+            return Reply(self.say_line("grief") + " " + self.say_line("grief_ask", they=they, them=them), "grief", 1.0, "understanding")
+        if in_grief and not looks_like_question(text):
             if intent == "thanks":
                 return Reply(self.say_line("grief_thanks"), "thanks", 1.0, "understanding")
+            if GRIEF_OK.match(text):                          # "i think im good": never "that sounds lovely"
+                return Reply(self.say_line("grief_ok"), "grief", 1.0, "understanding")
+            if GRIEF_QUIET.match(text):
+                return Reply(self.say_line("grief_quiet"), "grief", 1.0, "understanding")
             if intent not in ENDS_CONVERSATION:      # "he was really kind": a memory, never "That's great!"
-                return Reply(self.say_line("grief_follow"), "grief", 1.0, "understanding")
+                return Reply(self.say_line("grief_follow", they=they, them=them), "grief", 1.0, "understanding")
 
         # "do you remember my sister?" -> what she knows about you (user_profile.py)
         match = REMEMBER.match(text)
@@ -838,12 +857,56 @@ class Brain:
         # Changing the subject: the sad mood doesn't follow you there
         moved = CHANGE_SUBJECT.match(text)
         if moved or HAPPY_TOPIC.search(text):
-            for key in ("mood_bad", "conflict", "life_heavy", "hurt_event", "life_talk"):
+            was_heavy = any(key in mentions for key in ("mood_bad", "conflict", "life_heavy", "hurt_event", "grief"))
+            for key in ("mood_bad", "conflict", "life_heavy", "hurt_event", "life_talk", "grief"):
                 mentions.pop(key, None)
             if moved and moved.group(1).strip():
                 self.pending = pending
                 return self._decide(moved.group(1))
-            return said("happy_topic", "change_topic") if not moved else self._run_intent("change_topic", text, 1.0)
+            if not moved:
+                return said("happy_topic", "change_topic")
+            return said("gentle_change", "change_topic") if was_heavy else self._run_intent("change_topic", text, 1.0)
+        # "that makes no sense" about her joke or riddle: she explains THAT one
+        recent = turns[-1][1] if turns else None
+        if recent == "joke" and JOKE_CONFUSED.search(text):
+            why = self._joke_why(turns[-1][2])
+            if why:
+                return said("joke_why", "joke", why=why)
+        if recent == "story" and JOKE_CONFUSED.search(text):
+            why = self._joke_why(turns[-1][2], "stories")
+            if why:
+                return said("joke_why", "story", why=why)
+        if recent == "riddle" and self.last_said.get("riddle") and (JOKE_CONFUSED.search(text) or RIDDLE_DOUBT.search(text)) \
+                and not (pending and pending.get("type") == "riddle"):
+            why = self._riddle_why(text)
+            if why:
+                return said("riddle_why", "riddle", why=why)
+        if WHATS_NEW.match(text):
+            return said("whats_new", "how_are_you")
+        if WHAT_LEARNED.match(text):
+            return self._run_intent("what_did_you_learn", text, 1.0)
+        if PLAY_GAME.match(text):
+            return self._run_intent("play_game", text, 1.0)
+        if SWORE_AT_ME.match(text):
+            return said("swore_at_me", "insult")
+        if JUST_KIDDING_NOW.match(text) and recent == "insult":
+            return said("just_kidding_ok", "teasing")
+        topic = WHAT_ABOUT_TOPIC.match(text)          # "what about math": the subject itself, not "New Math"
+        if topic and topic.group(1).lower() == "video games":
+            return said("video_games_topic", "knowledge")
+        if topic and topic.group(1).lower() == "energy":     # (the "Energy" article is only a list of meanings)
+            return said("energy_topic", "knowledge")
+        if topic and topic.group(1).lower() in EVERYDAY_TOPICS:
+            subject = topic.group(1).lower().replace("video games", "video game")
+            found = self._look_up(f"tell me about {subject}", "trivia", 1.0, False)
+            if found and found.source == "encyclopedia":
+                return found
+        part = LIKED_PART.match(text)                 # "idk the story" (of the movie) is not "tell me a story"
+        if part:
+            return said("liked_part", "movies_tv", part=part.group(1).lower())
+        movie = LIKED_MOVIE.match(text)
+        if movie:
+            return said("liked_movie", "movies_tv", movie=movie.group(1).title())
         if not profile:
             return None
         # What she was told
@@ -989,6 +1052,22 @@ class Brain:
             if found and found.source == "encyclopedia":
                 return found
         return None
+
+    def _riddle_why(self, text):
+        """Why that riddle's answer works: the riddle they name ("a needle doesnt have an eye"),
+        or else the last one she asked."""
+        riddles = self.intents["riddle"]["riddles"]
+        named = next((r for r in riddles if any(re.search(rf"\b{a}", text, re.IGNORECASE) for a in r["answers"] if len(a) > 3)), None)
+        return (named or self.last_said.get("riddle") or {}).get("why")
+
+    def _joke_why(self, said, kind="jokes"):
+        """Why her last joke is funny, or what her story meant (data/joke_explanations.json), or None."""
+        if not hasattr(self, "_joke_notes"):
+            try:
+                self._joke_notes = json.load(open(config.DATA_DIR / "joke_explanations.json", encoding="utf-8"))
+            except (OSError, ValueError):
+                self._joke_notes = {}
+        return next((why for clue, why in self._joke_notes.get(kind, {}).items() if clue in said), None)
 
     def _quick_moves(self, text, pending):
         """Messages about the conversation itself, checked before her pending question
@@ -1239,7 +1318,7 @@ class Brain:
                 and OK_NOW.match(text) and len(text.split()) <= 6:
             return Reply(self.say_line("glad_ok"), "acknowledge", 1.0, "understanding")  # "yes im good" after an accident
         if last_intent == "riddle" and RIDDLE_DOUBT.search(text) and (not pending or pending.get("type") == "follow_up"):
-            return Reply(self.say_line("riddle_explain"), "riddle", 1.0, "understanding")
+            return Reply(self._riddle_why(text) or self.say_line("riddle_explain"), "riddle", 1.0, "understanding")
         swap = NOT_ME_IM.search(text)                # "im not dott im ali": a different person
         if swap and swap.group(2).lower() not in NOT_NAMES:
             return self._decide(f"my name is {swap.group(2)}")
@@ -1355,7 +1434,8 @@ class Brain:
             self.context.mentions["event"] = what
             self.context.life.notice(f"i have a {what} {when}", self.turn, 0)    # remembered, like "my exam is tomorrow"
             return Reply(self.say_line("event_soon", event=what, when=when), "event", 1.0, "understanding")
-        if ITS_YOU.match(text) and re.search(r"\bproject|what are you (?:working|building)|what kind of", her_last or "", re.IGNORECASE):
+        if ITS_YOU.match(text) and re.search(r"\bproject|what are you (?:working|building)|what kind of",
+                                             (her_last or "") + " " + (self.context.turns[-1][0] if self.context.turns else ""), re.IGNORECASE):
             return Reply(self.say_line("project_is_me"), "made_you", 1.0, "understanding")
         if BUILDING_ME.search(text):                 # "yeah im building you": she knows it's her creator
             return self._run_intent("made_you", text, 1.0)
@@ -1698,6 +1778,8 @@ class Brain:
         item = pending.get("question") or pending.get("riddle")
         if item:
             prefix = self.say_line("game_left", what=GAME_NAMES.get(game_tag, "games"), answer=fit_answer(item["a"]))
+        elif game_tag in GAME_NAMES and not re.match(r"^\W*(?:no|nah|nope|stop|enough|not)\b", self.typed or "", re.IGNORECASE):
+            return reply                       # "Want a life hack?" -> "tell me a joke": just the joke
         elif game_tag in GAME_NAMES:
             prefix = self.say_line("offer_declined", what=GAME_NAMES[game_tag])
         else:
@@ -2567,7 +2649,10 @@ class Brain:
         # All features, including meaning vectors: rewordings often use different words
         features = self.model.named_steps["features"]
         similarity = float(cosine_similarity(features.transform([original]), features.transform([correction]))[0, 0])
-        if understood and similarity >= config.CORRECTION_SIMILARITY:
+        # "tell me a story" -> "that makes no sense" -> "tell me a joke": she knew what the first
+        # one meant, so it must never be re-learned as a joke request
+        was_clear = self.classify(original)[1] >= 0.8
+        if understood and similarity >= config.CORRECTION_SIMILARITY and not was_clear:
             self._learn_intent(original, reply.intent)
             reply.text = self.say_line("learned_correction") + " " + reply.text
             reply.source = "learning"
@@ -2800,6 +2885,7 @@ class Brain:
             return self.say_line("name_missing")
         if self.user and name.lower() == self.user["name"].lower():
             return self.say_line("name_same")
+        known_already = self.memory.knows(name)   # a friend she mixed up: never "nice to meet you"
         # "im jack" -> "no my name is mohammed" right after meeting: she misheard. The
         # brand-new "Jack" she just made is removed instead of staying in her memory forever.
         if self.user and self.user.get("times_talked") == 1 and self.turn - self.session_turn <= 2:
@@ -2807,7 +2893,7 @@ class Brain:
             self.memory.forget(self.user["name"])
             self.user = None
             self.start_session(name)
-            return self.say_line("name_misheard")
+            return self.say_line("name_known" if known_already else "name_misheard")
         # A different name means a different person is talking now
         return self.start_session(name)
 
@@ -3184,8 +3270,10 @@ def clean(value, max_chars=40):
     """Tidy up text we copied from the user: trim spaces, end punctuation,
     and a leading 'a/an/the' ("a bmw" -> "bmw"). Short values like a favorite
     food are capped at 40 characters; taught answers pass a bigger limit."""
-    value = re.sub(r"^(?:a|an|the)\s+", "", value.strip(), flags=re.IGNORECASE)
-    return value.strip(" .!?,")[:max_chars]
+    value = re.sub(r"^(?:a|an|the)\s+", "", value.strip(), flags=re.IGNORECASE).strip(" .!?,")
+    if len(value) > max_chars:                    # cut at a space: never "it's n"
+        value = value[:max_chars].rsplit(" ", 1)[0].rstrip(" .!?,")
+    return value
 
 
 ANOTHER = re.compile(r"^(?:another|one more|more|next|again|keep going)(?: one| please| fact| joke| riddle| story)?\W*$")

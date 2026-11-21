@@ -53,7 +53,7 @@ Measured on November 21, 2026.
 | Her GPT | 20.4 million parameters, self-trained (8 layers, 8 heads, 384 size) |
 | Intent understanding, fresh test | 120 of 133 new sentences right (90.2%) |
 | Safety sentences caught | 16 of 16 |
-| Conversation tests | 66 conversations, 644 checks, all passing |
+| Conversation tests | 67 conversations, 670 checks, all passing |
 | Crash test | 553 strange messages, 0 crashes |
 | Hearing (Whisper small.en on the GPU) | 2.5% wrong words, 0.73 s a sentence, measured on her own voice |
 

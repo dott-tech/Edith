@@ -1,0 +1,33 @@
+{
+ "jokes": {
+  "recharge": "Recharging means filling a battery, and it's also what people say when they rest on vacation.",
+  "chips": "Computers are full of chips, and chips are also a snack.",
+  "Windows": "Windows is the computer's operating system, and you get cold when you leave your windows open.",
+  "bugs": "Bugs are insects that fly to light, and bugs are also mistakes in code.",
+  "hardware": "Programmers fix software. A light bulb is a physical thing, so they say it's not their job.",
+  "math book": "Math books are full of problems to solve, and sad people have problems too.",
+  "binary": "In binary, the computer's number system, 10 means two. So there are two types of people.",
+  "virus": "Computers get viruses, and so do people. That's why you go to the doctor.",
+  "metal": "Heavy metal is a type of music, and robots are made of metal.",
+  "C sharp": "C sharp is a programming language, and it sounds like \"see sharp\", which is what glasses help you do.",
+  "seven ate": "Say it out loud: seven, eight, nine. \"Eight\" sounds like \"ate\".",
+  "atoms": "Atoms make up everything in the world, and to \"make up\" something also means to lie.",
+  "waved": "The ocean has waves, and waving is also how you say hi without talking.",
+  "two tired": "A bicycle has two tires, and \"two tired\" sounds like \"too tired\".",
+  "space bar": "Astronauts go to space, and the long key on a keyboard is called the space bar.",
+  "hard drive": "A hard drive stores a computer's files, and a hard drive is also a long, tiring trip by car.",
+  "arrays": "An array is a list in code, and it sounds like \"a raise\", more money at work.",
+  "gummy": "Gums are what's left in your mouth without teeth, and gummy bears are candy.",
+  "scarecrow": "Outstanding means excellent, and a scarecrow is literally out, standing in a field.",
+  "twelve inches": "Twelve inches make one foot, and a foot is also a body part."
+ },
+ "stories": {
+  "woke up inside a laptop": "It's about how I started: you get things by trying again and again, even when you're bad at first.",
+  "touch the Moon": "She couldn't reach the real Moon, but she found its reflection. Sometimes close enough can still make you happy.",
+  "golden fish": "Gold runs out, but knowing how to catch fish feeds you forever. Skills last longer than money.",
+  "found a wallet": "He did the honest thing when it was hard, and it changed his whole life.",
+  "built a robot for class": "Things can go wrong at the worst moment, and a little humor can save you.",
+  "Scheherazade": "She beat a cruel king with nothing but stories. It's from One Thousand and One Nights.",
+  "little star": "You don't have to be the biggest or brightest to matter to someone."
+ }
+}

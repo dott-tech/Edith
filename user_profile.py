@@ -226,7 +226,8 @@ class Profile:
         quiet: topics you asked her to stop asking about ("stop it with the tech questions").
         Picks at random among your recent goals, top likes and people, so it isn't
         always your number one like (real chat: "tech" came up every 3 messages)."""
-        options = [("goal", g) for g in self.data["goals"][-2:]] + [("like", x) for x in self.top("likes", 4)]
+        options = [("goal", g) for g in self.data["goals"][-2:]] + [("like", "the " + x if x.startswith("new ") else x)     # "the new spiderman movie"
+                                                                for x in self.top("likes", 4)]
         options += [("person", f"your {who} {name}") for who, name in list(self.data["people"].items())[:3]
                     if str(name).lower() not in NOT_A_NAME]          # ("your brother Last": saved before a fix)
         options = [(kind, value) for kind, value in options

@@ -62,6 +62,7 @@ def normalize(text):
         if lower in _slang:
             return _slang[lower]
         return lower if lower != word.lower() else word
+    text = re.sub(r"(?<=[a-z])=(?=[a-z])", "", text)      # a slipped finger: "ni=ew"
     return re.sub(r"[A-Za-z0-9/']+", fix, text).strip()
 
 

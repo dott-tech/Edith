@@ -416,7 +416,11 @@ ALIASES.update({"plane": "airplane", "planes": "airplane", "aeroplane": "airplan
            "pyramids": "egyptian pyramids", "the pyramids": "egyptian pyramids", "the pyramid": "egyptian pyramids",
            "phones": "mobile phone", "phone": "mobile phone", "cell phone": "mobile phone", "wifi": "wi-fi",
            "the internet": "internet", "dinosaurs": "dinosaur", "volcanoes": "volcano", "earthquakes": "earthquake",
-           "the moon": "moon", "the sun": "sun", "computers": "computer", "robots": "robot", "magnets": "magnet"})
+           "the moon": "moon", "the sun": "sun", "computers": "computer", "robots": "robot", "magnets": "magnet",
+           # the everyday word for a subject ("what about math" found "New Math", a real chat)
+           "math": "mathematics", "maths": "mathematics", "soccer": "association football",
+           "football": "association football", "horses": "horse", "video games": "video game",
+           "volcanoes": "volcano"})
 
 
 class Shelf:

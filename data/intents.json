@@ -777,21 +777,27 @@
         "eidith say something funny", "make a joke", "crack a joke"
       ],
       "replies": [
-        "Why did the robot go on vacation? It needed to recharge! ...Sorry. I've been saving that one.",
-        "What's a robot's favorite snack? Computer chips! Okay, okay, I'll see myself out.",
-        "Why was the computer cold? It left its Windows open! Ha! ...Get it?",
-        "I told my CPU a joke once. It didn't laugh. It just processed it.",
-        "Why don't robots ever panic? Nerves of steel! Well, aluminum. Close enough.",
-        "Why do programmers prefer dark mode? Because light attracts bugs!",
-        "How many programmers does it take to change a light bulb? None. That's a hardware problem.",
-        "Why did the robot cross the road? Because it was programmed by a chicken.",
-        "Why was the math book sad? It had too many problems. Same, math book. Same.",
-        "There are 10 types of people: those who understand binary and those who don't.",
-        "Why did the computer go to the doctor? It had a virus! Don't worry, I'm protected. Antivirus.",
-        "What's a robot's favorite type of music? Heavy metal! Obviously.",
-        "Why do Python programmers wear glasses? Because they can't C! ...Get it? Like the language?",
-        "I wanted to tell you a joke about my memory, but I forgot it. Wait. No. I have a memory file. Hmm."
-      ],
+          "Why did the robot go on vacation? It needed to recharge its batteries!",
+          "What's a robot's favorite snack? Computer chips!",
+          "Why was the computer cold? It left its Windows open!",
+          "Why do programmers prefer dark mode? Because light attracts bugs!",
+          "How many programmers does it take to change a light bulb? None. That's a hardware problem.",
+          "Why was the math book sad? It had too many problems.",
+          "There are 10 types of people: those who understand binary and those who don't.",
+          "Why did the computer go to the doctor? It caught a virus!",
+          "What's a robot's favorite kind of music? Heavy metal!",
+          "Why do Java programmers wear glasses? Because they don't C sharp!",
+          "Why was six afraid of seven? Because seven ate nine!",
+          "Why don't scientists trust atoms? Because they make up everything!",
+          "What did the ocean say to the beach? Nothing, it just waved.",
+          "Why did the bicycle fall over? It was two tired!",
+          "What's an astronaut's favorite key on the keyboard? The space bar!",
+          "Why was the computer tired when it got home? It had a hard drive!",
+          "Why did the programmer quit their job? They didn't get arrays!",
+          "What do you call a bear with no teeth? A gummy bear!",
+          "Why did the scarecrow win an award? He was outstanding in his field!",
+          "Why can't your nose be twelve inches long? Because then it would be a foot!"
+        ],
       "follow_up": {
         "ask": [
           "Want another one?", "Another one?", "Should I keep going?"
@@ -918,36 +924,33 @@
         "idk impress me", "impress me", "i don't know impress me", "i don't know, surprise me"
       ],
       "replies": [
-        "The word 'algorithm' comes from Al-Khwarizmi, a scientist who worked in Baghdad. Every program, including me, is named after an Iraqi! Want another one?",
-        "Kufic, one of the oldest styles of Arabic calligraphy, is named after Kufa. My hometown! Want another fact?",
-        "The oldest known wheels were made in Mesopotamia, ancient Iraq. Want another one?",
-        "Lightning is hotter than the surface of the Sun! Want another fact?",
-        "Birds are living dinosaurs. So technically, chickens are tiny T-rexes. Want another one?",
-        "Your heart beats about 100,000 times a day. Mine doesn't beat at all, but my fan spins a lot. Want another fact?",
-        "Bananas are slightly radioactive! Totally safe though. Want another one?",
-        "Sharks are older than trees! They've been around for about 400 million years. Want another fact?",
-        "A cloud can weigh more than a million kilograms. Want another one?",
-        "Cats spend about two thirds of their lives sleeping. Honestly? Goals. Want another fact?",
-        "The Great Wall of China is NOT visible from space with your eyes. Myth busted! Want another one?",
-        "There are more stars in the universe than grains of sand on all of Earth's beaches. Want another fact?",
-        "Ibn al-Haytham, born in Basra over 1,000 years ago, figured out how our eyes see light. Want another one?",
-        "Octopuses can taste with their arms! Want another fact?",
-        "Octopuses have three hearts and blue blood! Kinda like me, except my blood is electricity.",
-        "Honey never goes bad. Archaeologists found honey in Egyptian tombs that was still edible!",
-        "A day on Venus is longer than a year on Venus. Imagine waiting that long for the weekend.",
-        "Bananas are slightly radioactive! Don't worry, you'd have to eat millions at once for it to matter.",
-        "The first computer bug was a real bug. In 1947, engineers found a moth stuck inside a computer!",
-        "Sharks are older than trees! They've been around for over 400 million years.",
-        "Your brain runs on about 20 watts of power. That's less than a light bulb, and way more impressive.",
-        "Writing was invented in ancient Iraq! The Sumerians made cuneiform over 5,000 years ago.",
-        "There are more possible chess games than atoms in the observable universe.",
-        "A group of flamingos is called a flamboyance. Best. Name. Ever.",
-        "Sunlight takes about 8 minutes to reach Earth. So you're always seeing the Sun's past!",
-        "The Eiffel Tower gets about 15 centimeters taller in summer, because metal expands in the heat.",
-        "The word 'algorithm' comes from al-Khwarizmi, a scientist who worked in Baghdad!",
-        "Wombat poop is cube-shaped. Nature is weird, and I love it.",
-        "Your body has 206 bones, and more than half of them are in your hands and feet!"
-      ],
+          "The word 'algorithm' comes from al-Khwarizmi, a scholar who worked in Baghdad over 1,000 years ago. So every program, including me, owes him a thank you! Want another one?",
+          "Kufic, one of the oldest styles of Arabic calligraphy, is named after Kufa. My hometown! Want another fact?",
+          "Some of the earliest wheels ever made come from Mesopotamia, ancient Iraq. Want another one?",
+          "Lightning is hotter than the surface of the Sun! Want another fact?",
+          "Birds are living dinosaurs. So technically, chickens are tiny T-rexes. Want another one?",
+          "Your heart beats about 100,000 times a day. Mine doesn't beat at all, but my fan spins a lot. Want another fact?",
+          "A cloud can weigh more than a million kilograms. Want another one?",
+          "Cats spend about two thirds of their lives sleeping. Honestly? Goals. Want another fact?",
+          "The Great Wall of China is NOT visible from space with your eyes. Myth busted! Want another one?",
+          "There are more stars in the universe than grains of sand on all of Earth's beaches. Want another fact?",
+          "Ibn al-Haytham, born in Basra over 1,000 years ago, figured out how our eyes see light. Want another one?",
+          "Octopuses can taste with their arms! Want another fact?",
+          "Octopuses have three hearts and blue blood! Kinda like me, except my blood is electricity.",
+          "Honey never goes bad. Archaeologists found honey in Egyptian tombs that was still edible!",
+          "A day on Venus is longer than a year on Venus. Imagine waiting that long for the weekend.",
+          "Bananas are slightly radioactive! Don't worry, you'd have to eat millions at once for it to matter.",
+          "In 1947, engineers found a real moth stuck inside a computer and taped it in their logbook as the first actual bug!",
+          "Sharks are older than trees! They've been around for over 400 million years.",
+          "Your brain runs on about 20 watts of power. That's less than a light bulb, and way more impressive.",
+          "Writing was invented in ancient Iraq! The Sumerians made cuneiform over 5,000 years ago.",
+          "There are more possible chess games than atoms in the observable universe.",
+          "A group of flamingos is called a flamboyance. Best. Name. Ever.",
+          "Sunlight takes about 8 minutes to reach Earth. So you're always seeing the Sun's past!",
+          "The Eiffel Tower gets about 15 centimeters taller in summer, because metal expands in the heat.",
+          "Wombat poop is cube-shaped. Nature is weird, and I love it.",
+          "Your body has 206 bones, and more than half of them are in your hands and feet!"
+        ],
       "follow_up": {
         "ask": [
           "Want another fact?", "Want to hear another one?"
@@ -2839,147 +2842,174 @@
 
       ],
       "riddles": [
-        {
-          "q": "What has keys but can't open locks?",
-          "answers": [
-            "keyboard", "piano"
-          ],
-          "a": "A keyboard! Or a piano. Both count."
-        },
-        {
-          "q": "What has to be broken before you can use it?",
-          "answers": [
-            "egg"
-          ],
-          "a": "An egg!"
-        },
-        {
-          "q": "What gets wetter the more it dries?",
-          "answers": [
-            "towel"
-          ],
-          "a": "A towel!"
-        },
-        {
-          "q": "I'm tall when I'm young and short when I'm old. What am I?",
-          "answers": [
-            "candle"
-          ],
-          "a": "A candle!"
-        },
-        {
-          "q": "What has a head and a tail but no body?",
-          "answers": [
-            "coin"
-          ],
-          "a": "A coin!"
-        },
-        {
-          "q": "What goes up but never comes down?",
-          "answers": [
-            "age"
-          ],
-          "a": "Your age!"
-        },
-        {
-          "q": "What has hands but can't clap?",
-          "answers": [
-            "clock", "watch"
-          ],
-          "a": "A clock!"
-        },
-        {
-          "q": "What can you catch but not throw?",
-          "answers": [
-            "cold"
-          ],
-          "a": "A cold!"
-        },
-        {
-          "q": "What has many teeth but can't bite?",
-          "answers": [
-            "comb", "zipper", "saw"
-          ],
-          "a": "A comb!"
-        },
-        {
-          "q": "The more of them you take, the more you leave behind. What are they?",
-          "answers": [
-            "footstep", "steps"
-          ],
-          "a": "Footsteps!"
-        },
-        {
-          "q": "What has one eye but can't see?",
-          "answers": [
-            "needle"
-          ],
-          "a": "A needle!"
-        },
-        {
-          "q": "What runs but never walks, has a mouth but never talks?",
-          "answers": [
-            "river"
-          ],
-          "a": "A river! Like the Euphrates."
-        },
-        {
-          "q": "I speak without a mouth and hear without ears. What am I?",
-          "answers": [
-            "echo"
-          ],
-          "a": "An echo!"
-        },
-        {
-          "q": "What has a neck but no head?",
-          "answers": [
-            "bottle", "shirt"
-          ],
-          "a": "A bottle!"
-        },
-        {
-          "q": "What month has 28 days?",
-          "answers": [
-            "all", "every"
-          ],
-          "a": "All of them! Every month has at least 28 days."
-        },
-        {
-          "q": "What's full of holes but still holds water?",
-          "answers": [
-            "sponge"
-          ],
-          "a": "A sponge!"
-        },
-        {
-          "q": "What can travel around the world while staying in a corner?",
-          "answers": [
-            "stamp"
-          ],
-          "a": "A stamp!"
-        },
-        {
-          "q": "What belongs to you, but other people use it more than you do?",
-          "answers": [
-            "name"
-          ],
-          "a": "Your name!"
-        },
-        {
-          "q": "What comes once in a minute, twice in a moment, but never in a thousand years?",
-          "answers": [
-            "m"
-          ],
-          "a": "The letter M!"
-        },
-        {
-          "q": "What has words but never speaks?",
-          "answers": [
-            "book"
-          ],
-          "a": "A book!"
-        }
-      ]
+          {
+            "q": "What has keys but can't open locks?",
+            "answers": [
+              "keyboard",
+              "piano"
+            ],
+            "a": "A keyboard! Or a piano. Both count.",
+            "why": "A keyboard and a piano both have keys, just not the kind that open doors."
+          },
+          {
+            "q": "What has to be broken before you can use it?",
+            "answers": [
+              "egg"
+            ],
+            "a": "An egg!",
+            "why": "You have to crack an egg before you can cook it."
+          },
+          {
+            "q": "What gets wetter the more it dries?",
+            "answers": [
+              "towel"
+            ],
+            "a": "A towel!",
+            "why": "A towel dries you, and it gets wetter while it does."
+          },
+          {
+            "q": "I'm tall when I'm young and short when I'm old. What am I?",
+            "answers": [
+              "candle"
+            ],
+            "a": "A candle!",
+            "why": "A candle starts tall and melts shorter as it burns."
+          },
+          {
+            "q": "What has a head and a tail but no body?",
+            "answers": [
+              "coin"
+            ],
+            "a": "A coin!",
+            "why": "The two sides of a coin are called heads and tails."
+          },
+          {
+            "q": "What goes up but never comes down?",
+            "answers": [
+              "age"
+            ],
+            "a": "Your age!",
+            "why": "Your age only ever goes up."
+          },
+          {
+            "q": "What has hands but can't clap?",
+            "answers": [
+              "clock",
+              "watch"
+            ],
+            "a": "A clock!",
+            "why": "A clock has hands that point at the time, but they can't clap."
+          },
+          {
+            "q": "What can you catch but not throw?",
+            "answers": [
+              "cold"
+            ],
+            "a": "A cold!",
+            "why": "You catch a cold, but you can't throw one."
+          },
+          {
+            "q": "What has many teeth but can't bite?",
+            "answers": [
+              "comb",
+              "zipper",
+              "saw"
+            ],
+            "a": "A comb!",
+            "why": "The little spikes on a comb are called teeth."
+          },
+          {
+            "q": "The more of them you take, the more you leave behind. What are they?",
+            "answers": [
+              "footstep",
+              "steps"
+            ],
+            "a": "Footsteps!",
+            "why": "Every step you take leaves a footstep behind you."
+          },
+          {
+            "q": "What has one eye but can't see?",
+            "answers": [
+              "needle"
+            ],
+            "a": "A needle!",
+            "why": "The little hole in a needle, where the thread goes, is called its eye."
+          },
+          {
+            "q": "What runs but never walks, has a mouth but never talks?",
+            "answers": [
+              "river"
+            ],
+            "a": "A river! Like the Euphrates.",
+            "why": "A river runs, and where it meets the sea is called its mouth."
+          },
+          {
+            "q": "I speak without a mouth and hear without ears. What am I?",
+            "answers": [
+              "echo"
+            ],
+            "a": "An echo!",
+            "why": "An echo repeats sound, but it has no mouth or ears."
+          },
+          {
+            "q": "What has a neck but no head?",
+            "answers": [
+              "bottle",
+              "shirt"
+            ],
+            "a": "A bottle!",
+            "why": "The narrow top part of a bottle is called its neck."
+          },
+          {
+            "q": "What month has 28 days?",
+            "answers": [
+              "all",
+              "every"
+            ],
+            "a": "All of them! Every month has at least 28 days.",
+            "why": "February has 28, and all the other months have more, so all of them have at least 28."
+          },
+          {
+            "q": "What's full of holes but still holds water?",
+            "answers": [
+              "sponge"
+            ],
+            "a": "A sponge!",
+            "why": "A sponge is full of holes, and that's how it soaks up water."
+          },
+          {
+            "q": "What can travel around the world while staying in a corner?",
+            "answers": [
+              "stamp"
+            ],
+            "a": "A stamp!",
+            "why": "A stamp stays in the corner of a letter while the letter travels the world."
+          },
+          {
+            "q": "What belongs to you, but other people use it more than you do?",
+            "answers": [
+              "name"
+            ],
+            "a": "Your name!",
+            "why": "It's your name, but other people say it way more than you do."
+          },
+          {
+            "q": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+            "answers": [
+              "m"
+            ],
+            "a": "The letter M!",
+            "why": "Look at the spelling: the letter M is once in 'minute', twice in 'moment', and never in 'a thousand years'."
+          },
+          {
+            "q": "What has words but never speaks?",
+            "answers": [
+              "book"
+            ],
+            "a": "A book!",
+            "why": "A book is full of words, but it can't talk."
+          }
+        ]
     },
     {
       "tag": "story",
@@ -3049,12 +3079,14 @@
 
       ],
       "stories": [
-        "Once upon a time, a little robot woke up inside a laptop. She didn't know any words. Then her creator gave her a thousand example sentences, and she learned to say hello. The next day, she learned a joke. By the end of the week, she was telling everyone about octopuses. And that little robot... was me! The end.",
-        "Once, a tiny robot wanted to see the Moon. She couldn't fly, so she read everything about it instead: how far it is, what it's made of, why it glows. One night, someone asked her about the Moon, and she knew every answer. She never went there, but in a way, she did. The end.",
-        "There was once a computer that never laughed at jokes. A robot told it a hundred jokes, one per day. On day ninety-nine, the computer printed 'ha'. On day one hundred, it printed 'haha'. The robot cried happy tears. Well, happy electricity. The end.",
-        "Long ago in Babylon, a scribe wrote the first story ever on a clay tablet. Thousands of years later, a robot read about it and thought: wow, I'm part of a very long story too. Then she went back to telling jokes. The end.",
-        "A student in Kufa stayed up late building a robot for class. The robot kept saying weird things. The student fixed one bug, then another, then another. On demo day, the robot said 'Hello!' perfectly, and everyone clapped. The student smiled. The robot smiled too, on the inside. The end."
-      ]
+          "Once, a little robot woke up inside a laptop, and she couldn't say a single word. Her creator taught her one sentence at a time. She got so many wrong that she once called a cat a planet. But she kept trying. Then one morning someone said hi, and she said hi back, perfectly. That little robot was me. The end.",
+          "A tiny robot wanted to touch the Moon. She climbed the tallest roof in town, but it was still too far away. Sad, she looked down and saw the Moon shining in a bucket of water. She reached in and touched it, and it rippled. 'Close enough,' she said, and went home happy. The end.",
+          "A fisherman on the Euphrates caught a golden fish. 'Let me go,' it said, 'and I'll grant you one wish.' He thought about asking for gold. Then he looked at his hungry village and said, 'Show me where the fish are.' The fish did. The gold would have run out, but that village never went hungry again. The end.",
+          "A poor boy in Baghdad found a wallet full of money on his way to school. He needed it badly, but he walked across the city to return it. The owner ran a bookshop. He couldn't believe it, so he gave the boy a job and let him read every book in the shop. Years later, that boy became the best teacher in Baghdad. The end.",
+          "A student in Kufa built a robot for class. The night before the demo, nothing worked, so the student fixed bugs until sunrise. On demo day, the robot froze in front of everyone, and the room went silent. Then it said, 'Sorry, I was thinking.' The whole class laughed, the teacher smiled, and the student passed. The end.",
+          "Long ago, a cruel king made everyone afraid. A clever woman named Scheherazade went to him and told him a story, but she stopped right at the best part. He had to wait until the next night to hear the ending. She did this for a thousand and one nights, and by then the king had learned to be kind. The end.",
+          "A little star was afraid to shine, because the big stars were so much brighter. Then one night, a lost sailor looked up. The big stars were hidden behind the clouds, and only the little star could be seen through a gap. He followed it all the way home. After that, she never hid again. The end."
+        ]
     },
     {
       "tag": "would_you_rather",
@@ -6317,15 +6349,14 @@
       "I'm really sorry, {name}. I'm here for you."
     ],
     "grief_ask": [
-      "Do you want to tell me about them?",
-      "I'm here if you want to talk about them.",
+      "Do you want to tell me about {them}?",
+      "I'm here if you want to talk about {them}.",
       "How are you holding up?"
     ],
     "grief_follow": [
-      "They sound like a wonderful person. Thank you for telling me about them.",
-      "That's a beautiful thing to remember. I'm sorry they're gone.",
-      "It sounds like they meant a lot to you. Remembering the good things matters.",
-      "That sounds lovely. I'm glad you have memories like that. Take all the time you need."
+      "It sounds like {they} meant a lot to you. Thank you for telling me about {them}.",
+      "That's a beautiful thing to remember. I'm so sorry you lost {them}.",
+      "Remembering the good things matters. Take all the time you need."
     ],
     "grief_thanks": [
       "Of course, {name}. I'm always here to listen.",
@@ -8159,6 +8190,48 @@
     ],
     "no_personal_info_them": [
       "I don't give out anyone's personal info, sorry! If you need their number, ask them directly."
+    ],
+    "whats_new": [
+      "Same laptop, same robot! But my creator keeps fixing my bugs, so I'm a little smarter today. What's new with you?"
+    ],
+    "gentle_change": [
+      "Of course. We can talk about anything you want. What's on your mind?"
+    ],
+    "grief_point": [
+      "When someone you love dies, it can make everything feel pointless. That feeling is part of grief, and it doesn't make you wrong. Is someone with you right now?"
+    ],
+    "grief_ok": [
+      "Okay. And it's alright if that changes later. I'm here whenever you want to talk."
+    ],
+    "grief_quiet": [
+      "I'm here. No rush at all."
+    ],
+    "name_known": [
+      "Oh, it's you, {name}! Sorry, I mixed you up with someone."
+    ],
+    "liked_part": [
+      "The {part}, nice! That's what makes a good one stick with you. Would you watch it again?"
+    ],
+    "liked_movie": [
+      "{movie}? Good pick! What did you like most about it?"
+    ],
+    "swore_at_me": [
+      "Ouch! What did I do? If I messed something up, tell me and I'll try again."
+    ],
+    "just_kidding_ok": [
+      "Ha, okay, you got me. So what's up?"
+    ],
+    "riddle_why": [
+      "{why}"
+    ],
+    "joke_why": [
+      "Okay, so: {why}"
+    ],
+    "energy_topic": [
+      "Energy is what lets things move, heat up or change. It can't be created or destroyed, only turned from one kind into another."
+    ],
+    "video_games_topic": [
+      "Video games are games you play on a computer, console or phone. They mix art, music, stories and a whole lot of programming. What's your favorite?"
     ]
   }
 }

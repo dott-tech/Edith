@@ -70,6 +70,8 @@ def _read_keyboard():
     nobody has said anything for a while. With the inbox, the main loop
     can wait with a time limit. This works the same on Windows and on the Pi.
     """
+    if sys.stdin is None:          # started from the desktop shortcut: no terminal, the window is the chat
+        return
     for line in sys.stdin:
         _inbox.put(line.strip())
     _inbox.put(None)   # keyboard input was closed
@@ -497,9 +499,56 @@ def chat_with(brain, name, question=None):
     return True
 
 
+def no_way_to_talk(problem):
+    """Started from the shortcut, but her window couldn't open: say so in a message box
+    (there's no terminal to print to)."""
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, f"{config.ROBOT_NAME} couldn't open her window:\n{problem}\n\n"
+                                               f"Details: {RUN_LOG}", config.ROBOT_NAME, 0x10)
+    except Exception:
+        pass
+
+
+def without_a_terminal():
+    """Started from the desktop shortcut (pythonw.exe): there is no terminal, so print()
+    has nowhere to go. Everything printed (and any error) goes to data/last_run.log instead,
+    rewritten on every start. It's in .gitignore: it has the conversation in it."""
+    if os.path.basename(sys.executable).lower().startswith("pythonw"):
+        sys.stdin = None                    # pythonw = the shortcut: the window is the only keyboard
+    if sys.stdout is None or sys.stderr is None:
+        log = open(RUN_LOG, "w", encoding="utf-8", errors="replace", buffering=1)
+        sys.stdout = sys.stdout or log
+        sys.stderr = sys.stderr or log
+
+
+RUN_LOG = config.DATA_DIR / "last_run.log"
+LOG_WINDOW = "--log" in sys.argv     # started from the desktop shortcut: the terminal is her log window
+
+
+def name_the_log_window():
+    """The shortcut opens a terminal next to her window: call it what it is."""
+    if LOG_WINDOW and os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleTitleW(f"{config.ROBOT_NAME} - log (what she hears, thinks and says)")
+        except Exception:
+            pass
+
+
 def run():
     global voice, ears, sounds, brain_lines, feeling, _handoff
     sys.stdout.reconfigure(errors="replace")   # never crash on emoji the console can't show
+    # The window opens FIRST, so you see her right away (thinking dots, "starting up")
+    # while the brain, voice and ears load (that takes a few seconds)
+    face.loading = face.thinking = True
+    if not face.start(on_quit=lambda: _inbox.put(config.QUIT_WORDS[0]),   # Esc / close window = quit
+                      on_talk=lambda: _inbox.put(""),                       # space bar = push to talk
+                      on_text=typed_in_window):                             # the chat box in her window
+        print(f"[face off] {face.problem}")
+        if sys.stdin is None:               # no window AND no terminal: nobody could talk to her
+            no_way_to_talk(face.problem)
+            return
     memory = Memory(config.MEMORY_FILE)
     brain = Brain(memory)
     voice = Voice()
@@ -508,10 +557,7 @@ def run():
     brain_lines = brain.say_line
     feeling = brain.composer.feeling
     face.level = voice.level                 # the mouth follows her voice
-    if not face.start(on_quit=lambda: _inbox.put(config.QUIT_WORDS[0]),   # Esc / close window = quit
-                      on_talk=lambda: _inbox.put(""),                       # space bar = push to talk
-                      on_text=typed_in_window):                             # the chat box in her window
-        print(f"[face off] {face.problem}")
+    face.loading = face.thinking = False
     threading.Thread(target=_read_keyboard, daemon=True).start()
     if ears.ready:
         print(f"[ears on] Whisper {ears.model_name} on the {ears.device_name}")
@@ -551,6 +597,8 @@ def run():
 
 
 if __name__ == "__main__":
+    without_a_terminal()
+    name_the_log_window()
     try:
         run()
     except (KeyboardInterrupt, EOFError):   # Ctrl+C or closed input
@@ -569,4 +617,9 @@ if __name__ == "__main__":
                 thread.join(timeout=10)
         sys.stdout.flush()
         sys.stderr.flush()
+        if LOG_WINDOW and globals().get("exit_code", 0):
+            try:                            # the log window would close at once: keep the error readable
+                input("\nSomething went wrong (above). Press Enter to close this window.")
+            except Exception:
+                pass
         os._exit(globals().get("exit_code", 0))

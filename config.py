@@ -238,7 +238,7 @@ QUIT_WORDS = ["quit", "exit"]       # typing one of these closes the program
 
 # ---------- Face (phase 4: face.py) ----------
 FACE_ENABLED = True                 # needs pygame-ce and a screen; Eidith works without it
-FACE_FULLSCREEN = False             # True on the Pi's screen; F11 switches while running
+FACE_FULLSCREEN = True              # fill the whole screen (her window is the whole app); F11 = window
 FACE_SIZE = (900, 640)              # window size (the chat panel needs room under the face)
 FACE_CHAT = True                    # the window is also the chat: bubbles + a text box (no terminal needed)
 FACE_CHAT_PANEL = 0.36              # how much of the window the chat panel takes (bottom part)

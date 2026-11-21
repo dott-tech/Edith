@@ -13,6 +13,7 @@ data/memory.*.json
 data/*.tmp
 data/unknown.txt
 data/errors.txt
+data/last_run.log
 data/chat_logs/
 faces/
 

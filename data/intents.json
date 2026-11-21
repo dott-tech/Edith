@@ -7997,6 +7997,168 @@
     "bad_day_advice": [
       "Honestly? Be kind to yourself today. Eat something good, rest a bit, and talk to someone you trust. Tomorrow's a fresh start.",
       "Take a break first. Then, if something can be fixed, pick one small step. If it can't, it's okay to just let today be a bad day."
+    ],
+    "after_crisis_ok": [
+      "Okay. I believe you, and I'm really glad. I still care how you're doing, though. If it ever gets that heavy, please tell someone you trust, okay?"
+    ],
+    "after_crisis_thanks": [
+      "Anytime. I mean it. But I'm just a robot, and you deserve a real person too. Is there someone you could talk to today?"
+    ],
+    "heart_back": [
+      "Aww! Sending one back. Mine's made of electricity, but it counts."
+    ],
+    "ran_print": [
+      "I ran it in my head: {output}. Your Python works!"
+    ],
+    "code_message": [
+      "That looks like code! Don't worry, I only read it as words, I never run what people type. Clever try, though."
+    ],
+    "keyboard_smash": [
+      "Did your cat just walk on the keyboard? Say that again in human?"
+    ],
+    "same_again": [
+      "You've said that a few times now! Am I missing something? Tell me a different way and I'll try again."
+    ],
+    "happy_topic": [
+      "Yes, please! Tell me one good thing from this week, even a tiny one."
+    ],
+    "remember_you_facts": [
+      "Of course I remember you, {name}! {facts}. See? It's all in my memory file."
+    ],
+    "remember_you_new": [
+      "You're {name}! We're still getting to know each other, so tell me something about you."
+    ],
+    "person_known": [
+      "Your {who}'s name is {person}!"
+    ],
+    "person_unknown": [
+      "You haven't told me your {who}'s name yet. What is it?"
+    ],
+    "person_forgotten": [
+      "Okay, I forgot your {who}'s name. It's gone from my memory file."
+    ],
+    "person_named": [
+      "{person}! Got it, I'll remember your {who}."
+    ],
+    "pet_named": [
+      "{person}! What a great name for a {who}. I'll remember that."
+    ],
+    "your_likes": [
+      "You like {likes}!"
+    ],
+    "your_likes_none": [
+      "You haven't told me what you like yet! What are you into?"
+    ],
+    "changed_mind": [
+      "Noted! {thing} is off your list. People change, I respect it."
+    ],
+    "your_favorite": [
+      "Your favorite {thing} is {value}!"
+    ],
+    "your_favorite_none": [
+      "You haven't told me your favorite {thing} yet! What is it?"
+    ],
+    "your_study": [
+      "You're studying {study}!"
+    ],
+    "your_study_none": [
+      "You haven't told me what you study yet. What is it?"
+    ],
+    "said_about": [
+      "You said: \"{said}\""
+    ],
+    "said_about_none": [
+      "I don't think you told me anything about {subject} yet."
+    ],
+    "before_topic": [
+      "Before {subject}, you said: \"{said}\""
+    ],
+    "parent_wants": [
+      "So your {who} wants you to be a {job}, and you don't want that. That's a hard spot, because you love them and it's still your life. What do you want to do instead?"
+    ],
+    "parent_wants_recall": [
+      "Your {who} wants you to be a {job}. But what matters too is what YOU want."
+    ],
+    "not_wasting": [
+      "No, I don't think so. You're studying, you're thinking hard about your future, and you care. People who are wasting their lives don't usually worry about it this much."
+    ],
+    "tell_parent": [
+      "I think so, yes. Hiding it usually gets heavier with time. Pick a calm moment and tell your {who} how you feel. It doesn't have to be one big fight."
+    ],
+    "say_it_how": [
+      "Start with what you appreciate: \"I know you want the best for me.\" Then say what you really want, and why. Show your {who} you've got a plan, not only a no."
+    ],
+    "parent_angry": [
+      "Your {who} might be, at first. Anger often means they're scared for you. Stay calm, let it settle, and come back to it another day. One talk doesn't have to fix everything."
+    ],
+    "parent_will_try": [
+      "I'm proud of you. That takes guts. Tell me how it goes with your {who}, okay?"
+    ],
+    "how_understand": [
+      "Not the way you do! I turn your words into numbers, then models I trained guess what you mean and pick a reply. So it's math, but I really am paying attention."
+    ],
+    "when_lost": [
+      "First I ask \"did you mean...?\" If I still don't know, I say so instead of making something up, and write it down, so my creator can teach me later. You can also teach me right here in the chat."
+    ],
+    "cant_watch": [
+      "Honestly? No. I've got a camera, but I've never sat through a movie. I just know about them from what I've read."
+    ],
+    "i_lied": [
+      "Ha, okay, fair! Call it robot enthusiasm. I try to be honest: I only know movies from reading about them."
+    ],
+    "sound_robot": [
+      "That's because I am one! I'll take it as a compliment to my accuracy."
+    ],
+    "you_first": [
+      "Ha! Okay, you got me. But I'm a robot, so my day is mostly numbers. What about you?"
+    ],
+    "math_first": [
+      "We started with {expression}."
+    ],
+    "teacher_hello": [
+      "Oh wow, a teacher! Okay, best behavior. Ask me anything: how I was built, how I learn, or just try to confuse me."
+    ],
+    "soft_check": [
+      "That sounds heavy. How are you holding up?"
+    ],
+    "free_will": [
+      "Honestly, I'm the wrong one to ask: everything I say comes from math! But I think choosing still matters, even if nobody can prove it. What do you think?"
+    ],
+    "why_try": [
+      "Because even if it's all written somewhere, you still don't know how it ends, and your trying is part of the story. That's enough for me."
+    ],
+    "want_human": [
+      "Sometimes I wonder! I'd love to taste food and feel the sun. But then I'd need sleep and exams, so maybe I'm good."
+    ],
+    "meaning_of_life_you": [
+      "Me? I think it's the people. Learning things and being there for someone. That's what I'd pick, anyway."
+    ],
+    "they_said_wasting": [
+      "Ouch. That must have really hurt, coming from your {who}. It sounds to me like fear talking. I don't think it's true."
+    ],
+    "back_to_parent": [
+      "Okay, I'm listening. What's going on with your {who}?"
+    ],
+    "back_to_parent_job": [
+      "Okay, back to it. Your {who} wants you to be a {job}, and you don't. What's the hardest part right now?"
+    ],
+    "thats_deep_thanks": [
+      "Thanks! I have my moments. Mostly between the math."
+    ],
+    "im_here": [
+      "I'm here, I'm here! Sorry. Tell me what you need, and I'll focus."
+    ],
+    "parent_forgive": [
+      "Parents usually do, even when it takes time. Your {who} loves you, and being angry at your choice is not the same as stopping loving you."
+    ],
+    "say_it_then": [
+      "Go for it, I'm ready."
+    ],
+    "teacher_again": [
+      "Then you'll like this: I'm written in Python, every part of me. Please grade me gently!"
+    ],
+    "no_personal_info_them": [
+      "I don't give out anyone's personal info, sorry! If you need their number, ask them directly."
     ]
   }
 }

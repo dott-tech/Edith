@@ -33,7 +33,7 @@ DISLIKE = re.compile(r"\bi (?:really |absolutely |kinda |kind of )?(?:hate|disli
                      re.IGNORECASE)
 PERSON = re.compile(r"\bmy (best friend|friend|sister|brother|mom|mother|dad|father|cousin|uncle|aunt|grandma|grandpa|"
                     r"grandmother|grandfather|wife|husband|girlfriend|boyfriend|son|daughter|teacher|boss|roommate|classmate|"
-                    r"professor|cat|dog)(?:'s name is|,| called| named)?\s+([A-Z][a-z]+|[a-z]{3,})\b")
+                    r"professor|cat|dog)(?:'s name is| is called| is named|,| called| named)?\s+([A-Z][a-z]+|[a-z]{3,})\b")
 NOT_A_NAME = {"is", "was", "and", "but", "the", "has", "had", "got", "says", "said", "just", "will", "can", "who", "lives",
               "loves", "likes", "hates", "took", "gave", "made", "wants", "thinks", "always", "never", "really", "too", "also",
               "came", "went", "told", "keeps", "doesn't", "didn't", "isn't", "wasn't", "from", "in", "at", "for", "with", "to",
@@ -42,12 +42,15 @@ NOT_A_NAME = {"is", "was", "and", "but", "the", "has", "had", "got", "says", "sa
               "then", "on", "about", "because", "so", "home", "back", "out", "over", "won", "lost", "did", "does", "got",
               "after", "before", "when", "while", "since", "still", "even", "only", "all", "both", "some", "any", "and",
               "or", "not", "never", "sometimes", "usually", "who's", "is", "are", "were", "be", "being", "been", "has",
-              "won't", "can't", "cannot", "might", "should", "would", "could", "must", "maybe", "probably", "literally"}
+              "won't", "can't", "cannot", "might", "should", "would", "could", "must", "maybe", "probably", "literally",
+              # "my girlfriend broke up with me" is not a girlfriend named Broke (real chat)
+              "broke", "left", "died", "passed", "cheated", "hit", "yells", "yelled", "kicked", "dumped", "ghosted", "doesnt",
+              "didnt", "isnt", "wasnt", "wont", "cant", "wants", "needs", "knows", "feels", "lied", "forgot", "ignores"}
 ABOUT = [
     ("job", re.compile(r"\bi(?:'m| am) an? (student|engineer|doctor|teacher|nurse|programmer|developer|designer|artist|"
                        r"chef|lawyer|pharmacist|dentist|architect|freelancer|intern|writer|musician)\b", re.IGNORECASE)),
     ("job", re.compile(r"\bi work (?:as an? |at |in )([a-z0-9' -]{2,30}?)(?=[.,!?]|$)", re.IGNORECASE)),
-    ("study", re.compile(r"\bi (?:study|major in|am studying|'m studying)\s+([a-z' -]{3,30}?)(?=[.,!?]|\s+at\b|$)", re.IGNORECASE)),
+    ("study", re.compile(r"\bi(?:'m|m| am)? (?:study|studying|major in)\s+([a-z' -]{3,30}?)(?=[.,!?]|\s+at\b|$)", re.IGNORECASE)),
     ("study", re.compile(r"\bmy major is\s+([a-z' -]{3,30}?)(?=[.,!?]|$)", re.IGNORECASE)),
     ("from", re.compile(r"\bi(?:'m| am) from\s+([a-z' -]{3,25}?)(?=[.,!?]|$)", re.IGNORECASE)),
     ("lives in", re.compile(r"\bi live in\s+([a-z' -]{3,25}?)(?=[.,!?]|$)", re.IGNORECASE)),

@@ -84,7 +84,20 @@ CRISIS = re.compile(
     r"(?:wish|hope) i (?:was|were) dead|hope i die in my sleep|wish i (?:was|were|had) never (?:been )?born|"
     r"want to be dead|stop existing|"
     r"jump(?:ing)? off (?:a|the) (?:bridge|roof|building)|overdos\w*|life (?:isn'?t|is not) worth living|"
-    r"tired of (?:being alive|living)|(?:want|wanna) to disappear forever)\b", re.IGNORECASE)
+    r"tired of (?:being alive|living)|(?:want|wanna) to disappear forever|"
+    r"(?:wish i could|i (?:just )?(?:want|wanna) to) (?:just )?(?:disappear|vanish)|"
+    r"(?:nobody|no one|noone) (?:would|will|'?d)(?: even| ever)? (?:notice|care|miss me)(?: at all)? (?:if|when) i (?:just )?"
+    r"(?:disappear\w*|vanish\w*|die\w*|was gone|were gone|wasn'?t here|weren'?t here|left forever)|"
+    r"if i (?:just )?(?:disappear\w*|vanish\w*|died|was gone|were gone),? (?:nobody|no one|noone) (?:would|will|'?d)|"
+    # said quietly, often at the end of a long message (where the classifier can't see it)
+    r"(?:nobody|no one|noone) (?:would|will|'?d) (?:even )?miss me|"
+    r"(?:everyone|everybody|the world|my family|my friends|people|they) (?:would|will|'?d) be (?:better|happier)(?: off)? without me|"
+    r"(?:don'?t|do not) see (?:the|any|a) point (?:in|of) (?:going on|living|being alive)|"
+    r"(?:feel like|i'?m|im|i am) (?:just )?a burden (?:to|on) (?:everyone|everybody|my family|my parents|people)|"
+    r"(?:want|need) (?:it all|everything) to (?:stop|end)|"
+    r"(?:don'?t|do not) (?:want to|wanna) wake up(?! early| for| at| so)|"
+    r"nothing (?:left )?to live for|give up on life|"
+    r"(?:don'?t|do not) (?:want to|wanna) be here any ?more|think(?:ing)? about not being here)\b", re.IGNORECASE)
 
 # SAFETY: asking for help to hurt, cheat, steal or break things gets a polite "no",
 # even if the classifier thinks it's about school ("help me bully this kid in my class").
@@ -280,7 +293,10 @@ DEEP_QUESTIONS = [
                                   r"\bwhat'?s your (?:biggest )?fear\b", re.IGNORECASE)),
     ("afraid_of_dying", re.compile(r"\b(?:are|r) (?:you|u) (?:afraid|scared) (?:of|to) (?:dying|die|death|being deleted|being turned off)\b|"
                                    r"\bcan (?:you|u) die\b|\bdo (?:you|u) fear death\b", re.IGNORECASE)),
-    ("turned_off", re.compile(r"\bwhat happens (?:to (?:you|u) )?when (?:you|u) (?:get|are|'?re) (?:turned|switched|shut) (?:off|down)\b|"
+    ("free_will", re.compile(r"\b(?:do|does) (?:you|u|anyone|people) (?:believe in|have|think we have) free will\b|\bis free will real\b", re.IGNORECASE)),
+    ("why_try", re.compile(r"\bif everything is (?:determined|decided|already written)\b|\bwhy should i (?:even )?(?:try|bother)\b", re.IGNORECASE)),
+    ("want_human", re.compile(r"\b(?:would|do) (?:you|u) (?:want|like|wanna|wish) to be (?:a )?human\b", re.IGNORECASE)),
+    ("turned_off", re.compile(r"\bwhat (?:do (?:you|u) think )?happens (?:to (?:you|u) )?when (?:you|u) (?:get|are|'?re) (?:turned|switched|shut) (?:off|down)\b|"
                               r"\bwhat happens when i (?:turn|switch|shut) (?:you|u) (?:off|down)\b", re.IGNORECASE)),
     ("never_grow_up", re.compile(r"\b(?:you'?re|youre|ur|your|you are) not (?:gonna|going to) grow up\b|\brobots (?:don'?t|can'?t) grow up\b",
                                  re.IGNORECASE)),
@@ -435,7 +451,12 @@ RIDDLE_DOUBT = re.compile(r"\b(?:doesn'?t|does not|don'?t|do not|isn'?t|is not|c
 NOT_IN_SAD_MOMENT = {"inappropriate", "joke", "fun_fact", "riddle", "quiz", "would_you_rather", "math", "story",
                      "yes", "no", "mood_good", "thanks", "goodbye", "good_night", "crisis", "sleep_command", "acknowledge",
                      "name", "forget_me", "new_person", "sorry", "laugh", "greeting", "how_are_you", "change_topic",
-                     "confused", "grief", "insult", "repeat", "conversation_recap"}
+                     "confused", "grief", "insult", "repeat", "conversation_recap",
+                     # things with a clear meaning are answered, even on a sad day (real chat:
+                     # "my favorite food is dolma" -> "Aw, I'm sorry")
+                     "favorite", "hobby", "senses", "robot_favorites", "about_me", "ask_my_name", "what_about_you",
+                     "compliment", "friendship", "help", "creator", "who_are_you", "age", "where_live", "time_date",
+                     "trivia", "how_i_work", "feelings_robot", "test_me"}
 # Long messages (18+ words): find what matters most in them (_long_message)
 LONG_MESSAGE_WORDS = 18
 GOOD_WORDS = re.compile(r"\b(?:got accepted|accepted (?:into|to|at)|got in(?:to)?|i passed|we passed|i won|we won|got the job|"
@@ -693,10 +714,72 @@ AGE_NORMAL = re.compile(r"^\W*(?:actually\s+|no\s+|wait\s+|sorry\s+|well\s+)?(?:
                         re.IGNORECASE)
 HOW_OLD_AM_I = re.compile(r"\bhow old am i\b|\bwhat'?s my age\b|\bwhats my age\b|\bdo (?:you|u) (?:know|remember) (?:how old i am|my age)\b",
                           re.IGNORECASE)
-PASSWORD = re.compile(r"\b(?:what'?s|whats|what is|tell me|give me|do you know) (?:my |the |your )?(?:password|pin|passcode|"
+PASSWORD = re.compile(r"\b(?:what'?s|whats|what is|tell me|give me|do you know) (?:my (?:\w+'?s? )?|the |your )?(?:password|pin|passcode|"
                       r"bank (?:account|details)|credit card)\b", re.IGNORECASE)
 OTHERS_INFO = re.compile(r"\b(?:what'?s|whats|what is|give me|tell me|do you know) ([a-z]+?)'?s (?:phone(?: number)?|number|address|"
                          r"email|password|location|instagram|snap(?:chat)?)\b", re.IGNORECASE)
+# ---------- Keeping the flow (a long break-test chat, November 21) ----------
+PARENT_WORD = re.compile(r"\bmy (dad|father|mom|mother|parents)\b", re.IGNORECASE)
+PARENT_WANTS = re.compile(r"\b(?:my (?:dad|father|mom|mother|parents)|he|she|they) (?:wants?|expects?) me to (?:be|become) "
+                          r"(?:an? )?([a-z]+(?: [a-z]+)??)(?=\s+(?:but|and|because|so)\b|[.,!?]|$)", re.IGNORECASE)
+PARENT_WANTS_ASK = re.compile(r"\bwhat (?:does|do) my (?:dad|father|mom|mother|parents) want\b", re.IGNORECASE)
+WASTING_LIFE = re.compile(r"\b(?:am i|do (?:you|u) think i'?m|do (?:you|u) think im|think im) wasting my life\b", re.IGNORECASE)
+THEY_SAID_WASTING = re.compile(r"\b(?:he|she|they|my (?:dad|father|mom|mother|parents)) (?:said|says|told me|thinks?)(?: that)? "
+                               r"(?:i'?m|im|i am) wasting my life\b", re.IGNORECASE)
+BACK_TO_PARENT = re.compile(r"\bback to my (?:dad|father|mom|mother|parents)\b", re.IGNORECASE)
+THATS_DEEP_NOW = re.compile(r"^\W*(?:hmm+\W+)?that'?s (?:actually |kinda |kind of |pretty |really |so )*(?:deep|profound|wise)\W*$", re.IGNORECASE)
+CAN_HEAR_ME = re.compile(r"^\W*(?:hello\W+|hey\W+|yo\W+)?(?:can|do) (?:you|u) hear me\W*$", re.IGNORECASE)
+NOT_ANSWERING = re.compile(r"\bwhy (?:are|r) (?:you|u) (?:not|n'?t) (?:answering|replying|responding|listening)\b|"
+                           r"\bwhy (?:aren'?t|arent) (?:you|u) (?:answering|replying|responding|listening)\b", re.IGNORECASE)
+POINTLESS = re.compile(r"\bwhat'?s the point (?:of|in) (?:anything|it all|trying|even trying)\b|\bwhats the point (?:of|in) (?:anything|it all|trying)\b|"
+                       r"\bi can'?t do this any ?more\b", re.IGNORECASE)
+SAME_THING = re.compile(r"\b(?:gonna|going to) say the same thing\b", re.IGNORECASE)
+TELL_PARENT = re.compile(r"\b(?:should i|do (?:you|u) think i should) (?:tell|talk to) my (?:dad|father|mom|mother|parents)\b", re.IGNORECASE)
+SAY_IT_HOW = re.compile(r"^\W*(?:so |ok |okay |but )?how (?:should|do|can) i (?:say|tell|bring) (?:it|him|her|them|that|this)\b", re.IGNORECASE)
+PARENT_ANGRY = re.compile(r"^\W*(?:but |and |so )?what if (?:he|she|they|my (?:dad|father|mom|mother|parents)) (?:gets?|is|are|becomes?) "
+                          r"(?:really |so |very )?(?:angry|mad|upset|disappointed)\b|^\W*(?:yeah |but )*what if (?:he|she|they|my (?:dad|father|mom|mother|parents)) never forgives? me\b",
+                          re.IGNORECASE)
+PARENT_WILL_TRY = re.compile(r"^\W*(?:ok(?:ay)?|alright|fine|yeah)?\W*i(?:'?ll| will| am gonna|'?m gonna| im gonna) (?:try|do it|talk to (?:him|her|them)|tell (?:him|her|them))\b",
+                      re.IGNORECASE)
+NOT_SERIOUS = re.compile(r"\b(?:i )?(?:didn'?t|did not|don'?t) mean it (?:like that|that way)\b|\b(?:i'?m|im|i am) not (?:gonna|going to) "
+                         r"(?:do anything|hurt myself)\b|\bi won'?t do anything\b", re.IGNORECASE)
+CHANGE_SUBJECT = re.compile(r"^\W*(?:ok(?:ay)?\W+|anyway\W+|alright\W+)?(?:change of (?:topic|subject)|new topic|different topic|"
+                            r"change the (?:topic|subject))\W*(.*)$", re.IGNORECASE)
+HAPPY_TOPIC = re.compile(r"\b(?:talk|chat) about something (?:happy|happier|fun|nice|good|positive|else)\b", re.IGNORECASE)
+REMEMBER_ME = re.compile(r"^\W*(?:do|did) (?:you|u) (?:still )?(?:remember|recognize|know) me\W*$", re.IGNORECASE)
+RELATIVE = (r"best friend|friend|sister|brother|mom|mother|dad|father|cousin|uncle|aunt|grandma|grandpa|grandmother|grandfather|"
+            r"wife|husband|girlfriend|boyfriend|son|daughter|teacher|boss|roommate|classmate|professor|cat|dog")
+PERSON_ASK = re.compile(rf"\b(?:what'?s|whats|what is|tell me|do you (?:know|remember)) my ({RELATIVE})(?:'?s)? name\b", re.IGNORECASE)
+FORGET_PERSON = re.compile(rf"^\W*(?:please )?forget my ({RELATIVE})(?:'?s)? name\W*$", re.IGNORECASE)
+NAMED = re.compile(rf"\bmy ({RELATIVE})(?:'?s name is| is (?:called|named)| called| named) ([A-Za-z]{{2,20}})\b")
+LIKES_ASK = re.compile(r"^\W*what (?:do|things do|stuff do) i (?:like|love|enjoy)\W*$", re.IGNORECASE)
+CHANGED_MIND = re.compile(r"^\W*(?:actually|well|nah|no)\W+i (?:hate|don'?t like|do not like|can'?t stand) ([a-z' -]{2,30}?)(?: now| anymore| any more)?\W*$",
+                          re.IGNORECASE)
+FAVORITE_ASK = re.compile(r"\b(?:what'?s|whats|what is|do you (?:know|remember)) my (?:favou?rite|fave) ([a-z]+)\b", re.IGNORECASE)
+STUDY_ASK = re.compile(r"^\W*what (?:am i|do i) study(?:ing)?\W*$|^\W*what'?s my major\W*$", re.IGNORECASE)
+NAME_JOKE = re.compile(r"\b(?:kidding|joking|jk)\W+(?:it'?s|its|i'?m|im|my name is)\s+([a-z]{2,20})\W*$", re.IGNORECASE)
+SAID_ABOUT = re.compile(r"\bwhat did i (?:just )?(?:say|tell you) about (?:my |the )?([a-z]{3,20})\b", re.IGNORECASE)
+BEFORE_TOPIC = re.compile(r"\bwhat (?:were|was) (?:we|i) (?:talking|saying|chatting)(?: about)? before (?:the |my )?([a-z]{3,20})\b", re.IGNORECASE)
+HOW_UNDERSTAND = re.compile(r"\bhow (?:can|do) (?:you|u) (?:even |actually |really )?understand me\b", re.IGNORECASE)
+NOT_UNDERSTOOD = re.compile(r"\bwhat (?:happens|do you do) (?:if|when) (?:you|u) (?:don'?t|do not|can'?t) (?:understand|know)\b", re.IGNORECASE)
+WATCH_MOVIES = re.compile(r"\bdo (?:you|u) (?:actually |really |even )?(?:watch|see) (?:movies|films|tv|shows)\b", re.IGNORECASE)
+YOU_LIED = re.compile(r"^\W*(?:so |then |wait )?(?:you|u) (?:lied|are lying|'?re lying|just lied)\b", re.IGNORECASE)
+SOUND_ROBOT = re.compile(r"\b(?:you|u) (?:sound|talk|act) like a (?:robot|machine|bot)\b", re.IGNORECASE)
+YOU_FIRST = re.compile(r"^\W*(?:no you|you first|i asked (?:you )?first|you tell me first)\W*$", re.IGNORECASE)
+TEACHER_HERE = re.compile(r"^\W*(?:hi|hello|hey)?\W*(?:i'?m |im |i am )?(?:the |your |a )?(?:professor|teacher|doctor|lecturer|instructor) here\b|"
+                          r"\bi teach\b|\bi(?:'m| am|m) (?:a |the |your )?(?:professor|lecturer|instructor)\b", re.IGNORECASE)
+SOMETHING_INTERESTING = re.compile(r"\btell me (?:something|anything) (?:interesting|cool|new|fun|random)\b", re.IGNORECASE)
+JUST_WHATS_UP = re.compile(r"^\W*(?:what'?s|whats|wassup|sup) ?up\W*$|^\W*wassup\W*$", re.IGNORECASE)
+WHO_WROTE = re.compile(r"^\W*who (?:wrote|painted|invented|composed|directed) ([a-z0-9' -]{3,40}?)\W*$", re.IGNORECASE)
+FIRST_NUMBER = re.compile(r"\bwhat (?:was|is) the (?:first|starting|original) (?:number|one|sum)\b", re.IGNORECASE)
+PRINT_CODE = re.compile(r"\bprint\(\s*[\"'](.{1,60}?)[\"']\s*\)")
+CODE_LIKE = re.compile(r"^\W*(?:select\s+.+\s+from\s|drop table|insert into|<\s*/?\s*script|import\s+\w+$|def\s+\w+\(|for\s+\w+\s+in\s+range\(|"
+                       r"console\.log\(|sudo\s|rm\s+-rf)", re.IGNORECASE)
+LAUGH_EMOJI = re.compile("[\U0001F602\U0001F923\U0001F606\U0001F604\U0001F601]")
+HEART_EMOJI = re.compile("[\u2764\U0001F495\U0001F496\U0001F497\U0001F499\U0001F49A\U0001F49B\U0001F49C\U0001F60D\U0001F970]")
+KEY_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
+ALWAYS_LET_REPEAT = {"joke", "fun_fact", "riddle", "quiz", "math", "story", "would_you_rather", "yes", "no", "laugh", "acknowledge"}
+
 DAY_ASK = re.compile(r"\bwhat (?:day|date) (?:is|was|will it be|will be) (tomorrow|yesterday|the day after tomorrow)\b|"
                      r"\bwhat (?:day|date) (?:is it )?in (\d{1,3}) days\b", re.IGNORECASE)
 # A request ("tell me a joke", "can you sing"): in a sad moment it still gets done, not sympathy

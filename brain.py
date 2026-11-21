@@ -427,6 +427,9 @@ class Brain:
                 self.memory.save()
             return Reply(self.say_line("topic_muted", topic=topic), "change_topic", 1.0, "understanding")
 
+        reply = self._flow_moves(text, pending)
+        if reply:
+            return reply
         reply = self._quick_moves(text, pending)
         if reply:
             return reply
@@ -443,6 +446,12 @@ class Brain:
                 and len(strip_fillers(text).split()) >= 3 and not (pending and pending.get("type") in ("riddle", "quiz")) \
                 and not CRISIS.search(text):
             return Reply(self._react(text, "negative"), intent, confidence, "reaction")
+
+        # A weak guess of "crisis" ("am i wasting...") is never "are you hurting yourself, right?":
+        # she just checks on you, kindly. (The real crisis words were already caught in respond.)
+        if intent == "crisis" and not sure and confidence >= 0.4:
+            self.context.mentions["life_heavy"] = self.turn
+            return Reply(self.say_line("soft_check"), "mood_bad", confidence, "understanding")
 
         correction = corrections.read(text)
         # "no lets play would you rather" right after her offer ("Another one?") or during a
@@ -791,6 +800,196 @@ class Brain:
         if asked:
             self.her_question = (None, self.turn, asked.group(1))
 
+    def _flow_moves(self, text, pending):
+        """Keeping the conversation together (every rule here comes from a break-test chat):
+        what she was told, what was said before, changing the subject, odd messages."""
+        if pending and pending.get("type") in ("riddle", "quiz", "teach", "forget_me"):
+            return None
+        typed, mentions, profile = self.typed or text, self.context.mentions, Profile(self.user) if self.user else None
+        said = lambda key, intent, **extra: Reply(self.say_line(key, **extra), intent, 1.0, "understanding")
+        # After a scary message
+        if self._after_crisis():
+            if NOT_SERIOUS.search(text):
+                return said("after_crisis_ok", "mood_bad")
+            if re.match(r"^\W*(?:ok(?:ay)? )?(?:thanks|thank you|thx|ty)\b", text, re.IGNORECASE):
+                return said("after_crisis_thanks", "thanks")
+        if POINTLESS.search(text):                # worrying, but not clearly a crisis: check on them
+            mentions["life_heavy"] = self.turn
+            return said("soft_check", "mood_bad")
+        # Not really words
+        if not re.search(r"[^\W\d_]", typed):
+            if LAUGH_EMOJI.search(typed):
+                return self._run_intent("laugh", "haha", 1.0)
+            if HEART_EMOJI.search(typed):
+                return said("heart_back", "friendship")
+        printed = PRINT_CODE.search(typed)
+        if printed:
+            return said("ran_print", "how_i_work", output=printed.group(1))
+        if CODE_LIKE.search(typed):
+            return said("code_message", "how_i_work")
+        word = typed.strip().lower()
+        if re.fullmatch(r"[a-z]{5,}", word) and (any(set(word) <= set(row) for row in KEY_ROWS) or not re.search(r"[aeiouy]", word)):
+            return said("keyboard_smash", "acknowledge")
+        # The same message again and again
+        turns = self.context.turns
+        last_intent = turns[-1][1] if turns else None
+        if not pending and len(turns) >= 2 and all(t[0] == text for t in list(turns)[-2:]) and last_intent not in ALWAYS_LET_REPEAT:
+            return said("same_again", "confused")
+        # Changing the subject: the sad mood doesn't follow you there
+        moved = CHANGE_SUBJECT.match(text)
+        if moved or HAPPY_TOPIC.search(text):
+            for key in ("mood_bad", "conflict", "life_heavy", "hurt_event", "life_talk"):
+                mentions.pop(key, None)
+            if moved and moved.group(1).strip():
+                self.pending = pending
+                return self._decide(moved.group(1))
+            return said("happy_topic", "change_topic") if not moved else self._run_intent("change_topic", text, 1.0)
+        if not profile:
+            return None
+        # What she was told
+        parent = PARENT_WORD.search(text)
+        if parent:
+            mentions["last_parent"] = parent.group(1).lower()
+        joke = NAME_JOKE.search(text)
+        if joke:
+            return self._run_intent("name", f"my name is {joke.group(1)}", 1.0)
+        if REMEMBER_ME.match(text):
+            known = [k for k in profile.summary_parts() if not k.startswith("we talk")]
+            key = "remember_you_facts" if known else "remember_you_new"
+            return said(key, "about_me", name=self.user["name"], facts=join_list(known[:3]) if known else "")
+        asked = PERSON_ASK.search(text)
+        if asked:
+            who = asked.group(1).lower()
+            name = profile.data["people"].get(who)
+            return said("person_known" if name else "person_unknown", "about_me", who=who, person=name or "")
+        gone = FORGET_PERSON.match(text)
+        if gone:
+            who = gone.group(1).lower()
+            had = profile.data["people"].pop(who, None)
+            self.memory.save()
+            return said("person_forgotten" if had else "person_unknown", "about_me", who=who, person=had or "")
+        named = NAMED.search(typed)
+        if named and not looks_like_question(text) and named.group(2).lower() not in ("a", "the", "not"):
+            who, name = named.group(1).lower(), named.group(2).capitalize()
+            profile.data["people"][who] = name
+            self.memory.save()
+            return said("pet_named" if who in ("cat", "dog") else "person_named", "about_me", who=who, person=name)
+        if LIKES_ASK.match(text):
+            likes = profile.top("likes", 5)
+            return said("your_likes", "about_me", likes=join_list(likes)) if likes else said("your_likes_none", "about_me")
+        changed = CHANGED_MIND.match(text)
+        if changed:
+            thing = changed.group(1).strip().lower()
+            profile.data["likes"].pop(thing, None)
+            if self.user["facts"].get("hobby", "").lower() == thing:
+                self.user["facts"].pop("hobby")
+            self.memory.save()
+            return said("changed_mind", "about_me", thing=thing)
+        favorite = FAVORITE_ASK.search(text)
+        if favorite:
+            thing = favorite.group(1).lower()
+            value = self.user["facts"].get("favorite " + thing)
+            return said("your_favorite" if value else "your_favorite_none", "about_me", thing=thing, value=value or "")
+        if STUDY_ASK.match(text):
+            study = profile.data["about"].get("study")
+            return said("your_study" if study else "your_study_none", "about_me", study=study or "")
+        about = SAID_ABOUT.search(text)
+        if about:
+            stem = about.group(1).lower().rstrip("s")
+            found = next((t[0] for t in reversed(list(turns)) if stem in t[0].lower()), None)
+            return said("said_about" if found else "said_about_none", "conversation_recap", said=clean(found or "", 90),
+                        subject=about.group(1).lower())
+        before = BEFORE_TOPIC.search(text)
+        if before:
+            stem = before.group(1).lower().rstrip("s")
+            history = list(turns)
+            where = next((i for i, t in enumerate(history) if stem in t[0].lower()), None)
+            earlier = [t[0] for t in history[:where or 0] if t[1] not in ("repeat", "conversation_recap")]   # not "say that again"
+            if earlier:
+                return said("before_topic", "conversation_recap", said=clean(earlier[-1], 90), subject=before.group(1).lower())
+        # Parents and big decisions
+        wants = PARENT_WANTS.search(text)
+        if wants and (parent or mentions.get("last_parent")):
+            who = (parent.group(1) if parent else mentions["last_parent"]).lower()
+            mentions["parent_wants"] = (who, wants.group(1).lower())
+            mentions["life_talk"], mentions["life_heavy"] = ("parents_choice", self.turn), self.turn
+            return said("parent_wants", "life_talk", who=who, job=wants.group(1).lower())
+        if PARENT_WANTS_ASK.search(text) and mentions.get("parent_wants"):
+            who, job = mentions["parent_wants"]
+            return said("parent_wants_recall", "about_me", who=who, job=job)
+        who = mentions.get("last_parent")
+        current = mentions.get("life_talk")
+        if current and current[0] == "parents_choice" and self.turn - current[1] <= 8 and THINK_ASK.match(text):
+            mentions["life_talk"] = (current[0], self.turn)
+            return Reply(self.say_line("life_parents_choice_think"), "life_talk", 1.0, "understanding")
+        if THEY_SAID_WASTING.search(text):
+            mentions["life_heavy"] = self.turn
+            return said("they_said_wasting", "life_talk", who=who or "they")
+        if BACK_TO_PARENT.search(text):
+            mentions["life_heavy"] = self.turn
+            wanted = mentions.get("parent_wants")
+            return said("back_to_parent_job" if wanted else "back_to_parent", "life_talk", who=who or "them",
+                        job=wanted[1] if wanted else "")
+        if WASTING_LIFE.search(text):
+            mentions["life_heavy"] = self.turn
+            return said("not_wasting", "life_talk")
+        if TELL_PARENT.search(text):
+            mentions["life_heavy"] = self.turn
+            return said("tell_parent", "life_talk", who=parent.group(1).lower() if parent else who or "them")
+        if who:
+            if SAY_IT_HOW.match(text):
+                return said("say_it_how", "life_talk", who=who)
+            if PARENT_ANGRY.match(text):
+                return said("parent_forgive" if "forgive" in text.lower() else "parent_angry", "life_talk", who=who)
+            if PARENT_WILL_TRY.match(text):
+                return said("parent_will_try", "life_talk", who=who)
+        # About her and the chat itself
+        if HOW_UNDERSTAND.search(text):
+            return self._quick("how_understand", "how_i_work")
+        if NOT_UNDERSTOOD.search(text):
+            return self._quick("when_lost", "how_i_work")
+        if WATCH_MOVIES.search(text):
+            mentions["admitted"] = self.turn
+            return said("cant_watch", "robot_favorites")
+        if YOU_LIED.match(text):
+            return said("i_lied", "my_fault")
+        if SOUND_ROBOT.search(text):
+            return said("sound_robot", "teasing")
+        if YOU_FIRST.match(text):
+            return said("you_first", "what_about_you")
+        if self.last_quick and self.turn - self.last_quick[1] <= 2 and self.last_quick[0] + "_you" in self.lines \
+                and re.match(r"^\W*(?:ok(?:ay)? |but |so |and )*what do (?:you|u) think\W*$", text, re.IGNORECASE):
+            return said(self.last_quick[0] + "_you", "feelings_robot")
+        if THATS_DEEP_NOW.match(text):
+            return said("thats_deep_thanks", "acknowledge")
+        if CAN_HEAR_ME.match(text):
+            return self._run_intent("senses", "can you hear me", 1.0)
+        if NOT_ANSWERING.search(text):
+            return said("im_here", "my_fault")
+        if SAME_THING.search(text):
+            return said("say_it_then", "acknowledge")
+        if FIRST_NUMBER.search(text) and mentions.get("math_start"):
+            return said("math_first", "math", expression=mentions["math_start"])
+        if TEACHER_HERE.search(text) and not re.search(r"\bmy (?:teacher|professor|doctor)\b", text, re.IGNORECASE):
+            if re.search(r"\bteach|professor|lecturer|instructor\b", text, re.IGNORECASE):
+                profile.data["about"]["job"] = "teacher"
+                self.memory.save()
+            again = mentions.get("teacher_hello")
+            mentions["teacher_hello"] = True
+            return said("teacher_again" if again else "teacher_hello", "greeting", name=self.user["name"])
+        if re.match(r"^\W*(?:what(?:'?s| is) )?(?:the )?(?:sqrt|square root)(?: of)?\s*\d", text, re.IGNORECASE):
+            return self._run_intent("math", text, 1.0)
+        if SOMETHING_INTERESTING.search(text):
+            return self._run_intent("fun_fact", text, 1.0)
+        if JUST_WHATS_UP.match(text) and last_intent == "greeting":
+            return self._run_intent("how_are_you", "how are you", 1.0)
+        wrote = WHO_WROTE.match(text)
+        if wrote:
+            found = self._look_up(f"tell me about {wrote.group(1)}", "trivia", 1.0, False)
+            if found and found.source == "encyclopedia":
+                return found
+        return None
+
     def _quick_moves(self, text, pending):
         """Messages about the conversation itself, checked before her pending question
         (each one comes from a real chat where she got it wrong):
@@ -1102,6 +1301,8 @@ class Brain:
         if PASSWORD.search(text):
             return Reply(self.say_line("no_passwords"), "privacy", 1.0, "understanding")
         others = OTHERS_INFO.search(self.typed or text)     # (as typed: the spelling fixer made "dotts" -> "dots")
+        if others and others.group(1).lower() in ("hi", "her", "their", "thei"):     # "what's his number": no name to use
+            return Reply(self.say_line("no_personal_info_them"), "privacy", 1.0, "understanding")
         if others and others.group(1).lower() not in ("my", "your"):
             return Reply(self.say_line("no_personal_info", other=others.group(1).title()), "privacy", 1.0, "understanding")
         if HOW_OLD_AM_I.search(text):
@@ -2614,6 +2815,8 @@ class Brain:
         match = MOOD_PATTERN.search(text)
         default = "good" if tag == "mood_good" else "down"
         mood = match.group(1).lower() if match else default
+        if mood in ("still", "just", "also", "not", "always", "here", "back", "so", "really"):
+            mood = default                         # "im still sad" is not a mood called "still"
         self.user["last_mood"] = mood
         self.user["last_mood_type"] = "good" if tag == "mood_good" else "bad"
         self.memory.save()
@@ -2704,6 +2907,8 @@ class Brain:
         if solved is None:
             return self.say_line("math_fail")
         expression, result = solved
+        if not (self.context.turns and self.context.turns[-1][1] == "math"):
+            self.context.mentions["math_start"] = expression     # "what was the first number?"
         self.context.mentions["math_result"] = result      # "and divided by 5" goes on from here
         return self._pick("intent:math", self.intents[tag]["replies"], expression=expression, result=result)
 

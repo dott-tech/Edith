@@ -53,6 +53,7 @@ def words_to_numbers(text):
 # Phrases -> symbols. Order matters: longer phrases first.
 MATH_WORDS = [
     (r"square root of\s*(\d+(?:\.\d+)?)", r"sqrt(\1)"),
+    (r"\bsqrt(?: of)?\s+(\d+(?:\.\d+)?)", r"sqrt(\1)"),
     (r"half of\s*(\d+(?:\.\d+)?)", r"(\1/2)"),
     (r"double\s*(\d+(?:\.\d+)?)", r"(\1*2)"),
     (r"(\d+(?:\.\d+)?)\s*(?:percent|%)\s*of\s*(\d+(?:\.\d+)?)", r"(\1/100*\2)"),

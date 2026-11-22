@@ -62,8 +62,12 @@ def save_ico(image, path):
     path.write_bytes(header + entry + data)
 
 
-def make_shortcut(log=True):
-    if log:
+def make_shortcut(log=True, event=False, class_test=False):
+    if class_test:                                                             # keeps chats, to fix her after
+        python, args = Path(sys.executable).with_name("pythonw.exe"), "--classtest"
+    elif event:                                                                # for strangers: no terminal
+        python, args = Path(sys.executable).with_name("pythonw.exe"), "--event"
+    elif log:
         python, args = Path(sys.executable).with_name("python.exe"), "--log"    # + a log terminal
     else:
         python, args = Path(sys.executable).with_name("pythonw.exe"), ""        # same Python, no terminal
@@ -71,7 +75,8 @@ def make_shortcut(log=True):
         raise SystemExit(f"{python.name} not found next to {sys.executable}")
     desktop = subprocess.run(["powershell", "-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"],
                              capture_output=True, text=True).stdout.strip()
-    link = Path(desktop) / f"{config.ROBOT_NAME}.lnk"
+    label = " Class Test" if class_test else " Event" if event else ""
+    link = Path(desktop) / f"{config.ROBOT_NAME}{label}.lnk"
     script = (f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut('{link}');"
               f"$s.TargetPath = '{python}';"
               f"$s.Arguments = '\"{config.BASE_DIR / 'main.py'}\" {args}';"
@@ -87,4 +92,6 @@ if __name__ == "__main__":
     save_ico(draw_icon(), ICON)
     print(f"icon: {ICON}")
     print(f"shortcut: {make_shortcut(log='--no-log' not in sys.argv)}")
+    print(f"event shortcut: {make_shortcut(event=True)}")
+    print(f"class test shortcut: {make_shortcut(class_test=True)}")
     print("Double-click it to start her. Right-click it -> 'Pin to taskbar' / 'Pin to Start' works too.")

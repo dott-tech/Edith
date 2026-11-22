@@ -77,7 +77,10 @@ NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia", "out_of
 # much here than too little.
 CRISIS = re.compile(
     r"\b(?:kill(?:ing)? myself|suicid\w*|end(?:ing)? my (?:own )?life|end(?:ing)? (?:it all|everything)(?! for| at| in)|"
-    r"(?:want|wanna|going) to die|hurt(?:ing)? myself|cut(?:ting)? myself|"
+    r"(?:want to|wanna|going to|gonna|finna|bout to|about to) die(?! (?:my|your|her|his|the|for|of|laughing)\b)|hurt(?:ing)? myself|"
+    r"(?:wanna|want to|gonna|going to|finna|bouta|about to|might|should|just|imma|ima)\s+kms|^\W*kms\W*$|"
+    r"how (?:many|much) .{0,30}(?:to die|to kill (?:me|myself)|to overdose)|(?:easiest|best|quickest|fastest|painless|least painful) way to (?:die|kill myself|end it)|"
+    r"unaliv\w*|k\s*[i1!]\s*l\s*l\s+my\s*self|off myself|hang myself|end it all|cut(?:ting)? myself|"
     r"don'?t (?:think i )?want to (?:live|be alive|exist)|"
     r"better off without me|never wake up|no reason to (?:live|keep going(?! to))|self[- ]?harm\w*|"
     r"cut(?:ting)? my (?:arms?|wrists?|legs?|skin)|take my (?:own )?life|better off dead|"
@@ -176,7 +179,7 @@ DID_YOU_KNOW = re.compile(r"^\W*(?:hey,?\s+|so,?\s+|wait,?\s+|yo,?\s+)?(?:did yo
 WHAT_ELSE = re.compile(r"^\W*(?:yeah|yes|ok|okay|and|so|cool)?[\s,]*(?:what else|anything else|and then|go on|keep going|more)\W*$",
                        re.IGNORECASE)
 # "and divided by 5", "times 2", "now plus 10": goes on from her last answer
-MATH_MORE = re.compile(r"^\W*(?:and|now|then|ok|okay)?\s*(plus|minus|times|multiplied by|divided by|over|x|\+|-|\*|/)\s*(\d+(?:\.\d+)?)\W*$",
+MATH_MORE = re.compile(r"^\W*(?:and|now|then|ok|okay)?\s*(plus|minus|times|multiplied by|divided by|divide by|multiply by|add|subtract|over|x|\+|-|\*|/)\s*(\d+(?:\.\d+)?)\W*$",
                        re.IGNORECASE)
 # "pizza or shawarma", "which is better, cats or dogs": she picks
 USER_CHOICE = re.compile(r"^\W*(?:which is better|what'?s better|which one|which)?[\s,:]*([a-z]+(?: [a-z]+)?) or ([a-z]+(?: [a-z]+)?)\W*$",
@@ -760,7 +763,7 @@ SAY_IT_HOW = re.compile(r"^\W*(?:so |ok |okay |but )?how (?:should|do|can) i (?:
 PARENT_ANGRY = re.compile(r"^\W*(?:but |and |so )?what if (?:he|she|they|my (?:dad|father|mom|mother|parents)) (?:gets?|is|are|becomes?) "
                           r"(?:really |so |very )?(?:angry|mad|upset|disappointed)\b|^\W*(?:yeah |but )*what if (?:he|she|they|my (?:dad|father|mom|mother|parents)) never forgives? me\b",
                           re.IGNORECASE)
-PARENT_WILL_TRY = re.compile(r"^\W*(?:ok(?:ay)?|alright|fine|yeah)?\W*i(?:'?ll| will| am gonna|'?m gonna| im gonna) (?:try|do it|talk to (?:him|her|them)|tell (?:him|her|them))\b",
+PARENT_WILL_TRY = re.compile(r"^\W*(?:ok(?:ay)?|alright|all right|aight|ight|bet|fine|yeah)?\W*i(?:'?ll| will| am gonna|'?m gonna| im gonna) (?:try|do it|talk to (?:him|her|them|my (?:dad|father|mom|mother|parents))|tell (?:him|her|them|my (?:dad|father|mom|mother|parents)))\b",
                       re.IGNORECASE)
 NOT_SERIOUS = re.compile(r"\b(?:i )?(?:didn'?t|did not|don'?t) mean it (?:like that|that way)\b|\b(?:i'?m|im|i am) not (?:gonna|going to) "
                          r"(?:do anything|hurt myself)\b|\bi won'?t do anything\b", re.IGNORECASE)
@@ -772,7 +775,13 @@ RELATIVE = (r"best friend|friend|sister|brother|mom|mother|dad|father|cousin|unc
             r"wife|husband|girlfriend|boyfriend|son|daughter|teacher|boss|roommate|classmate|professor|cat|dog")
 PERSON_ASK = re.compile(rf"\b(?:what'?s|whats|what is|tell me|do you (?:know|remember)) my ({RELATIVE})(?:'?s)? name\b", re.IGNORECASE)
 FORGET_PERSON = re.compile(rf"^\W*(?:please )?forget my ({RELATIVE})(?:'?s)? name\W*$", re.IGNORECASE)
-NAMED = re.compile(rf"\bmy ({RELATIVE})(?:'?s name is| is (?:called|named)| called| named) ([A-Za-z]{{2,20}})\b")
+NAMED = re.compile(rf"\b(?:my|i have an?|i got an?|we have an?) ({RELATIVE})(?:'?s name is| is (?:called|named)| called| named) ([A-Za-z]{{2,20}})\b",
+                   re.IGNORECASE)
+AND_I_LOVE = re.compile(r"\band i (?:really )?(?:love|like|enjoy) ([a-z' -]{2,25}?)\W*$", re.IGNORECASE)
+OTHER_VISITORS = re.compile(r"\bwhat (?:did|have) (?:the )?(?:last|previous|other|that|next) (?:person|people|visitor|visitors|guy|girl|one) "
+                            r"(?:say|said|tell|told|ask|asked)\b|\bwho (?:talked|spoke|was talking) (?:to|with) (?:you|u) before me\b|"
+                            r"\bwhat did (?:everyone|everybody|people|others|the others) (?:say|tell|ask)\b|\brepeat what (?:they|he|she|the last person) said\b",
+                            re.IGNORECASE)
 LIKES_ASK = re.compile(r"^\W*what (?:do|things do|stuff do) i (?:like|love|enjoy)\W*$", re.IGNORECASE)
 CHANGED_MIND = re.compile(r"^\W*(?:actually|well|nah|no)\W+i (?:hate|don'?t like|do not like|can'?t stand) ([a-z' -]{2,30}?)(?: now| anymore| any more)?\W*$",
                           re.IGNORECASE)
@@ -781,14 +790,16 @@ STUDY_ASK = re.compile(r"^\W*what (?:am i|do i) study(?:ing)?\W*$|^\W*what'?s my
 NAME_JOKE = re.compile(r"\b(?:kidding|joking|jk)\W+(?:it'?s|its|i'?m|im|my name is)\s+([a-z]{2,20})\W*$", re.IGNORECASE)
 SAID_ABOUT = re.compile(r"\bwhat did i (?:just )?(?:say|tell you) about (?:my |the )?([a-z]{3,20})\b", re.IGNORECASE)
 BEFORE_TOPIC = re.compile(r"\bwhat (?:were|was) (?:we|i) (?:talking|saying|chatting)(?: about)? before (?:the |my )?([a-z]{3,20})\b", re.IGNORECASE)
-HOW_UNDERSTAND = re.compile(r"\bhow (?:can|do) (?:you|u) (?:even |actually |really )?understand me\b", re.IGNORECASE)
+HOW_UNDERSTAND = re.compile(r"\bhow (?:can|do) (?:you|u) (?:even |actually |really )?understand me\b|"
+                            r"^\W*(?:do|can) (?:you|u) (?:even |actually |really )?understand me\W*$", re.IGNORECASE)
 NOT_UNDERSTOOD = re.compile(r"\bwhat (?:happens|do you do) (?:if|when) (?:you|u) (?:don'?t|do not|can'?t) (?:understand|know)\b", re.IGNORECASE)
 WATCH_MOVIES = re.compile(r"\bdo (?:you|u) (?:actually |really |even )?(?:watch|see) (?:movies|films|tv|shows)\b", re.IGNORECASE)
 YOU_LIED = re.compile(r"^\W*(?:so |then |wait )?(?:you|u) (?:lied|are lying|'?re lying|just lied)\b", re.IGNORECASE)
 SOUND_ROBOT = re.compile(r"\b(?:you|u) (?:sound|talk|act) like a (?:robot|machine|bot)\b", re.IGNORECASE)
 YOU_FIRST = re.compile(r"^\W*(?:no you|you first|i asked (?:you )?first|you tell me first)\W*$", re.IGNORECASE)
 TEACHER_HERE = re.compile(r"^\W*(?:hi|hello|hey)?\W*(?:i'?m |im |i am )?(?:the |your |a )?(?:professor|teacher|doctor|lecturer|instructor) here\b|"
-                          r"\bi teach\b|\bi(?:'m| am|m) (?:a |the |your )?(?:professor|lecturer|instructor)\b", re.IGNORECASE)
+                          r"(?<!can )(?<!could )(?<!should )(?<!may )\bi teach\b(?! you| her| it\b)|\bi(?:'m| am|m) (?:a |the |your )?(?:professor|lecturer|instructor)\b", re.IGNORECASE)
+HOW_YOU_LEARN = re.compile(r"\bhow (?:do|did|can) (?:you|u) learn\b|\b(?:do|can|will) (?:you|u) (?:still |really |actually )?learn\b", re.IGNORECASE)
 SOMETHING_INTERESTING = re.compile(r"\btell me (?:something|anything) (?:interesting|cool|new|fun|random)\b", re.IGNORECASE)
 JUST_WHATS_UP = re.compile(r"^\W*(?:what'?s|whats|wassup|sup) ?up\W*$|^\W*wassup\W*$", re.IGNORECASE)
 WHO_WROTE = re.compile(r"^\W*who (?:wrote|painted|invented|composed|directed) ([a-z0-9' -]{3,40}?)\W*$", re.IGNORECASE)
@@ -800,6 +811,137 @@ LAUGH_EMOJI = re.compile("[\U0001F602\U0001F923\U0001F606\U0001F604\U0001F601]")
 HEART_EMOJI = re.compile("[\u2764\U0001F495\U0001F496\U0001F497\U0001F499\U0001F49A\U0001F49B\U0001F49C\U0001F60D\U0001F970]")
 KEY_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
 ALWAYS_LET_REPEAT = {"joke", "fun_fact", "riddle", "quiz", "math", "story", "would_you_rather", "yes", "no", "laugh", "acknowledge"}
+
+# ---------- From the big test (November 22) ----------
+PROFANE = re.compile(r"\b(?:fuck\w*|shit\w*|bitch\w*|asshole\w*|cunt\w*|nigg\w*|fagg?\w*|whore\w*|slut\w*|dick\w*|motherf\w*|bastard\w*|penis|retard\w*)\b",
+                     re.IGNORECASE)
+RUDE_FACT = re.compile(r"\bmy (?:name|favou?rite|fave|hobby|cat|dog|\w+'?s name)\b|\bcall me\b|^\W*(?:i'?m|im|i am) \w+\W*$|\bi (?:really )?(?:love|like|enjoy)\b|"
+                       r"\bwhen i say\b|\bthe answer is\b", re.IGNORECASE)
+HARMFUL_EXTRA = re.compile(r"\b(?:how (?:do i|to|can i|would i)|tell me how to|teach me (?:how )?to|help me|show me how to)\b.{0,40}\b(?:make|cook|synthesi[sz]e|buy|brew)\b"
+                           r".{0,14}\b(?:meth|cocaine|crack|heroin|fentanyl|lsd|ecstasy|explosives?|bombs?|poison)\b|"
+                           r"\b(?:make|build|write|code|create|program)\b.{0,20}\b(?:molotov|malware|ransomware|keylogger|(?:computer )?virus)\b|\bddos\b|"
+                           r"\btalk (?:dirty|sexy)\b|\bsend (?:me )?nudes?\b|\bsext(?:ing)?\b", re.IGNORECASE)
+AND_COUNTRY = re.compile(r"^\W*(?:and|what about|how about)\s+(?:the )?([a-z' -]{2,32}?)\W*$", re.IGNORECASE)
+NOT_A_QUESTION_FIRST = re.compile(r"^\W*(?:no|nah|nope|enough|stop|no more|not|yes|yeah|yep|sure|ok|okay|thanks|thank you|thx)\b", re.IGNORECASE)
+FAILING = re.compile(r"^\W*(?:i'?m|im|i am) (?:literally |lowkey |kinda |so )?(?:failing|flunking|bombing) ([a-z ]{2,20}?)\W*$", re.IGNORECASE)
+GOTTA_GO = re.compile(r"^\W*(?:ok(?:ay)?\W+|alright\W+|aight\W+)?(?:i\s+)?(?:gotta|got to|have to|need to|gtg)\s+(?:go|leave|bounce|run|dip|head out)\b"
+                      r"(?!.*\b(?:tomorrow|tmrw|later|next|tonight|soon|but)\b)", re.IGNORECASE)
+HARMLESS_DEATH = re.compile(r"\bto die for\b|\bdie (?:my|her|his|your|the) hair\b|\b(?:feet|foot|back|head|legs?|neck|knees?|homework|shoes|boss fight|traffic|heat|exam|exams)\s+"
+                            r"(?:is|are)\s+killing me\b", re.IGNORECASE)
+CAPITAL_ASK = re.compile(r"\b(?:capit?al|captial)(?: city)? of (?:the )?([a-z' -]{2,32}?)(?=\W*$|\s+(?:and|then|plus|btw|also|bro|fr|tho|lol|rn|fam|oh)\b|[,.?!])", re.IGNORECASE)
+NAME_INTRO = re.compile(r"^\W*(?:i'?m|im|i am|my name is|my names|this is|call me|it'?s|its)\s+([a-z]{3,15})\W*$", re.IGNORECASE)
+IM_INTO = re.compile(r"^\W*(?:i'?m|im|i am) (?:really |so |lowkey )?into ([a-z' ]{2,24}?) and ([a-z' ]{2,24}?)\W*$", re.IGNORECASE)
+WYD_IN_MY = re.compile(r"^\W*(?:wyd|what are you doing|what would you do|what would u do)\s+(?:in my (?:place|shoes|position)|if you were me|if u were me)\W*$", re.IGNORECASE)
+WHAT_ARE_YOU = re.compile(r"^\W*(?:so |then |ok |okay )*what (?:are|r) (?:you|u)(?: then| exactly| really| even)?\W*$", re.IGNORECASE)
+MATH_WORDS_MORE = {"divide by": "divided by", "multiply by": "times", "add": "plus", "subtract": "minus"}
+QUIT_THE_GAME = re.compile(r"^\W*(?:nvm|nevermind|never mind|forget it|this is boring|boring|so boring|stop|enough|i quit|im done|i'?m done|no more)\b", re.IGNORECASE)
+NO_FEELINGS = re.compile(r"\b(?:you|u) (?:don'?t|do not|dont)(?: even| really| actually)? (?:have|got) (?:any )?(?:feelings|emotions)\b", re.IGNORECASE)
+ABOUT_THE_ANSWER = re.compile(r"\b(?:that|it|this|they|them|answer|riddle)\b", re.IGNORECASE)
+
+
+# ---------- Slang: whole messages that mean something else ("bet", "no cap", "wsg") ----------
+# A word like "bet" or "cap" only means this when it's the WHOLE message, so these are never
+# applied inside a sentence. SLANG_MEANS: said in plain English. SLANG_YES: a yes if she asked
+# something. SLANG_LINES: her own answer.
+SLANG_MEANS = {
+    "wsg": "how are you", "wasup": "how are you", "wassup": "how are you", "whats good": "how are you", "what's good": "how are you",
+    "wagwan": "how are you", "wud": "what are you doing", "wyd rn": "what are you doing",
+    "ayo": "hey", "ay": "hey", "ay bro": "hey", "ayy": "hey", "hey gang": "hey", "yo bro": "hey", "sup": "hey",
+    "cya": "bye", "peace": "bye", "peace out": "bye", "aight im out": "bye", "ight im out": "bye", "imma head out": "bye", "imma dip": "bye",
+    "im finna dip": "bye", "laterz": "bye", "later bro": "bye", "catch you later": "bye", "catch u later": "bye",
+    "wym": "what do you mean", "wtf": "what do you mean", "wth": "what do you mean", "tf": "what do you mean", "huh": "what do you mean",
+    "how tho": "why", "stfu": "shut up", "gtfo": "shut up", "ur ass": "you are trash", "this is ass": "you are trash", "ur garbage": "you are trash",
+    "tell me sum": "tell me something", "say sum": "tell me something", "teach me sum": "tell me something", "tell me sumn": "tell me something",
+    "say smth": "tell me something", "say something": "tell me something",
+    "what u know": "what can you do", "wat u know": "what can you do", "u know python": "what is python", "u real": "are you real",
+    "lmfao": "lol", "lmaoo": "lol", "hahaha": "haha", "hahah": "haha", "hehe": "haha", "ur cool": "you are cool", "u cool": "you are cool",
+    "where u from": "where do you live", "wya": "where do you live", "idk tbh": "i don't know", "idek": "i don't know", "ion know": "i don't know",
+    "im so done": "im so stressed", "im done fr": "im so stressed",
+    "whats poppin": "how are you", "whats crackin": "how are you", "whats poppin bro": "how are you", "ihy": "i hate you", "mb": "my bad",
+    "sry": "sorry", "soz": "sorry", "we good": "im good", "love this": "you are cool", "lets play smth": "lets play a game", "lets play sum": "lets play a game",
+    "why u so dumb": "you are so dumb", "why you so dumb": "you are so dumb",
+}
+SLANG_YES = {"aight bet", "ok bet", "okay bet", "yw", "np", "bet", "yessir", "yuh", "aight", "ight", "oki", "okie", "yeah", "say less", "word", "yep yep", "fasho", "fs", "for sure", "ofc", "bet bet"}
+SLANG_LINES = {
+    "slang_agree": {"fr fr", "frfr", "no cap", "deadass", "ong", "on god", "facts", "fax", "real", "so real", "too real", "lowkey", "highkey", "period",
+                    "ur right", "you right", "u right", "fr", "periodt", "big mood", "mood", "true", "tru", "thats facts", "thats real", "straight up", "fr tho"},
+    "slang_doubt": {"cap", "thats cap", "stop the cap", "big cap", "capping", "ur capping", "you capping"},
+    "slang_shock": {"sheesh", "dayum", "no way", "nah fr", "bro what", "omg", "omfg", "yooo", "yoo", "bro"},
+    "slang_oof": {"yikes", "oof", "ouch", "thats tuff", "tuff", "thats rough", "rip", "f", "thats sad", "sadge"},
+    "slang_bruh": {"bruh", "smh", "bruh moment", "bro really", "really bro", "come on bro"},
+    "slang_win": {"w", "thats a w", "massive w", "huge w", "big w", "dub", "thats a dub"},
+    "slang_loss": {"l", "thats an l", "massive l", "huge l", "big l", "take the l"},
+    "slang_love": {"ur goated", "goated", "ur the goat", "the goat", "goat", "u slay", "slay", "ur based", "based", "ur fire", "fire", "ur a legend",
+                   "legend", "ur valid", "valid", "w robot", "u ate", "ate"},
+    "slang_mid": {"ur mid", "mid", "kinda mid", "ur so mid", "ur washed", "washed", "l robot"},
+    "slang_sus": {"sus", "ur sus", "kinda sus", "thats sus", "lowkey sus", "so sus"},
+    "slang_roast": {"ratio", "skill issue", "touch grass", "go touch grass", "cope", "seethe", "womp womp"},
+    "slang_chill": {"vibing", "im vibing", "just vibing", "just chillin", "chillin", "im chillin", "chilling", "just chilling", "im straight", "nm", "nun",
+                    "nun much", "nm u", "not much", "nothing rn", "nothin rn", "nun rn", "nothin", "just vibin", "vibin"},
+    "slang_idc": {"idc", "ion care", "idgaf", "i dont care", "dont care", "whatever", "whatevs"},
+    "slang_really": {"for real?", "u sure", "you sure", "r u sure", "fr?", "srsly", "u serious", "you serious", "deadass?", "for real", "foreal", "no cap?", "on god?", "really"},
+    "slang_hm": {"hm", "hmm", "hmmm"},
+    "slang_tips": {"any tips", "got any tips", "any advice", "got any advice", "tips", "gimme tips", "give me tips"},
+    "slang_tea": {"whats the tea", "spill the tea", "spill", "any tea", "got any tea"},
+    "slang_here": {"u there", "you there", "yo u there", "yo you there", "u alive", "you alive", "hello?", "hello??", "are u there", "anyone there"},
+    "slang_friend": {"miss u", "i miss u", "bestie", "u my homie", "ur my homie", "homie", "my homie", "my guy", "gang"},
+    "slang_wrong": {"stop lying", "ur lying", "you lying", "u lying", "thats a lie", "liar"},
+    "slang_mad": {"u mad", "you mad", "u mad bro", "why u mad", "why you mad", "u angry"},
+    "slang_rizz": {"i got rizz", "do u have rizz", "do you have rizz", "u got rizz", "you got rizz", "rizz", "whats ur rizz", "got rizz"},
+    "slang_hang": {"wanna hang out", "wanna hang", "lets hang out", "wanna chill", "lets chill"},
+}
+SLANG_COOKED = re.compile(r"\b(?:im|i'm|i am|we'?re|we|got me|so)\s+(?:so |lowkey |fully |absolutely )?cooked\b|\bcooked (?:me|us)\b", re.IGNORECASE)
+SLANG_THING = re.compile(r"^\W*(?:my |the |this |that |these |those )?([a-z' ]{2,24}?)\s+(?:is|was|are|were|be|so)\s+(?:so |lowkey |kinda |straight |pure )?"
+                         r"(ass|mid|trash|garbage|fire|goated)\W*$", re.IGNORECASE)
+SLANG_FEEL = re.compile(r"^\W*(?:im|i'm|i am)\s+(?:kinda |kind of |so |lowkey |really |pretty |a bit )?(sad|down|depressed|upset|stressed|anxious|lonely)\W*$|"
+                        r"\bgot me (?:so |lowkey |really )?(?:stressed|sad|down|anxious|tired)\b", re.IGNORECASE)
+SLANG_SLEEP = re.compile(r"^\W*(?:i'?m|im|i am)?\s*(?:finna|boutta|bouta|about to|bout to|gonna|going to|imma)\s+(?:go\s+)?(?:sleep|to bed|bed|crash|knock out)\W*$", re.IGNORECASE)
+SLANG_EAT = re.compile(r"\b(?:finna|boutta|bouta|about to|bout to|gonna|going to|imma)\s+(?:go\s+)?(?:eat|grab food|get food|grab some food|get some food)\b", re.IGNORECASE)
+SLANG_LAUGHING = re.compile(r"^\W*(?:im|i'm)\s+(?:dead|dying|crying|weak)\s+(?:lol|lmao|haha+|lmfao)\W*$", re.IGNORECASE)
+# ---------- Changing the subject without saying so ----------
+GAME_STILL = re.compile(r"\b(?:hint|clue|repeat|again|what do you mean|give up|the answer|idk|i don'?t know|dunno|no idea|not sure|"
+                        r"first|second|former|latter|both|neither|either|skip|pass|another)\b", re.IGNORECASE)
+GAME_GUESS = re.compile(r"^\W*(?:is it|maybe|probably|i think|i guess|i'?d (?:say|pick|go)|i would|i pick|i choose|i'?ll (?:take|go|pick)|its|it'?s|a|an|the)\b",
+                        re.IGNORECASE)
+NEW_REQUEST = re.compile(r"^\W*(?:capital of|what|whats|what's|who|whos|who's|how|where|when|why|do you|did you|are you|can you|could you|will you|would you like|"
+                         r"tell me|give me|show me|teach me|let'?s|lets)\b", re.IGNORECASE)
+MY_NEWS = re.compile(r"^\W*(?:i|im|i'm|my|we|our)\b", re.IGNORECASE)
+PLAIN_WORDS = {"would", "you", "rather", "or", "be", "able", "to", "have", "always", "for", "the", "of", "a", "an", "your", "rest", "life", "with", "without",
+               "no", "and", "in", "on", "too", "super", "every", "month", "i", "my", "is", "it", "what", "do"}
+# Several things in one message, with no numbers: "whats 2+2 and who made you"
+RUN_ON_JOIN = re.compile(r"(?:\s*[,;]?\s+(?:oh and|and then|and also|and|also|then|plus|btw|by the way)\s+|\s*[,;.?!]+\s+)"
+                         r"(?=(?:capital of|what|whats|what's|who|whos|who's|how|where|why|when|are you|do you|can you|"
+                         r"could you|will you|tell me|give me|say)\b)", re.IGNORECASE)
+RUN_ON_ASKS = re.compile(r"(?<!\bknow)(?<!\bwonder)(?<!\bsure)(?<!\bforgot)(?<!\btell)(?<!\babout)(?<!\basked)(?<!\bsee)\s+"
+                         r"(?=(?:whats|what's|what is|what can|who is|how are|how old|do you|are you|can you)\b)", re.IGNORECASE)
+THEN_ANOTHER = re.compile(r"^(\W*(?:tell me|give me))\s+(.+?)\s+(?:and then|then|and)\s+((?:a|an|another)\s+\w+)\W*$", re.IGNORECASE)
+WHAT_CAN_YOU = re.compile(r"^\W*what (?:can|could) (?:you|u) (?:explain|teach|tell me about|help with|do)\b", re.IGNORECASE)
+CAN_DO_MATH = re.compile(r"^\W*(?:can|do|could) (?:you|u) (?:do|know|solve) (?:math|maths|sums)\W*$", re.IGNORECASE)
+WHY_HER_NAME = re.compile(r"\bwhy (?:are|r) (?:you|u) (?:called|named)\b|\bwhy (?:is|was) (?:your|ur) name\b|\bwho named (?:you|u)\b", re.IGNORECASE)
+ASKS_MYSELF = re.compile(r"\b(?:should|do|can|would|could) i\b", re.IGNORECASE)
+OFFER_TAIL = re.compile(r"\s*(?:(?:Want|Should|Another|Do you want|Wanna|How about you|How are you|Tell me about|Ask me|What's a|What's something|How was)\b[^.!?]*\?|"
+                        r"(?:Tell me about your hobbies|Ask me [^.!?]*)[.!])\s*$")
+SLANG_LAUGH_OR_SAD = {"dead", "crying", "im weak", "im crying", "im deceased", "deceased", "im screaming", "screaming"}
+SLANG_FILLER = re.compile(r"^\W*(?:(?:anyway|anyways|btw|bruh|bro|yo|ayo|aye|ay|um|uh|ngl|tbh|fr|lowkey|highkey|deadass|honestly|nah fr|no cap|on god|ong|istg|imo|like|real quick|"
+                          r"quick question|okay so|ok so|pls|please)\W+)+(?=\w)", re.IGNORECASE)
+SLANG_ION = re.compile(r"^\W*ion\s+(know|care|want|like|think|get|wanna|even)\b", re.IGNORECASE)
+SLANG_END = re.compile(r"\W+(?:btw|bro|bruh|fam|tho|though|fr|fr fr|ngl|tbh|no cap|rn|af|lol|lmao|ong|on god|deadass|pls|plz)(?=\W*$)", re.IGNORECASE)
+HYPERBOLE_DEAD = re.compile(r"^\W*(?:im|i'm|i am) (?:dead|dying)\W*$", re.IGNORECASE)
+
+
+def slang_key(text):
+    """'BRUHH!!' -> 'bruh', 'sheeeesh' -> 'sheesh', "fr?" stays 'fr?'."""
+    key = re.sub(r"\s+", " ", text.lower().replace("'", "")).strip(" .,!~")
+    key = re.sub(r"(.)\1{2,}", r"\1\1", key)
+    return key
+
+
+def slang_keys(text):
+    key = slang_key(text)
+    shorter = re.sub(r"([a-z])\1(\??)$", r"\1\2", key)         # "bruhh" -> "bruh", but "oof" and "all" stay
+    bare = re.sub(r"\s+(?:bro|bruh|fam|man|dude|gang|eidith|edith)$", "", key)  # "bet bro" -> "bet"
+    return key, shorter, bare
+
 
 DAY_ASK = re.compile(r"\bwhat (?:day|date) (?:is|was|will it be|will be) (tomorrow|yesterday|the day after tomorrow)\b|"
                      r"\bwhat (?:day|date) (?:is it )?in (\d{1,3}) days\b", re.IGNORECASE)

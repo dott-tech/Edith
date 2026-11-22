@@ -35,6 +35,7 @@ import time
 import config
 from brain import Brain, looks_like_question
 from camera import Camera
+from class_log import ClassLog
 from ears import Ears
 from face import Face, expression_for
 from memory import Memory
@@ -49,6 +50,7 @@ sounds = Sounds.__new__(Sounds)    # created in run(); until then a silent one
 sounds.ready = False
 face = Face()  # started in run(); does nothing if there's no screen
 camera = Camera()   # started in run(); does nothing without a camera
+notebook = ClassLog()   # class test only: keeps the chats, to fix her afterwards
 feeling = lambda text: "neutral"   # brain.composer.feeling, for the face's expression
 brain_lines = None   # brain.say_line, for "I didn't catch that"
 _ear_errors = 0
@@ -57,8 +59,15 @@ _recognized = False  # did she recognize this person's face? (phase 6)
 _handoff = None      # what a NEW person said when they woke her from someone else's nap
 
 
+SHUTDOWN = "\0shutdown"   # event mode: only the presenter's secret key sends this
+PRESENTER = "\0presenter"  # event mode: Ctrl+Shift+P, "she checks if it's the presenter"
+RELEARN = "\0relearn"      # event mode: Ctrl+Shift+L, learn the presenter in this room's light
+_event_face = None         # event mode: the name of a face she just recognized
+
+
 def typed_in_window(text):
     """A message typed in her window's chat box: the same as typing in the terminal."""
+    text = text.replace("\0", "")
     print(text)
     _inbox.put(text)
 
@@ -70,7 +79,7 @@ def _read_keyboard():
     nobody has said anything for a while. With the inbox, the main loop
     can wait with a time limit. This works the same on Windows and on the Pi.
     """
-    if sys.stdin is None:          # started from the desktop shortcut: no terminal, the window is the chat
+    if sys.stdin is None or config.EVENT_MODE:   # shortcut or event: no terminal, the window is the chat
         return
     for line in sys.stdin:
         _inbox.put(line.strip())
@@ -114,12 +123,16 @@ def listen(timeout=None):
             # Short waits in a loop so Ctrl+C always works, on every OS
             text = _inbox.get(timeout=0.2)
         except queue.Empty:
+            if config.EVENT_MODE and deadline is not None and (face.typing or face.space_down):
+                deadline = time.monotonic() + timeout     # still typing or talking: not gone
             if deadline is not None and time.monotonic() > deadline:
                 print()
                 return None
             continue
         if text is None:
             raise EOFError   # input closed: shut down
+        if text in (PRESENTER, RELEARN):
+            continue                              # (only mean something on the "Come say hi!" screen)
         global _spoken
         _spoken = False
         if text == "" and ears.ready:
@@ -133,9 +146,38 @@ def listen(timeout=None):
         return text
 
 
+def hear_while_held():
+    """Event mode: she records only while Space is held, so the crowd isn't picked up."""
+    global _ear_errors, _spoken
+    if not face.space_down:                       # pressed while she was talking, and already let go
+        return None
+    try:
+        face.set_listening(True)
+        text, seconds = ears.listen_held(lambda: face.space_down)
+        _ear_errors = 0
+    except Exception as error:                    # mic unplugged in the middle of the event
+        _ear_errors += 1
+        print(f"\n[ears] microphone problem: {error}")
+        if _ear_errors >= 2:
+            ears.ready = False
+            face.can_talk = False                 # the screen now says "type"
+        return None
+    finally:
+        face.set_listening(False)
+    if text:
+        sounds.play("listen_off")
+        print(f"You (said): {text}")
+        _spoken = True
+        return text
+    say(brain_lines("hold_hint" if seconds < 0.8 else "didnt_hear"))
+    return None
+
+
 def hear(give_up_after=None, announce=True):
     """Push to talk: record until you're quiet (or press Enter), then speech -> text."""
     global _ear_errors, _spoken
+    if config.EVENT_MODE and face.ready:
+        return hear_while_held()
     if announce:
         print("(listening... talk now. Press Enter when you're done)", flush=True)
     try:
@@ -173,7 +215,156 @@ def hear(give_up_after=None, announce=True):
 
 
 def wants_to_quit(text):
+    if config.EVENT_MODE:                    # a visitor typing "quit" is just a message
+        return text == SHUTDOWN
     return text.lower() in config.QUIT_WORDS
+
+
+def wait_for_visitor():
+    """Event mode, between visitors: "Come say hi!" until someone holds Space or types.
+    Also watches the camera: a face that ARRIVES and that she knows gets greeted by name.
+    Returns what they said (so "hi im sara" needs no second question), "" for a face she
+    recognized, or None to shut down."""
+    face.set_attract(True)
+    there = camera.sees_face()               # whoever just left the chat must step away first
+    while True:
+        found = None
+        if not camera.sees_face():
+            there = False
+        elif not there and camera.sees_face(0.8):
+            there = True
+            found = event_face_check()
+        if found is None:
+            try:
+                text = _inbox.get(timeout=0.2)
+            except queue.Empty:
+                continue
+            if text == RELEARN:
+                say(brain_lines("event_relearn_start"))
+                say(brain_lines("event_relearn_done" if camera.relearn_presenter() else "event_relearn_failed"))
+                face.set_attract(True)
+                there = camera.sees_face()    # (you're still standing there: no greeting yet)
+                continue
+            if text == PRESENTER:
+                found = presenter_check()
+                if found is None:
+                    continue
+        else:
+            text = found
+        if text is None:
+            raise EOFError
+        if wants_to_quit(text):
+            face.set_attract(False)
+            return None
+        if found is not None:
+            face.set_attract(False)
+            return found
+        if text == "":
+            text = hear_while_held() if ears.ready else None
+            if not text:
+                continue
+        face.set_attract(False)
+        return text
+
+
+def clear_yes(answer):
+    """Consent for a face has to be a real yes: "yes", "sure", "ok do it", not "ok but no"."""
+    return bool(YES.search(answer)) and len(answer.split()) <= 6 and \
+        not re.search(r"\b(?:no|not|don'?t|dont|never|but|wait|later)\b", answer, re.IGNORECASE)
+
+
+def event_face_check():
+    """A face just arrived on the "Come say hi!" screen. Someone she knows? Returns "" (yes,
+    _event_face has the name), what they answered instead, or None (a stranger)."""
+    global _event_face, _recognized
+    camera.expire_guests()
+    name, distance = camera.recognize(1.0)
+    if not name:
+        return None
+    key = name.lower()
+    known = key == config.EVENT_PRESENTER or camera.is_guest(key)
+    notebook.face(("sure" if distance <= config.EVENT_FACE_SURE else "unsure" if distance <= config.EVENT_FACE_ASK else "too far")
+                  + (" (closest: a known face)" if known else ""), distance)
+    if key == config.EVENT_PRESENTER:
+        if distance > config.EVENT_FACE_SURE:     # never call a stranger her creator
+            return None
+        _event_face, _recognized = camera.display_name(key), "presenter"
+        return ""
+    if not camera.is_guest(key) or distance > config.EVENT_FACE_ASK:
+        return None
+    guest = camera.display_name(key)
+    if distance <= config.EVENT_FACE_SURE:
+        _event_face, _recognized = guest, "sure"
+        return ""
+    face.set_attract(False)                       # not sure: a question costs nothing
+    say(brain_lines("face_maybe", name=guest))
+    answer = listen(timeout=15)
+    if answer and clear_yes(answer):
+        _event_face, _recognized = guest, "confirmed"
+        return ""
+    if answer:
+        face.you_said(answer) if not wants_to_quit(answer) else None
+        return answer
+    face.set_attract(True)
+    return None
+
+
+def presenter_check():
+    """Ctrl+Shift+P: the presenter is in front of her and the crowd is watching. A real check
+    with the camera (a bit more forgiving, since you asked), never a fake one."""
+    global _event_face, _recognized
+    name, distance = camera.recognize(1.5)
+    limit = config.EVENT_FACE_ASK if camera.presenter_fresh else config.FACE_MATCH_DISTANCE    # (old photos drift)
+    if name and name.lower() == config.EVENT_PRESENTER and distance <= limit:
+        _event_face, _recognized = camera.display_name(name.lower()), "presenter"
+        return ""
+    say(brain_lines("event_presenter_miss"))
+    face.set_attract(True)
+    return None
+
+
+HEAVY_MOMENTS = ("grief", "crisis", "mood_bad", "conflict", "hurt_event", "life_heavy", "life_talk")
+
+
+def offer_guest_face(brain, name):
+    """"Can I remember your face for 10 minutes?" Only a clear yes saves anything.
+    Returns True (saved: time to walk away), or what they said instead, or None."""
+    say(brain.say_line("event_face_offer", minutes=config.EVENT_GUEST_MINUTES))
+    answer = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
+    if answer is None or wants_to_quit(answer):
+        return answer
+    face.you_said(answer)
+    if not YES.search(answer) and not NO.search(answer) and (looks_like_question(answer) or ABOUT_OFFER.search(answer)):
+        say(brain.say_line("event_face_explain", minutes=config.EVENT_GUEST_MINUTES))
+        answer = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
+        if answer is None or wants_to_quit(answer):
+            return answer
+        face.you_said(answer)
+    if clear_yes(answer):
+        say(brain.say_line("event_face_hold"))
+        if camera.enroll_guest(name):
+            notebook.keep_photos(config.FACES_DIR / name.lower())     # (class test only: they just said yes)
+            face.celebrate("hearts")
+            sounds.play("learned", wait=True)
+            say(brain.say_line("event_face_saved", name=name))
+            return True
+        say(brain.say_line("event_face_failed"))
+        return None
+    if NO.search(answer):
+        say(brain.say_line("event_face_declined"))
+        return None
+    return answer
+
+
+RUDE_NAME = re.compile(r"\b(?:fuck\w*|shit\w*|ass|asshole|bitch\w*|dick|cock|pussy|cunt|nigg\w*|fag\w*|whore|slut|bastard|"
+                       r"hitler|nazi|saddam|stalin|penis|vagina|sex|porn|retard\w*|idiot|stupid|dumb|poop)\b", re.IGNORECASE)
+
+
+def guest_name(name):
+    """At the event she says names out loud to a crowd: a prank name becomes "Friend"."""
+    if RUDE_NAME.search(name) or (config.EVENT_MODE and not re.fullmatch(r"[^\W\d_][^\W\d_' -]{1,19}", name)):
+        return "Friend"
+    return name
 
 
 WAKE = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in config.WAKE_WORDS) + r")\b", re.IGNORECASE)
@@ -186,6 +377,8 @@ def sleep_until_woken():
     speech with a wake word ("hey", "eidith"...), so background noise doesn't wake her.
     Returns what woke her ("" for a key or Enter), or None to quit.
     """
+    if config.EVENT_MODE:
+        return wait_for_visitor()
     print(f"({config.ROBOT_NAME} is asleep. Press any key in her window, Enter, or type to wake her.)")
     face.set_sleeping(True)
     sounds.play("sleep")
@@ -323,6 +516,8 @@ NO = re.compile(r"^\W*(?:no|nope|nah|no thanks|don'?t|never|not now|i'?d rather 
 def not_a_bare_name(brain, text):
     """'whats up', 'hello there', 'good morning': clearly something else, so not a name."""
     words = text.split()
+    if brain.is_slang(text):                 # "bruh", "wsg", "bet": nobody's name
+        return True
     if len(words) > 2:
         return False                         # longer messages need "my name is" anyway
     tag, confidence = brain.classify(text)
@@ -350,12 +545,17 @@ def identify_user(brain, first=None):
     face.clear_chat()                        # a new person starts with an empty chat panel
     question = None
     if first:
+        notebook.before_name(first)
         name = brain.extract_name(first)
         if name:
-            return (brain.memory.closest(name) if _spoken else name), None
+            return guest_name(brain.memory.closest(name) if _spoken else name), None
         if worth_answering(brain, first):
             question = first                 # "hey eidith whats 2+2": answered right after hello
-    known = recognize(brain)
+    global _event_face
+    if config.EVENT_MODE:                    # (a face she greeted on the "Come say hi!" screen)
+        known, _event_face = _event_face, None
+    else:
+        known = recognize(brain)
     if known:
         return known, question
     say(brain.say_line("ask_name"))
@@ -365,13 +565,17 @@ def identify_user(brain, first=None):
             text = sleep_until_woken()
             if text is None:
                 return None, None
-            say(brain.say_line("wake_up") + " " + brain.say_line("ask_name"))
+            if config.EVENT_MODE and _event_face:
+                known, _event_face = _event_face, None
+                return known, None
+            say(brain.say_line("ask_name") if config.EVENT_MODE else brain.say_line("wake_up") + " " + brain.say_line("ask_name"))
             if not still_to_answer(text) and not brain.extract_name(text):
                 continue
         if wants_to_quit(text):
             return None, None
         if not text:
             continue
+        notebook.before_name(text)
         face.you_said(text)
         # a bare word is a name only if it isn't something else she clearly understands:
         # "whats up" at hello was saved as a person called "Whats"
@@ -382,9 +586,11 @@ def identify_user(brain, first=None):
             name = brain.memory.closest(name) if _spoken else name
             if camera.knows(name) and camera.sees_face():
                 camera.learn_more(name)               # she didn't recognize them: learn the face better
-            return name, question
+            return guest_name(name), question
         if worth_answering(brain, text):
             question = text                  # answer it once we know who's asking
+        if config.EVENT_MODE:                # asked once: nobody at an event wants a form to fill in
+            return "Friend", question
         tag, confidence = brain.classify(text)
         if tag == "greeting" and confidence >= 0.7:
             say(brain.say_line("name_after_hi"))     # "whats up" -> "Hey! But who are you?"
@@ -401,10 +607,13 @@ def safe_respond(brain, text):
         import traceback
         from brain import Reply
         trace = traceback.format_exc()
-        print(f"\n[brain error, she kept going]\n{trace}")
+        print(f"\n[brain error, she kept going]\n{trace}")   # (only the code's error, see below)
         try:
-            with open(config.DATA_DIR / "errors.txt", "a", encoding="utf-8") as log:
-                log.write(f"--- {time.strftime('%Y-%m-%d %H:%M')} message: {text!r}\n{trace}\n")
+            where = config.EVENT_ERRORS_FILE if config.EVENT_MODE else config.DATA_DIR / "errors.txt"
+            said = "(a visitor's message, not saved)" if config.EVENT_MODE and not config.CLASS_TEST else repr(text)
+            where = config.CLASS_TEST_DIR / "errors.txt" if config.CLASS_TEST else where
+            with open(where, "a", encoding="utf-8") as log:
+                log.write(f"--- {time.strftime('%Y-%m-%d %H:%M')} message: {said}\n{trace}\n")
         except OSError:
             pass
         brain.pending = None
@@ -426,6 +635,12 @@ def chat_with(brain, name, question=None):
     "next" if someone else wants to talk, True when they left (then she sleeps)."""
     global _recognized, _handoff
     welcome = brain.start_session(name)
+    notebook.start(name)
+    if _recognized and config.EVENT_MODE:     # only their name: never what they talked about
+        key = "event_presenter" if _recognized == "presenter" else "event_face_back"
+        welcome = brain.say_line(key, name=name)
+        face.celebrate("sparks")
+        _recognized = False
     if _recognized:                   # she knew the face: "Wait, I know that face! Ali! You're back!"
         key = "face_confirmed" if _recognized == "confirmed" else "face_known"
         welcome = brain.say_line(key) + " " + welcome
@@ -436,7 +651,25 @@ def chat_with(brain, name, question=None):
     ask_face = (config.ASK_TO_REMEMBER_FACE and camera.ready and not camera.knows(name)
                 and not brain.user.get("face_asked"))
     text = question                   # asked before saying their name: answer it now
+    guest_offer = (config.EVENT_MODE and camera.ready and name != "Friend"
+                   and name.lower() != config.EVENT_PRESENTER and not camera.is_guest(name))
+    answered = 0
     while True:
+        # Someone who shared something heavy never gets a party trick, for the rest of this visit
+        if guest_offer and (brain._sad_moment() or any(k in brain.context.mentions for k in HEAVY_MOMENTS)):
+            guest_offer = False
+        if guest_offer and text is None and answered >= config.EVENT_FACE_OFFER_AFTER \
+                and (not brain.pending or answered >= 4) and camera.sees_face():
+            guest_offer, brain.pending = False, None       # (never during a hard conversation)
+            result = offer_guest_face(brain, name)
+            if result is True:        # saved: now they walk away and come back
+                brain.end_session()
+                print()
+                return True
+            if result is not None and wants_to_quit(result):
+                return False
+            text = result or None
+            continue
         # (asked right after hello, or later once a face shows up: her line before it may
         #  end with a question, so the offer starts with "Oh, and..." in intents.json)
         if text is None and ask_face and camera.sees_face():
@@ -460,6 +693,7 @@ def chat_with(brain, name, question=None):
         face.you_said(text)
         face.set_thinking()           # eyes look up while the brain works
         reply = safe_respond(brain, text)
+        notebook.exchange(text, reply, _spoken)
         if brain.just_learned:
             face.celebrate("sparks")
             sounds.play("learned", wait=True)
@@ -469,16 +703,23 @@ def chat_with(brain, name, question=None):
         else:
             say(reply.text, reply)
         text = None
+        answered += 1
         if reply.intent == "forget_me" and reply.end_conversation:
             camera.forget(name)       # "forget me" deletes her face photos too
+            notebook.forget()         # (class test: their chat and photos too)
         if reply.intent == "forget_face":
             camera.forget(name)       # "delete my photos": only the face photos
+            notebook.forget_photos()
             brain.user["face_asked"] = True       # and don't ask again
             brain.memory.save()
         if reply.end_conversation:    # goodbye, or someone else wants to talk
             brain.end_session()
             print()
             return "next" if reply.intent == "new_person" or not config.SLEEP_MODE else True
+        if reply.sleep and config.EVENT_MODE:     # "go to sleep": the next visitor's turn
+            brain.end_session()
+            print()
+            return True
         if reply.sleep:               # "go to sleep": nap, then carry on, IF it's still the same person
             woke = sleep_until_woken()
             if woke is None:
@@ -516,13 +757,17 @@ def without_a_terminal():
     rewritten on every start. It's in .gitignore: it has the conversation in it."""
     if os.path.basename(sys.executable).lower().startswith("pythonw"):
         sys.stdin = None                    # pythonw = the shortcut: the window is the only keyboard
+    if config.EVENT_MODE and (sys.stdout is None or sys.stderr is None):
+        nothing = open(os.devnull, "w", encoding="utf-8", errors="replace")   # visitors' words are never written anywhere
+        sys.stdout = sys.stdout or nothing
+        sys.stderr = sys.stderr or nothing
     if sys.stdout is None or sys.stderr is None:
         log = open(RUN_LOG, "w", encoding="utf-8", errors="replace", buffering=1)
         sys.stdout = sys.stdout or log
         sys.stderr = sys.stderr or log
 
 
-RUN_LOG = config.DATA_DIR / "last_run.log"
+RUN_LOG = (config.EVENT_DIR if config.EVENT_MODE else config.DATA_DIR) / "last_run.log"   # (event: deleted at exit)
 LOG_WINDOW = "--log" in sys.argv     # started from the desktop shortcut: the terminal is her log window
 
 
@@ -542,7 +787,7 @@ def run():
     # The window opens FIRST, so you see her right away (thinking dots, "starting up")
     # while the brain, voice and ears load (that takes a few seconds)
     face.loading = face.thinking = True
-    if not face.start(on_quit=lambda: _inbox.put(config.QUIT_WORDS[0]),   # Esc / close window = quit
+    if not face.start(on_quit=lambda: _inbox.put(SHUTDOWN if config.EVENT_MODE else config.QUIT_WORDS[0]),   # Esc / close window = quit
                       on_talk=lambda: _inbox.put(""),                       # space bar = push to talk
                       on_text=typed_in_window):                             # the chat box in her window
         print(f"[face off] {face.problem}")
@@ -569,8 +814,23 @@ def run():
         how = "Type to talk"
         print(f"[ears off] {ears.problem}")
     brain.can_hear = ears.ready              # so "can you hear me?" gets the true answer
+    face.can_talk = ears.ready
+    face.on_flag = notebook.flag
     if camera.start():
         face.look = camera.look              # her eyes follow your face
+        if config.EVENT_MODE:
+            face.preview = camera.preview    # the live "what I see" panel
+            face.on_presenter = lambda: _inbox.put(PRESENTER)
+            face.on_relearn = lambda: _inbox.put(RELEARN)
+
+            def expire_faces():              # guest photos are deleted on time, even if nobody's around
+                while True:
+                    time.sleep(10)
+                    try:
+                        camera.expire_guests()
+                    except Exception as error:
+                        print(f"[camera] {error}")
+            threading.Thread(target=expire_faces, daemon=True).start()
         brain.can_see, brain.sees_face = True, camera.sees_face
         known = ", ".join(camera._names) or "nobody yet"
         print(f"[camera on] camera {config.CAMERA_INDEX}. Faces she knows: {known}")
@@ -579,12 +839,22 @@ def run():
     print(f"--- {config.ROBOT_NAME} is online. {how}. Type 'quit' to exit. ---\n")
 
     woke = None
+    if config.EVENT_MODE:
+        print(f"(CLASS TEST: chats are saved to {config.CLASS_TEST_DIR}. Secret exit: Ctrl+Shift+Q)" if config.CLASS_TEST
+              else "(EVENT MODE: guests only, nothing is saved. Secret exit: Ctrl+Shift+Q)")
+        woke = wait_for_visitor()
+        if woke is None:
+            say(brain.say_line("shutdown"))
+            return
     while True:                       # one loop = one person
         name, question = identify_user(brain, woke)
         if name is None:
             break
         _handoff = None
         result = chat_with(brain, name, question)
+        if config.EVENT_MODE:         # the guest is forgotten: the next "Ali" is a new person
+            brain.memory.people.clear()
+            brain.memory.save()
         if result is False:
             break
         woke = _handoff                # "hi im sara" woke her mid-nap: Sara's turn now
@@ -592,7 +862,8 @@ def run():
             woke = sleep_until_woken()
             if woke is None:
                 break
-            say(brain.say_line("wake_up"))
+            if not config.EVENT_MODE:
+                say(brain.say_line("wake_up"))
     say(brain.say_line("shutdown"))
 
 
@@ -606,10 +877,20 @@ if __name__ == "__main__":
     except Exception:                       # a real error: show it (os._exit below would hide it)
         import traceback
         traceback.print_exc()
+        if config.EVENT_MODE:
+            with open(config.EVENT_ERRORS_FILE, "a", encoding="utf-8") as log:
+                log.write(f"--- {time.strftime('%Y-%m-%d %H:%M')} she stopped\n{traceback.format_exc()}\n")
         exit_code = 1
     finally:
         face.close()
         camera.close()
+        if config.EVENT_MODE:               # nothing a visitor said stays on the laptop
+            sys.stdout.flush()
+            if sys.stdout is not sys.__stdout__:
+                sys.stdout = sys.stderr = open(os.devnull, "w")
+            import shutil
+            config.EVENT_LOCK.close()
+            shutil.rmtree(config.EVENT_DIR, ignore_errors=True)
         # Exit for sure: with Whisper AND her GPT on the graphics card, Python sometimes waited
         # forever at exit (two CUDA libraries shutting down). A save still running gets a moment.
         for thread in threading.enumerate():

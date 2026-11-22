@@ -59,6 +59,15 @@ class Camera:
         self._stop = False
         self._names = []             # label number -> name, for the recognizer
         self.recognizer = None
+        self.faces = []              # every face in the picture, biggest first (the live panel)
+        self.live = None             # event mode: (name, match %) of the biggest face right now
+        self.guests = {}             # event mode: visitors who said yes: key -> name, when
+        self.enrolling = None        # (photos taken, photos wanted) while she learns a face
+        self.presenter_fresh = False # did the presenter refresh their face in today's light?
+        self._recent = []            # the last few guesses, so the label doesn't flicker
+        self._picture = None         # the last preview picture
+        self._frames = 0
+        self._model_lock = threading.Lock()
         if not config.CAMERA_ENABLED:
             self.problem = "CAMERA_ENABLED is False in config.py"
         elif cv2 is None:
@@ -109,14 +118,16 @@ class Camera:
         frames point to, and its MEDIAN distance (one frame jumps around a lot on a webcam:
         measured 60-111 for the same person). (None, None) if she has nothing to go on.
         main.py decides: very close = "I know you", close = "is that you?", else ask the name."""
-        if not (self.ready and self.recognizer and self._names):
+        with self._model_lock:
+            recognizer, known = self.recognizer, self._names     # (a guest's photos may expire meanwhile)
+        if not (self.ready and recognizer and known):
             return None, None
         votes, end = [], time.monotonic() + seconds
         while time.monotonic() < end:
             crop = self._take_crop()
             if crop is not None:
-                label, distance = self.recognizer.predict(crop)
-                votes.append((self._names[label], distance))
+                label, distance = recognizer.predict(crop)
+                votes.append((known[label], distance))
             time.sleep(0.1)
         if len(votes) < 4:
             return None, None
@@ -148,12 +159,15 @@ class Camera:
         numbers = [int(f.stem) for f in folder.glob("*.png") if f.stem.isdigit()]
         saved, end = (max(numbers) + 1 if numbers else 0), time.monotonic() + seconds
         taken = 0
+        self.enrolling = (0, photos)
         while taken < photos and time.monotonic() < end:
             crop = self._take_crop()
             if crop is not None:
                 cv2.imwrite(str(folder / f"{saved + taken:03}.png"), crop)
                 taken += 1
+                self.enrolling = (taken, photos)
             time.sleep(seconds / photos / 2)        # spread out: different angles and expressions
+        self.enrolling = None
         if taken:
             self.train()
         elif not any(folder.iterdir()):
@@ -180,10 +194,93 @@ class Camera:
 
     def forget(self, name):
         """'Forget me': delete their face photos and retrain without them."""
+        if config.EVENT_MODE and name.lower() == config.EVENT_PRESENTER:
+            return                                # a visitor saying "im dott" can't remove the presenter
+        self.guests.pop(name.lower(), None)
+        self._recent = []
         folder = config.FACES_DIR / name.lower()
         if folder.is_dir():
             shutil.rmtree(folder)
             self.train()
+
+    # ---------- Event mode: guests who said yes ----------
+
+    def is_guest(self, name):
+        return name.lower() in self.guests
+
+    def enroll_guest(self, name):
+        """A visitor said yes: learn their face for EVENT_GUEST_MINUTES. Only the newest few are kept."""
+        key = name.lower()
+        if key == config.EVENT_PRESENTER:
+            return 0
+        self.forget(key)                          # a second "Sara" replaces the first
+        taken = self.enroll(key)
+        if taken < config.FACE_PHOTOS // 2:       # not enough to be useful (or reliable)
+            self.forget(key)
+            return 0
+        self.guests[key] = {"name": name, "at": time.monotonic()}
+        while len(self.guests) > config.EVENT_MAX_GUESTS:
+            self.forget(min(self.guests, key=lambda k: self.guests[k]["at"]))
+        return taken
+
+    def relearn_presenter(self):
+        """Ctrl+Shift+L at the event: fresh photos of the presenter, in THIS room's light. Measured
+        on the saved photos: the same day a face is ~58 away, days later ~92, too close to a
+        stranger. Only the temporary copy changes; the real faces/ folder is never touched."""
+        folder = config.FACES_DIR / config.EVENT_PRESENTER
+        old = list(folder.glob("*.png"))
+        taken = self.enroll(config.EVENT_PRESENTER)
+        if taken < config.FACE_PHOTOS // 2:
+            return 0
+        for photo in old:
+            photo.unlink()
+        self.train()
+        self.presenter_fresh = True
+        return taken
+
+    def expire_guests(self):
+        """Delete every guest's photos once their time is up."""
+        limit = time.monotonic() - config.EVENT_GUEST_MINUTES * 60
+        for key in [k for k, guest in self.guests.items() if guest["at"] < limit]:
+            self.forget(key)
+
+    def display_name(self, key):
+        return self.guests[key]["name"] if key in self.guests else key.title()
+
+    def preview(self, width):
+        """For the live panel in her window: a small mirrored picture, the face boxes and the
+        label. Only drawn on the screen: this picture is never written anywhere."""
+        frame = self.frame
+        if frame is None or not self.ready:
+            return None
+        height = int(width * frame.shape[0] / frame.shape[1])
+        if self._picture is None or self._picture[0] is not frame or self._picture[1] != width:
+            small = cv2.cvtColor(cv2.flip(cv2.resize(frame, (width, height)), 1), cv2.COLOR_BGR2RGB)
+            self._picture = (frame, width, small.tobytes())
+        scale = width / frame.shape[1]
+        boxes = [] if not self.sees_face() else [(width - (x + w) * scale, y * scale, w * scale, h * scale)
+                                                 for x, y, w, h in self.faces]
+        return {"pixels": self._picture[2], "size": (width, height), "boxes": boxes,
+                "live": self.live if boxes else None, "enrolling": self.enrolling}
+
+    def _update_live(self, crop):
+        """Who the biggest face looks like, steadied over the last few frames."""
+        with self._model_lock:
+            recognizer, known = self.recognizer, self._names
+        if not (recognizer and known):
+            self.live = None
+            return
+        label, distance = recognizer.predict(crop)
+        self._recent = (self._recent + [(known[label], distance)])[-5:]
+        name = Counter(n for n, _ in self._recent).most_common(1)[0][0]
+        distances = sorted(d for n, d in self._recent if n == name)
+        middle = distances[len(distances) // 2]
+        if len(self._recent) < 3 or middle > config.EVENT_FACE_ASK or \
+                (name != config.EVENT_PRESENTER and name not in self.guests):
+            self.live = None
+            return
+        percent = int(max(0, min(99, (config.EVENT_FACE_ASK + 25 - middle) / 70 * 100)))   # 40 -> 99%, 110 -> 0%
+        self.live = (self.display_name(name), percent)
 
     def train(self):
         """Train LBPH on every photo in faces/ (a second or two for a few people)."""
@@ -200,7 +297,8 @@ class Camera:
                 labels.append(len(names) - 1)
         model = config.FACES_DIR / "faces.yml"
         if not images:
-            self.recognizer, self._names = None, []
+            with self._model_lock:
+                self.recognizer, self._names = None, []
             model.unlink(missing_ok=True)
             (config.FACES_DIR / "names.txt").unlink(missing_ok=True)
             return
@@ -208,7 +306,8 @@ class Camera:
         recognizer.train(images, np.array(labels))
         recognizer.write(str(model))
         (config.FACES_DIR / "names.txt").write_text("\n".join(names), encoding="utf-8")
-        self.recognizer, self._names = recognizer, names
+        with self._model_lock:
+            self.recognizer, self._names = recognizer, names
 
     def close(self):
         self._stop = True
@@ -288,7 +387,9 @@ class Camera:
         if len(faces) == 0:
             if now - self.seen_at > 0.6:
                 self.first_seen = None            # nobody there any more
+                self.faces, self.live, self._recent = [], None, []
             return
+        self.faces = [tuple(int(v * scale) for v in f) for f in sorted(faces, key=lambda f: -f[2] * f[3])]
         x, y, w, h = (int(v * scale) for v in max(faces, key=lambda f: f[2] * f[3]))
         x, y = max(0, x), max(0, y)                       # a face at the edge: keep the box inside the picture
         w, h = min(w, width - x), min(h, height - y)
@@ -299,6 +400,12 @@ class Camera:
             self.box, self._crop, self.seen_at = (x, y, w, h), crop, now
             if self.first_seen is None:
                 self.first_seen = now
+        self._frames += 1
+        if config.EVENT_MODE and self._frames % 3 == 0 and self.enrolling is None:
+            try:
+                self._update_live(crop)
+            except Exception:                     # the label is a bonus: never stop the camera for it
+                self.live = None
 
 
 if __name__ == "__main__":

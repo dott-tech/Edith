@@ -332,5 +332,10 @@
   {"questions": ["what did you learn from building this", "what did your creator learn", "what was the biggest lesson", "what did you learn from this project"],
    "answer": "That tests with perfect sentences can lie! I once passed 82 out of 82 tests and still failed a real chat. So now every real mistake becomes a test, and I'm tested five times with different random choices."},
   {"questions": ["why should i give this project a high grade", "why should this project get a high grade", "why is this project good", "why should we pick this project", "what makes this project special"],
-   "answer": "Because everything in me is homemade: my classifier, my word vectors and my own 20-million-number GPT were all trained by my creator, on one laptop, with no internet. And I'm tested honestly, on real chats where I failed. Also, I'm very charming."}
+   "answer": "Because everything in me is homemade: my classifier, my word vectors and my own 20-million-number GPT were all trained by my creator, on one laptop, with no internet. And I'm tested honestly, on real chats where I failed. Also, I'm very charming."},
+  {"questions": ["who wrote romeo and juliet", "romeo and juliet author"], "answer": "William Shakespeare, around 1595!"},
+  {"questions": ["who wrote hamlet", "hamlet author"], "answer": "William Shakespeare! Probably around 1600."},
+  {"questions": ["who wrote harry potter", "harry potter author"], "answer": "J.K. Rowling!"},
+  {"questions": ["who wrote the lord of the rings", "lord of the rings author"], "answer": "J.R.R. Tolkien!"},
+  {"questions": ["who wrote one thousand and one nights", "who wrote the arabian nights"], "answer": "No single author! The stories were gathered over centuries, many of them in Baghdad."}
 ]

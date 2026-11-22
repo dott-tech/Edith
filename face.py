@@ -132,6 +132,14 @@ class Face:
         self.thinking = False
         self.sleeping = False           # phase 5: eyes shut, slow breathing, z z z
         self.loading = False            # the window is open but her brain is still loading
+        self.attract = False            # event mode: waiting for the next visitor ("Come say hi!")
+        self.space_down = False         # event mode: Space is being held (hold to talk)
+        self.can_talk = True            # is there a working microphone?
+        self.preview = None             # event mode: camera.preview, the live "what I see" panel
+        self.on_presenter = lambda: None   # event mode: Ctrl+Shift+P, "do you recognize me?"
+        self.on_relearn = lambda: None     # event mode: Ctrl+Shift+L, learn the presenter in this light
+        self.on_flag = lambda: False       # class test: Ctrl+Shift+F, mark her last reply as bad
+        self._flagged_until = 0.0
         self.said = ""                  # subtitles
         self.heard = ""
         self.on_quit = lambda: None     # main.py: window closed / Esc
@@ -206,6 +214,13 @@ class Face:
                                     "vx": math.cos(angle) * speed, "vy": math.sin(angle) * speed * 0.8
                                     - (0.006 if kind == "hearts" else 0)})
 
+    def set_attract(self, on):
+        """Event mode: between visitors. Eyes stay open, the screen invites the next person."""
+        self.attract = on
+        if on:
+            self.said, self.heard, self.listening, self.thinking = "", "", False, False
+            self.clear_chat()
+
     def set_listening(self, on):
         self.listening = on
 
@@ -270,16 +285,42 @@ class Face:
         else:
             screen = pygame.display.set_mode(config.FACE_SIZE)
         pygame.mouse.set_visible(not full)
-        for name in ("_chat_font", "_hint_font", "_z_font", "_font", "_small"):
+        for name in ("_chat_font", "_hint_font", "_z_font", "_font", "_small", "_invite_font", "_invite_small", "_vision_font", "_notice_font"):
             self.__dict__.pop(name, None)          # new size: make the letters again at the right size
         return screen
 
     def _handle(self, event):
         """Keys and typing in the window. The chat box works like any text box."""
+        event_mode = config.EVENT_MODE
         if event.type == pygame.QUIT:
-            self.on_quit()
+            if not event_mode:                      # (at the event: Alt+F4 does nothing)
+                self.on_quit()
+        elif event.type == pygame.KEYUP:
+            if event.key == pygame.K_SPACE:
+                self.space_down = False
+        elif event_mode and event.type == getattr(pygame, "WINDOWFOCUSLOST", -1):
+            self.space_down = False                 # the key-up will never arrive
         elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_F11:
+            if event_mode and event.key == pygame.K_q and event.mod & pygame.KMOD_CTRL and event.mod & pygame.KMOD_SHIFT:
+                self.on_quit()                      # the presenter's secret exit: Ctrl+Shift+Q
+            elif event_mode and event.key == pygame.K_p and event.mod & pygame.KMOD_CTRL and event.mod & pygame.KMOD_SHIFT:
+                self.on_presenter()                 # the presenter steps up: she checks the face
+            elif event_mode and event.key == pygame.K_l and event.mod & pygame.KMOD_CTRL and event.mod & pygame.KMOD_SHIFT:
+                self.on_relearn()                   # setup: fresh photos of the presenter
+            elif config.CLASS_TEST and event.key == pygame.K_f and event.mod & pygame.KMOD_CTRL and event.mod & pygame.KMOD_SHIFT:
+                if self.on_flag():                  # class test: this reply goes on the "to fix" list
+                    self._flagged_until = time.monotonic() + 1.5
+            elif event_mode and event.key == pygame.K_SPACE and not self.typing:
+                if not self.space_down:             # (holding the key repeats it: one press only)
+                    self.space_down = True
+                    self.on_talk()
+            elif event_mode and event.key == pygame.K_F11:
+                pass
+            elif event_mode and event.key == pygame.K_ESCAPE:
+                self.typing = ""
+            elif event_mode and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and not self.typing.strip():
+                pass                                # an empty Enter does nothing
+            elif event.key == pygame.K_F11:
                 self._screen = self._make_screen(not self.full)
             elif event.key == pygame.K_ESCAPE:
                 if self.typing:
@@ -308,6 +349,8 @@ class Face:
                     pasted = ""
                 self.typing = (self.typing + (pasted or "").replace("\n", " "))[:300]
         elif event.type == pygame.TEXTINPUT:
+            if self.space_down and event.text == " ":
+                return                              # holding Space to talk types nothing
             if self._swallow_space and event.text == " ":
                 self._swallow_space = False
                 return
@@ -402,8 +445,14 @@ class Face:
             self._thinking_dots(screen, width / 2 + size * 0.31, eye_y - size * 0.2, size, now)
         self._draw_particles(screen, width, height, size)
         self._status(screen, now)
+        if self.preview:
+            self._vision_panel(screen, width, full_height, now)
+        if config.CLASS_TEST:
+            self._test_notice(screen, width, full_height, now)
         if config.FACE_CHAT:
             self._chat_panel(screen, width, height, full_height, now)
+            if self.attract and not self.history and not self.typing and not self.listening:
+                self._invite(screen, width, height, full_height, now)
         elif config.FACE_SUBTITLES:
             self._subtitles(screen, width, height)
 
@@ -518,11 +567,16 @@ class Face:
             elif self.sleeping:
                 hint, color = "She's asleep. Press any key to wake her", (110, 120, 160)
             elif self.listening:
-                hint, color = "Listening... talk now, then press Enter", (255, 120, 135)
+                hint = "Listening... let go of Space when you're done" if config.EVENT_MODE \
+                    else "Listening... talk now, then press Enter"
+                color = (255, 120, 135)
             else:
                 hint, color = f"Message {config.ROBOT_NAME}", (110, 128, 144)
             screen.blit(font.render(hint, True, color), (text_x, box.centery - line_h // 2 + 2))
-            keys = self._hint_font.render("Enter send    Space talk    Esc quit    F11 window", True, (70, 88, 102))
+            keys_text = "Enter send    Space talk    Esc quit    F11 window"
+            if config.EVENT_MODE:
+                keys_text = "Hold Space to talk    Enter to send" if self.can_talk else "Type and press Enter"
+            keys = self._hint_font.render(keys_text, True, (70, 88, 102))
             if text_x + font.size(hint)[0] + 40 < mic[0] - box_h // 2 - keys.get_width():
                 screen.blit(keys, (mic[0] - box_h // 2 - 8 - keys.get_width(), box.centery - keys.get_height() // 2))
 
@@ -554,6 +608,70 @@ class Face:
                 image.set_alpha(int(255 * alpha))
                 screen.blit(image, (x + 16, rect.y + 8 + i * line_h))
             y = rect.y - 10
+
+    def _vision_panel(self, screen, width, height, now):
+        """Event mode: what the camera sees, live, with her face boxes."""
+        panel_w = int(min(width * 0.21, 420))
+        seen = self.preview(panel_w)
+        if not seen:
+            return
+        if not hasattr(self, "_vision_font"):
+            self._vision_font = pygame.font.Font(None, max(18, height // 40))
+        font, cyan = self._vision_font, config.FACE_COLOR
+        w, h = seen["size"]
+        x, y = width - w - 16, 16 + font.get_linesize() + 4
+        title = font.render("WHAT I SEE  (live)", True, (150, 175, 190))
+        screen.blit(title, (x, 14))
+        picture = pygame.image.frombuffer(seen["pixels"], (w, h), "RGB")
+        screen.blit(picture, (x, y))
+        pygame.draw.rect(screen, (*cyan,), (x - 1, y - 1, w + 2, h + 2), 1, border_radius=4)
+        for index, (bx, by, bw, bh) in enumerate(seen["boxes"]):
+            left, top, right, bottom = x + bx, y + by, x + bx + bw, y + by + bh
+            arm = max(6, bw * 0.25)
+            for cx, cy, dx, dy in ((left, top, 1, 1), (right, top, -1, 1), (left, bottom, 1, -1), (right, bottom, -1, -1)):
+                pygame.draw.line(screen, cyan, (cx, cy), (cx + dx * arm, cy), 2)
+                pygame.draw.line(screen, cyan, (cx, cy), (cx, cy + dy * arm), 2)
+            if index == 0 and not seen["enrolling"]:
+                name = f"{seen['live'][0]}  {seen['live'][1]}% match" if seen["live"] else "Face found"
+                image = font.render(name, True, (5, 15, 22))
+                tag = pygame.Rect(0, 0, image.get_width() + 10, image.get_height() + 4)
+                tag.bottomleft = (max(x, min(left, x + w - tag.w)), max(y + tag.h, top - 2))
+                pygame.draw.rect(screen, (120, 255, 170) if seen["live"] else cyan, tag, border_radius=3)
+                screen.blit(image, (tag.x + 5, tag.y + 2))
+        if seen["enrolling"]:                       # she's learning this face: a scan line + progress
+            done, total = seen["enrolling"]
+            scan = y + (0.5 + 0.5 * math.sin(now * 5)) * h
+            pygame.draw.line(screen, (120, 255, 170), (x, scan), (x + w, scan), 2)
+            pygame.draw.rect(screen, (20, 35, 45), (x, y + h + 5, w, 6), border_radius=3)
+            pygame.draw.rect(screen, (120, 255, 170), (x, y + h + 5, int(w * done / max(total, 1)), 6), border_radius=3)
+            label = font.render(f"Learning your face... {done}/{total}", True, (120, 255, 170))
+            screen.blit(label, (x, y + h + 15))
+
+    def _test_notice(self, screen, width, height, now):
+        """Class test: everyone can see that this version keeps the chat."""
+        if not hasattr(self, "_notice_font"):
+            self._notice_font = pygame.font.Font(None, max(20, height // 42))
+        flagged = now < self._flagged_until
+        words = "Marked for fixing" if flagged else "TEST VERSION: chats are saved to fix my mistakes. Say \"forget me\" to delete yours."
+        text = self._notice_font.render(words, True, (20, 16, 6))
+        tag = pygame.Rect(0, 0, text.get_width() + 24, text.get_height() + 10)
+        tag.midtop = (width // 2, 8)
+        pygame.draw.rect(screen, (120, 255, 170) if flagged else (255, 200, 70), tag, border_radius=8)
+        screen.blit(text, (tag.x + 12, tag.y + 5))
+
+    def _invite(self, screen, width, top, height, now):
+        """Event mode, between visitors: a big, gently pulsing invitation."""
+        if not hasattr(self, "_invite_font"):
+            self._invite_font = pygame.font.Font(None, max(36, height // 9))
+            self._invite_small = pygame.font.Font(None, max(22, height // 26))
+        pulse = 0.72 + 0.28 * abs(math.sin(now * 1.4))
+        big = self._invite_font.render("Come say hi!", True, config.FACE_COLOR)
+        big.set_alpha(int(255 * pulse))
+        how = "Hold SPACE and talk to me, or just type" if self.can_talk else "Type something and press Enter"
+        small = self._invite_small.render(how, True, (205, 215, 225))
+        y = top + (height - top) // 8
+        screen.blit(big, ((width - big.get_width()) // 2, y))
+        screen.blit(small, ((width - small.get_width()) // 2, y + big.get_height() + 8))
 
     def _glass(self, screen, rect, fill, edge, radius):
         """A see-through rounded box with a thin bright edge (glass)."""

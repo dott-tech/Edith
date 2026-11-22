@@ -3929,6 +3929,285 @@
      ]
     }
    ]
+  },
+  {
+   "name": "slang (2026-11-22)",
+   "turns": [
+    {
+     "say": "hi im tester"
+    },
+    {
+     "say": "wsg",
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "no cap",
+     "has": [
+      "no cap",
+      "facts",
+      "real"
+     ],
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "thats cap",
+     "has": [
+      "cap"
+     ],
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "bruh",
+     "has": [
+      "bruh",
+      "what did i do"
+     ],
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "ur goated",
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more",
+      "what you mean"
+     ]
+    },
+    {
+     "say": "ur mid",
+     "has": [
+      "mid"
+     ],
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "kinda sus",
+     "has": [
+      "sus",
+      "impostor"
+     ],
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "touch grass",
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "massive W",
+     "has": [
+      "w"
+     ],
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more"
+     ]
+    },
+    {
+     "say": "im cooked",
+     "has": [
+      "cooked"
+     ],
+     "not": [
+      "cooking"
+     ]
+    },
+    {
+     "say": "school is ass",
+     "has": [
+      "school"
+     ],
+     "not": [
+      "interesting"
+     ]
+    },
+    {
+     "say": "bruh whats 2+2",
+     "has": [
+      "4"
+     ]
+    },
+    {
+     "say": "yo whats the capital of iraq",
+     "has": [
+      "baghdad"
+     ]
+    },
+    {
+     "say": "ngl im kinda sad rn",
+     "not": [
+      "i don't know that one",
+      "just checking",
+      "gotcha. so",
+      "mhm! tell me more",
+      "you feel down"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "changing the subject without saying so (2026-11-22)",
+   "turns": [
+    {
+     "say": "hi im tester"
+    },
+    {
+     "say": "give me a riddle",
+     "has": [
+      "riddle",
+      "guess",
+      "answer"
+     ]
+    },
+    {
+     "say": "what time is it",
+     "has": [
+      "2026",
+      "november",
+      "am",
+      "pm"
+     ],
+     "not": [
+      "nope",
+      "good guess"
+     ]
+    },
+    {
+     "say": "would you rather"
+    },
+    {
+     "say": "who made you",
+     "has": [
+      "kufa"
+     ],
+     "not": [
+      "i'd go with",
+      "i'd pick"
+     ]
+    },
+    {
+     "say": "quiz me"
+    },
+    {
+     "say": "i got a new phone",
+     "not": [
+      "the answer is",
+      "good try"
+     ]
+    },
+    {
+     "say": "tell me about black holes",
+     "has": [
+      "gravity"
+     ]
+    },
+    {
+     "say": "whats 12 times 3",
+     "has": [
+      "36"
+     ]
+    },
+    {
+     "say": "i love basketball",
+     "not": [
+      "just checking"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "several things at once, no numbers (2026-11-22)",
+   "turns": [
+    {
+     "say": "hi im tester"
+    },
+    {
+     "say": "whats 2+2 and who made you",
+     "has": [
+      "4",
+      "kufa"
+     ]
+    },
+    {
+     "say": "whats the capital of egypt and whats 7 times 8",
+     "has": [
+      "cairo",
+      "56"
+     ]
+    },
+    {
+     "say": "tell me a joke then a riddle",
+     "has": [
+      "riddle",
+      "guess",
+      "answer"
+     ]
+    },
+    {
+     "say": "i give up"
+    },
+    {
+     "say": "i love pizza whats your favorite food",
+     "has": [
+      "pizza",
+      "kunafa",
+      "eat"
+     ]
+    },
+    {
+     "say": "what do you do and why are you called eidith",
+     "has": [
+      "creator"
+     ]
+    },
+    {
+     "say": "can you do math and can you tell jokes",
+     "has": [
+      "math",
+      "times"
+     ],
+     "not": [
+      "couldn't read"
+     ]
+    }
+   ]
   }
  ]
 }

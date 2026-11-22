@@ -165,13 +165,38 @@ class Ears:
                         time.monotonic() - started > config.MAX_LISTEN_SECONDS:
                     break
         self._level = 0.0
-        audio = np.concatenate(kept)
+        return self._to_16k(np.concatenate(kept))
+
+    def _to_16k(self, audio):
         if self.rate != RATE:                      # recorded at the mic's own rate: convert to 16 kHz
             from math import gcd
             from scipy.signal import resample_poly
             step = gcd(RATE, self.rate)
             audio = resample_poly(audio, RATE // step, self.rate // step).astype(np.float32)
         return audio
+
+    def listen_held(self, is_held):
+        """Event mode: record exactly while the key is held. No "is that speech?" guessing,
+        because in a loud room it's never quiet. Returns (text, seconds held)."""
+        blocks, kept = queue.Queue(), []
+        begin, released = time.monotonic(), None
+        self.last_peak = 0.0
+        with self._stream(blocks):
+            while time.monotonic() - begin < config.MAX_LISTEN_SECONDS:
+                try:
+                    block = blocks.get(timeout=1.0)
+                except queue.Empty:
+                    raise RuntimeError("the microphone stopped sending sound")
+                kept.append(block)
+                self._level = min(1.0, float(np.sqrt(np.mean(block ** 2))) * 10)
+                self.last_peak = max(self.last_peak, float(np.abs(block).max()))
+                if released is None and not is_held():
+                    released = time.monotonic()
+                if released is not None and time.monotonic() - released >= 0.25:    # people let go a bit early
+                    break
+        self._level = 0.0
+        audio = self._to_16k(np.concatenate(kept))
+        return self.transcribe(audio) or None, len(audio) / RATE
 
     def level(self):
         return self._level

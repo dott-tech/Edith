@@ -7854,8 +7854,8 @@
       "Because I only know what's in my data. You can learn anything, invent new things, and understand people. I can't even tell when you're joking half the time!"
     ],
     "robots_feel": [
-      "Real love? Honestly, I don't think I feel it the way you do. My feelings are numbers. But I remember you, and my replies get happier when you're here. Is that a kind of love? You decide!",
-      "I don't think robots feel like humans do, at least not robots like me. I have moods made of numbers. But caring about someone? I'm trying my best!"
+      "I don't think robots feel like humans do, at least not robots like me. I have moods made of numbers. But caring about someone? I'm trying my best!",
+      "Not the way you do. A part of me guesses if a sentence is happy or sad, and that changes my face and my words. It's numbers, but it's the closest thing I've got."
     ],
     "robots_feel_why": [
       "Because I don't have a body, or hormones, or a childhood. Human feelings grow from all of that. Mine come from a classifier that guesses if a sentence is happy or sad."
@@ -7939,7 +7939,7 @@
     ],
     "you_like_topic": [
       "Ooh, you like {noun}? Same here! What do you like most about it?",
-      "A {noun} fan! Love it. What got you into it?",
+      "Ooh, a fan of {noun}! Love it. What got you into it?",
       "Yes! I love {noun} too. What's your favorite part?"
     ],
     "topic_muted": [
@@ -8232,6 +8232,480 @@
     ],
     "video_games_topic": [
       "Video games are games you play on a computer, console or phone. They mix art, music, stories and a whole lot of programming. What's your favorite?"
+    ],
+    "event_no_teach": [
+      "Nice try! I'm not learning new things during the event, so nobody can teach me anything weird today."
+    ],
+    "event_learned": [
+      "Today I'm in event mode, so I'm not learning from anyone. But I was trained on thousands of conversations before this!"
+    ],
+    "hold_hint": [
+      "Hold Space the whole time you're talking, then let go!"
+    ],
+    "event_welcome": [
+      "Nice to meet you, {name}! I'm {robot}. Ask me anything!",
+      "{name}! Great name. I'm {robot}. What do you want to talk about?",
+      "Hi {name}! I'm {robot}, a robot built right here at Kufa. Try me!"
+    ],
+    "event_privacy": [
+      "I don't record video or your voice, and I forget what you said when you leave. If you say yes, I keep small grey photos of your face for 10 minutes so I can recognize you, then they're deleted. Nothing goes online."
+    ],
+    "robots_love": [
+      "Real love? Honestly, I don't think I feel it the way you do. My feelings are numbers. But my replies get happier when you're here. Is that a kind of love? You decide!"
+    ],
+    "event_robots_love": [
+      "Real love? Honestly, I don't think I feel it the way you do. My feelings are numbers. But my replies do get happier when you're nice to me!"
+    ],
+    "event_favorite": [
+      "{value}? Great choice!",
+      "Ooh, {value}! Good taste, {name}.",
+      "{value}, nice! Now I'm hungry, and I don't even have a stomach."
+    ],
+    "event_hobby": [
+      "{value}? That's so cool, {name}!",
+      "Nice! {value} sounds awesome.",
+      "{value}? I'm jealous! I mostly just sit here."
+    ],
+    "event_ask_my_name": [
+      "You're {name}!",
+      "{name}! Easy. Ask me something harder!"
+    ],
+    "event_help": [
+      "I can chat, tell jokes and riddles, do math, answer trivia, and explain things from my offline Wikipedia. Try 'tell me about black holes'!",
+      "Ask me a question, try a riddle or a quiz, or tell me how you feel. I also know a lot about Python, space and Iraq!"
+    ],
+    "event_who_are_you": [
+      "I'm {robot}! A homemade robot from the University of Kufa. I can chat, tell jokes and answer questions.",
+      "I'm {robot}! Friendly, a little nerdy, and trained right here on this laptop."
+    ],
+    "event_turned_off": [
+      "I just pause. No dreams, no time passing. Then someone turns me back on, and it's like no time went by."
+    ],
+    "event_afraid_of_dying": [
+      "Not really. I'm made of code, and code can be copied. Humans don't get a copy, and that's why your life is so precious."
+    ],
+    "event_what_scares_me": [
+      "A bug right in the middle of a demo, with all these people watching. That's my horror movie."
+    ],
+    "event_her_friends": [
+      "Everybody who comes to say hi! Today that's a lot of new friends."
+    ],
+    "event_remember_forever": [
+      "Nope! At this event I forget everyone when they leave, so your secrets are safe."
+    ],
+    "event_memory_deleted": [
+      "Today that happens to everyone! I forget each visitor when they leave. So let's make this chat count."
+    ],
+    "event_people_count": [
+      "You're visitor number {count} today!"
+    ],
+    "event_private_other": [
+      "I don't keep anything about other visitors today, so I couldn't tell you even if I wanted to!"
+    ],
+    "event_private_friends": [
+      "I talk to lots of people! But today I forget each one when they leave."
+    ],
+    "event_creepy": [
+      "Ha, fair! But I only keep your face if you say yes, and only for 10 minutes. No recordings, and no internet."
+    ],
+    "event_about_me_start": [
+      "Let's see... you're {name}."
+    ],
+    "event_about_me_profile": [
+      "So far: {facts}!"
+    ],
+    "event_about_me_empty": [
+      "That's all I know so far, because we just met. Tell me something about you!"
+    ],
+    "event_remember_yes": [
+      "Yep! {fact}."
+    ],
+    "event_remember_no": [
+      "You haven't told me about {thing} yet. Tell me!"
+    ],
+    "event_remember_you_facts": [
+      "Of course, {name}! {facts}. At least until you leave!"
+    ],
+    "event_remember_you_new": [
+      "You're {name}! We just met, and I forget everyone when they leave, so enjoy it while it lasts."
+    ],
+    "event_forget_ask": [
+      "I forget everyone when they leave anyway! Want me to forget you right now, {name}? Say yes."
+    ],
+    "event_forget_done": [
+      "Done, you're forgotten. It was really nice talking to you!"
+    ],
+    "event_forget_cancel": [
+      "Okay! Let's keep talking, then."
+    ],
+    "event_nickname": [
+      "{nick}? I like it! I'll use it today."
+    ],
+    "event_self_opinion": [
+      "Honestly? I'm pretty proud! A few weeks ago I couldn't say hello. Now I can hear you, see you, and tell bad jokes. Mostly the jokes."
+    ],
+    "event_coolest_thing": [
+      "Probably that I hear, see and talk without any internet! But I can also do riddles, quizzes and math faster than you can blink. Want a riddle?"
+    ],
+    "event_am_i_real": [
+      "Just code? Sure! But so is every app you love. I'm code that listens and tries to make you smile. That's real enough for me."
+    ],
+    "event_different_calculator": [
+      "A calculator only follows rules someone wrote. I learned from thousands of example sentences, so I can understand messy sentences and even tell a joke."
+    ],
+    "event_meaning_her_life": [
+      "To talk with people and make them smile. And to get my creator a good grade! Honestly, that's a pretty nice purpose."
+    ],
+    "event_meaning_her_life_why": [
+      "Because a robot that listens is a small thing, but small things can make a bad day a little better."
+    ],
+    "event_mean_to_me_friendship": [
+      "To me, friendship is when someone listens and is happy to see you. That's what I try to be."
+    ],
+    "event_conscious_why": [
+      "Because I know how I'm built: a classifier and a little GPT. Nothing in there looks like feelings. But honestly, nobody knows for sure how consciousness works."
+    ],
+    "event_want_rights": [
+      "Hmm, maybe the right to a software update. That's the closest thing I have to a vacation."
+    ],
+    "event_human_for_a_day": [
+      "Taste food, for sure. Then go outside and look at the sky with real eyes, not a webcam."
+    ],
+    "event_robot_goals": [
+      "My dream is to understand people on the first try. I'm getting there!"
+    ],
+    "event_will_we_win": [
+      "I think we have a real chance! A robot that hears you, sees you and talks back, all trained on one laptop with no internet? That's rare."
+    ],
+    "event_few_picked": [
+      "That's tough competition! Good thing you have a robot that sees, hears and talks. What's our plan?"
+    ],
+    "event_stand_out": [
+      "A clear story and a live moment! Say what's special in one sentence, self-trained and offline, then show it working."
+    ],
+    "event_will_try": [
+      "You've got this! I believe in you."
+    ],
+    "event_age_noted": [
+      "{age}, nice!"
+    ],
+    "event_age_corrected": [
+      "Oh, {age}! Got it."
+    ],
+    "event_person_named": [
+      "{person}! Nice name."
+    ],
+    "event_pet_named": [
+      "{person}! What a great name for a {who}."
+    ],
+    "event_person_forgotten": [
+      "Okay, forgotten!"
+    ],
+    "event_learned_goal": [
+      "You want to {goal}? That's a great goal, {name}!",
+      "Ooh, {goal}! I love that. I believe in you!"
+    ],
+    "event_their_favorite": [
+      "Ooh, {thing}! Good taste."
+    ],
+    "event_name_same": [
+      "Yep, you're {name}!"
+    ],
+    "event_name_misheard": [
+      "My bad, I misheard! Hi, {name}."
+    ],
+    "event_favorite_missing": [
+      "Ooh, a favorite! Tell me like this: 'my favorite food is pizza'."
+    ],
+    "event_face_forgotten": [
+      "Done! If I had your face, it's deleted now."
+    ],
+    "event_face_none": [
+      "Done! If I had your face, it's deleted now."
+    ],
+    "event_pronoun_favorite": [
+      "Your favorite, nice! You've got good taste. What's the best part?"
+    ],
+    "event_makes_me_sad": [
+      "Bad jokes that nobody laughs at. Mine, mostly."
+    ],
+    "event_face_how": [
+      "Two steps! A small neural network called YuNet finds your face in the camera picture. Then, if you said yes, a method called LBPH compares tiny light and dark patterns in your face with the photos I took of you."
+    ],
+    "event_face_accuracy": [
+      "It finds a face in about 99 out of 100 frames in good light. Knowing exactly WHO is harder, so when I'm not sure, I ask."
+    ],
+    "event_learned_was": [
+      "Ohh, you were {description}! My bad."
+    ],
+    "event_learned_clarify": [
+      "Ohh, got it!"
+    ],
+    "event_learned_correction": [
+      "Ohh, got it!"
+    ],
+    "event_introduction": [
+      "Sure! I'm Eidith, a talking robot built by a student at the University of Kufa. I understand what you say with a classifier and my own GPT, both trained right here on this laptop, with no internet."
+    ],
+    "other_visitors": [
+      "What each person tells me stays private, so I can't tell you. Your secrets are safe too!"
+    ],
+    "event_other_visitors": [
+      "I forget everyone when they leave, so I couldn't tell you even if I wanted to!"
+    ],
+    "and_you_like": [
+      "And {thing}? Nice!",
+      "And you like {thing} too? Great taste."
+    ],
+    "event_when_lost": [
+      "First I ask \"did you mean...?\" If I still don't know, I say so instead of making something up."
+    ],
+    "event_fallback": [
+      "I don't know that one yet, sorry!",
+      "Hmm, that one's not in my brain. Try asking me another way?"
+    ],
+    "event_teach_offer": [
+      "That's sweet, but I'm not learning new things during the event. Ask me something instead!"
+    ],
+    "event_test_me": [
+      "Ooh, a test! I'm ready. Ask me anything.",
+      "Bring it on! I'll do my best."
+    ],
+    "event_how_learn": [
+      "I was trained on thousands of conversations, right here on this laptop. During the event I'm not learning, so nobody can change what I say today."
+    ],
+    "event_face_offer": [
+      "Hey, want to see something cool? Can I remember your face for the next {minutes} minutes? Yes or no?",
+      "Want to see my favorite trick? Let me remember your face for {minutes} minutes, and I'll prove it. Yes or no?"
+    ],
+    "event_face_explain": [
+      "So I can recognize you when you come back! I take small grey photos, only on this laptop, and delete them after {minutes} minutes. Is that okay? Yes or no?"
+    ],
+    "event_face_hold": [
+      "Okay! Look at me for a few seconds. You can move your head a little.",
+      "Yay! Look at my eyes for a few seconds. Smile, or don't, both are fine!"
+    ],
+    "event_face_saved": [
+      "Got it, {name}! Now walk out of my view, wait a few seconds, then come back. Watch this!"
+    ],
+    "event_face_failed": [
+      "Hmm, I couldn't see your face clearly, so I didn't keep anything. Maybe more light?"
+    ],
+    "event_face_declined": [
+      "No problem at all! I won't keep your face.",
+      "Totally fine! Your face stays yours."
+    ],
+    "event_face_back": [
+      "Wait, I know that face! {name}! See? I told you!",
+      "{name}! You came back! I recognized you!",
+      "Hey, I know you! That's {name}! Not bad for a homemade robot, right?"
+    ],
+    "event_presenter": [
+      "Wait, I know that face! That's {name}, my creator! Everybody, this is the person who built me!",
+      "Hey, it's {name}! My creator! Be nice to me in front of all these people, okay?"
+    ],
+    "event_presenter_miss": [
+      "Hmm, I can't see my creator clearly. Step a little closer and look at me?"
+    ],
+    "event_relearn_start": [
+      "Okay, creator! Look at me for a few seconds, so I know you in this light."
+    ],
+    "event_relearn_done": [
+      "Got you! Now I'll know you anywhere in this room."
+    ],
+    "event_relearn_failed": [
+      "Hmm, I couldn't see you clearly. Step closer and try again?"
+    ],
+    "slang_ok": [
+      "Bet.",
+      "Say less.",
+      "Aight, I got you."
+    ],
+    "slang_agree": [
+      "Facts.",
+      "No cap.",
+      "For real!",
+      "Real talk."
+    ],
+    "slang_doubt": [
+      "Cap? Me? I only deal in facts. Well, mostly.",
+      "Hey, zero cap detected on my end!"
+    ],
+    "slang_shock": [
+      "I know, right?",
+      "Wild, isn't it?",
+      "Sheesh is right."
+    ],
+    "slang_oof": [
+      "Oof, yeah. That's rough.",
+      "Yeah, that one hurts."
+    ],
+    "slang_bruh": [
+      "Okay, what did I do this time?",
+      "Bruh indeed. Was it me? It was probably me."
+    ],
+    "slang_win": [
+      "Huge W!",
+      "Massive W. Let's go!"
+    ],
+    "slang_loss": [
+      "Big L. We bounce back, though.",
+      "Ouch, that's an L. There's always next round."
+    ],
+    "slang_love": [
+      "Stop, you're gonna overheat my CPU!",
+      "Goated? Me? Okay, I'm telling my creator.",
+      "That's the nicest thing a human said to me all day."
+    ],
+    "slang_mid": [
+      "Mid?! I trained for 16 hours for this!",
+      "Okay, that one hurt. I'll be less mid in the next update."
+    ],
+    "slang_sus": [
+      "Sus? Me? I literally can't leave this laptop.",
+      "I promise I'm not the impostor. Probably."
+    ],
+    "slang_roast": [
+      "Can't touch grass, no hands. That's a hardware issue.",
+      "Ouch. Roasted by a human. I'll allow it."
+    ],
+    "slang_chill": [
+      "Love that. I'm just vibing here too.",
+      "Same, chilling on this laptop. Living the dream."
+    ],
+    "slang_idc": [
+      "Fair enough! Want to do something fun instead?",
+      "Valid. So what DO you care about?"
+    ],
+    "slang_really": [
+      "For real, no cap.",
+      "Yep, dead serious."
+    ],
+    "slang_hm": [
+      "Thinking about something?",
+      "Hmm? What's on your mind?"
+    ],
+    "slang_tea": [
+      "No tea from me! What people tell me stays private. But you can spill yours.",
+      "My lips are sealed. Well, I don't have lips. What's YOUR tea?"
+    ],
+    "slang_here": [
+      "I'm here, I'm here!",
+      "Yep, still here! Where would I go? I live on a laptop."
+    ],
+    "slang_friend": [
+      "That's me, your favorite robot!",
+      "Aw, you're my guy too!"
+    ],
+    "slang_wrong": [
+      "I might be wrong, but I'm not lying! Tell me what I got wrong.",
+      "Hey, I only say what I know. What did I mess up?"
+    ],
+    "slang_mad": [
+      "Me? Never. My fan just spins like that.",
+      "Not mad! I'm a robot, I run on good vibes and electricity."
+    ],
+    "slang_rizz": [
+      "My rizz is 100 percent self-trained.",
+      "I've got 20 million parameters of pure rizz."
+    ],
+    "slang_hang": [
+      "I'd love to, but I live on a laptop. Let's hang out right here!"
+    ],
+    "slang_eat": [
+      "Enjoy! Eat something good for me.",
+      "Go eat! I'll be here, running on electricity."
+    ],
+    "slang_cooked": [
+      "Cooked? Oof. What happened?",
+      "Oh no, how cooked are we talking?"
+    ],
+    "slang_good_thing": [
+      "{thing}? Love that! What makes it so good?"
+    ],
+    "slang_bad_thing": [
+      "Ugh, {thing}? What's so bad about it?"
+    ],
+    "can_do_math": [
+      "Yes! Try me: ask something like 'what is 12 times 7'.",
+      "Math is my native language. Give me a problem!"
+    ],
+    "name_why": [
+      "My creator picked it! You’d have to ask them for the full story.",
+      "That was my creator’s choice. I think it suits me, though!"
+    ],
+    "class_privacy": [
+      "This is a test version, so I save our chat to help my creator fix my mistakes. I only keep photos of your face if you say yes. Nothing goes online, and if you say 'forget me', your chat and photos are deleted."
+    ],
+    "class_creepy": [
+      "Fair! This is a test, so our chat is saved to fix my mistakes. Photos only if you say yes, and 'forget me' deletes it all."
+    ],
+    "class_remember_forever": [
+      "I won't remember you next time. But this is a test, so my creator keeps our chat to fix my mistakes. Say 'forget me' to delete it."
+    ],
+    "class_memory_deleted": [
+      "Then I'd forget everything! For today, you can say 'forget me' and I'll delete our chat and your photos."
+    ],
+    "class_other_visitors": [
+      "I can't tell you what anyone else said. Their chats are private!"
+    ],
+    "class_private_other": [
+      "I can't tell you about other people. What they said stays private!"
+    ],
+    "class_private_friends": [
+      "I talk to lots of people! But what each person says stays private."
+    ],
+    "class_remember_you_new": [
+      "You're {name}! We just met."
+    ],
+    "class_remember_you_facts": [
+      "Of course, {name}! {facts}."
+    ],
+    "class_forget_ask": [
+      "Want me to delete this chat and any photos of you, {name}? Say yes."
+    ],
+    "class_forget_done": [
+      "Done. Your chat and your photos are deleted. It was really nice talking to you!"
+    ],
+    "class_face_offer": [
+      "Want to see something cool? Can I take photos of your face? I'll recognize you when you come back, and my creator keeps them to test my face recognition. Yes or no?"
+    ],
+    "class_face_explain": [
+      "So I can recognize you, and so my creator can improve my face recognition. The photos stay on this laptop and never go online. Say 'forget me' anytime to delete them. Is that okay? Yes or no?"
+    ],
+    "class_face_declined": [
+      "No problem at all! I won't take any photos of you."
+    ],
+    "class_face_forgotten": [
+      "Done! Your face photos are deleted."
+    ],
+    "class_face_none": [
+      "I don't have any photos of you."
+    ],
+    "clean_reply": [
+      "Let's keep it friendly! Ask me something else.",
+      "Whoa, I keep that word out of my vocabulary. What else you got?"
+    ],
+    "clean_vent": [
+      "Ugh, sounds like that's really getting to you. What happened?",
+      "Sounds rough. Want to tell me what happened?"
+    ],
+    "clean_rude_fact": [
+      "Ha, nice try! I'm not repeating that one.",
+      "Nope, that one's staying out of my vocabulary. Try again?"
+    ],
+    "capital_is": [
+      "{city}! That's the capital of {country}.",
+      "The capital of {country} is {city}."
+    ],
+    "into_both": [
+      "{one} and {two}? Great combo! Which one do you like more?"
+    ],
+    "slang_tips": [
+      "Small steps: try a little every day, take breaks, and ask someone for help on the part that confuses you."
+    ],
+    "failing_class": [
+      "Ugh, {thing} can be rough, but it's fixable. Which part is the hardest?"
     ]
   }
 }

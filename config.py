@@ -255,3 +255,52 @@ PROFILE_CALLBACK_CHANCE = 0.5  # user_profile.py: how often a returning person i
 SODA_EVERY = 4                # tools/build_replies.py: use every 4th SODA conversation (it has 1.2 million)
 CONTEXT_REPLY_BONUS = 0.1     # replies.py: bonus for a human reply whose earlier turn looked like ours
 GPT_SODA_EVERY = 16           # tools/train_gpt.py --context: use every 16th SODA conversation (fits one night of training)
+
+
+# ---------- Event mode: strangers walk up and talk to her ----------
+# Start her with:  python main.py --event   (or the "Eidith Event" desktop icon)
+# Every path below points to an empty temporary folder, so her real memory, lessons, chat
+# logs and face photos are never even opened, and nothing a visitor says is kept.
+import sys
+import tempfile
+
+# A class test (python main.py --classtest, the "Eidith Class Test" icon) is event mode, except it
+# KEEPS every chat, and the face photos of people who say yes, to fix her afterwards (class_log.py)
+CLASS_TEST = "--classtest" in sys.argv or os.environ.get("EIDITH_CLASS") == "1"
+CLASS_TEST_DIR = Path(os.environ.get("EIDITH_CLASS_DIR") or BIG_DATA_DIR / "class_test" / __import__("time").strftime("%Y-%m-%d_%H%M"))
+EVENT_MODE = CLASS_TEST or "--event" in sys.argv or os.environ.get("EIDITH_EVENT") == "1"
+EVENT_IDLE_SECONDS = 60       # nobody talks for this long: she resets for the next person
+EVENT_ERRORS_FILE = DATA_DIR / "event_errors.txt"   # crashes only: never what visitors said
+EVENT_PRESENTER = "dott"      # whose saved face she may load at the event (only theirs, and no other data)
+EVENT_GUEST_MINUTES = 10      # a guest's face photos are deleted after this long
+EVENT_MAX_GUESTS = 5          # LBPH gets less reliable with many faces: only the newest few
+EVENT_FACE_SURE = 72          # LBPH distance: at or below = "I know that face!"
+EVENT_FACE_ASK = 85           # up to here = "Is that you, Sara?"; above = a stranger
+EVENT_FACE_OFFER_AFTER = 2    # she offers to remember your face after this many messages
+if EVENT_MODE:
+    import shutil
+    for old in Path(tempfile.gettempdir()).glob("eidith_event_*"):   # left by a crash or a power cut: a guest's chat
+        try:                                  # (a folder still in use has its lock file open: Windows refuses
+            gone = old.with_name(old.name + "_old")     # the rename, so a second copy can't wipe a running one)
+            old.rename(gone)
+            shutil.rmtree(gone, ignore_errors=True)
+        except OSError:
+            pass
+    EVENT_DIR = Path(tempfile.mkdtemp(prefix="eidith_event_"))
+    EVENT_LOCK = open(EVENT_DIR / ".lock", "w")
+    MEMORY_FILE = EVENT_DIR / "memory.json"
+    LEARNED_FILE = EVENT_DIR / "learned.json"
+    TAUGHT_KNOWLEDGE_FILE = EVENT_DIR / "taught_knowledge.json"
+    UNKNOWN_LOG = EVENT_DIR / "unknown.txt"
+    CHAT_LOG_DIR = EVENT_DIR / "chat_logs"
+    _your_photos = FACES_DIR / EVENT_PRESENTER     # the presenter's face, and nobody else's
+    FACES_DIR = EVENT_DIR / "faces"
+    FACES_DIR.mkdir()
+    if _your_photos.is_dir():
+        shutil.copytree(_your_photos, FACES_DIR / EVENT_PRESENTER)
+    SAVE_CHAT_LOG = False
+    LEARNING_ENABLED = False      # nobody can teach her anything today
+    ASK_TO_REMEMBER_FACE = False
+    IDLE_TIMEOUT_SECONDS = EVENT_IDLE_SECONDS
+    LISTEN_MODE = "push"          # she only listens while someone holds Space
+    FACE_FULLSCREEN = True

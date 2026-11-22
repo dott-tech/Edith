@@ -64,6 +64,8 @@ class Learner:
         return len(self.examples) != before
 
     def retrain_in_background(self):
+        if not config.LEARNING_ENABLED:  # event mode: her brain stays exactly as it is
+            return
         with self._lock:
             if self._busy:              # already training: just train once more after
                 self._run_again = True

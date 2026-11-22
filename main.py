@@ -34,6 +34,7 @@ import time
 
 import config
 from brain import Brain, looks_like_question
+from conversation_rules import CAN_BE_NAME
 from camera import Camera
 from class_log import ClassLog
 from ears import Ears
@@ -95,7 +96,10 @@ def say(text, reply=None):
         face.show(text, expression_for(reply.intent, reply.source, feeling(text), text, face.heard))
     else:
         face.show(text, expression_for(feeling=feeling(text), text=text))
-    voice.speak(text)   # waits until she's finished talking
+    try:
+        voice.speak(text)   # waits until she's finished talking
+    except Exception as error:               # speaker unplugged: the reply is still on the screen
+        print(f"[voice] {error}")
     face.done_talking()
 
 
@@ -334,7 +338,7 @@ def offer_guest_face(brain, name):
     if answer is None or wants_to_quit(answer):
         return answer
     face.you_said(answer)
-    if not YES.search(answer) and not NO.search(answer) and (looks_like_question(answer) or ABOUT_OFFER.search(answer)):
+    if about_the_offer(answer):
         say(brain.say_line("event_face_explain", minutes=config.EVENT_GUEST_MINUTES))
         answer = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
         if answer is None or wants_to_quit(answer):
@@ -480,7 +484,7 @@ def offer_to_remember_face(brain, name):
     if answer is None or wants_to_quit(answer):
         return answer
     face.you_said(answer)
-    if not YES.search(answer) and not NO.search(answer) and (looks_like_question(answer) or ABOUT_OFFER.search(answer)):
+    if about_the_offer(answer):
         say(brain.say_line("face_offer_explain"))   # "what do you need it for?" / "is it safe?"
         answer = listen(timeout=config.IDLE_TIMEOUT_SECONDS)
         if answer is None or wants_to_quit(answer):
@@ -513,10 +517,17 @@ YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|ya|sure|ok|okay|of course|go ahead|wh
 NO = re.compile(r"^\W*(?:no|nope|nah|no thanks|don'?t|never|not now|i'?d rather not|maybe later)\b", re.IGNORECASE)
 
 
+def about_the_offer(answer):
+    """"why?", "is it safe?": about her face offer. "what is 2 plus 2" is a new question: she answers it."""
+    if YES.search(answer) or NO.search(answer) or not ABOUT_OFFER.search(answer):
+        return False
+    return len(answer.split()) <= 4 or bool(re.search(r"\b(?:it|that|this|photos?|pictures?|face|them|my)\b", answer, re.IGNORECASE))
+
+
 def not_a_bare_name(brain, text):
     """'whats up', 'hello there', 'good morning': clearly something else, so not a name."""
     words = text.split()
-    if brain.is_slang(text):                 # "bruh", "wsg", "bet": nobody's name
+    if brain.is_slang(text) and text.strip().lower() not in CAN_BE_NAME:    # "bruh", "wsg", "bet": nobody's name
         return True
     if len(words) > 2:
         return False                         # longer messages need "my name is" anyway
@@ -609,7 +620,7 @@ def safe_respond(brain, text):
         trace = traceback.format_exc()
         print(f"\n[brain error, she kept going]\n{trace}")   # (only the code's error, see below)
         try:
-            where = config.EVENT_ERRORS_FILE if config.EVENT_MODE else config.DATA_DIR / "errors.txt"
+            where = config.EVENT_ERRORS_FILE if config.EVENT_MODE else config.ERRORS_FILE
             said = "(a visitor's message, not saved)" if config.EVENT_MODE and not config.CLASS_TEST else repr(text)
             where = config.CLASS_TEST_DIR / "errors.txt" if config.CLASS_TEST else where
             with open(where, "a", encoding="utf-8") as log:

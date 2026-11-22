@@ -61,6 +61,7 @@ MATH_WORDS = [
     (r"subtract\s*(\d+(?:\.\d+)?)\s*from\s*(\d+(?:\.\d+)?)", r"\2-\1"),
     (r"multiply\s*(\d+(?:\.\d+)?)\s*(?:by|and)\s*(\d+(?:\.\d+)?)", r"\1*\2"),
     (r"divide\s*(\d+(?:\.\d+)?)\s*by\s*(\d+(?:\.\d+)?)", r"\1/\2"),
+    (r"(?<=\d)\s*multipl(?:y|e)(?: by)?\s*(?=\d)", "*"),         # "6 multiply 7", "9 multiple 3"
     (r"to the power of", "**"), (r"\bsquared\b", "**2"), (r"\bcubed\b", "**3"),
     (r"multiplied by", "*"), (r"\btimes\b", "*"), (r"divided by", "/"), (r"\bover\b", "/"),
     (r"\bplus\b", "+"), (r"\bminus\b", "-"), (r"(?<=\d)\s*x\s*(?=\d)", "*"), (r"\^", "**"),

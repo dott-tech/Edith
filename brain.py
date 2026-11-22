@@ -299,9 +299,10 @@ class Brain:
         self.said_raw = text                   # exactly as typed, for whole-message slang ("bet", "L")
         # "bruh whats 2+2", "ngl im tired", "im tired bro": the slang around a message isn't its meaning
         if not self.is_slang(text):
-            trimmed = SLANG_ION.sub(lambda m: "i don't " + m.group(1), text)
+            trimmed = SLANG_ION.sub(lambda m: "i don't " + m.group(1), HEY_THEN.sub("", text))
             trimmed = SLANG_END.sub("", SLANG_FILLER.sub("", trimmed)).strip()
             trimmed = re.sub(r"([a-zA-Z])\1{2,}", r"\1", trimmed)      # "robotttt" -> "robot"
+            trimmed = POLITE_START.sub("", trimmed) or trimmed         # "could you kindly tell me who made you"
             text = trimmed or text
             if self.is_slang(text):            # "ngl bet", "bro facts"
                 self.said_raw = text
@@ -1000,6 +1001,12 @@ class Brain:
         capital = self._capital(text)
         if capital:
             return capital
+        piece = mentions.pop("fragment", None)         # "who" ... "made you": one thought, two messages
+        if piece and piece[1] == self.turn - 1 and len(text.split()) <= 4 and not NEW_REQUEST.match(text):
+            self.pending = pending
+            return self._decide(f"{piece[0]} {text}")
+        if FRAGMENT.match(text):
+            mentions["fragment"] = (text.strip(" ?.!"), self.turn)
         # After a scary message
         if self._after_crisis():
             if NOT_SERIOUS.search(text):
@@ -1011,10 +1018,22 @@ class Brain:
             return said("soft_check", "mood_bad")
         # Not really words
         if not re.search(r"[^\W\d_]", typed):
-            if LAUGH_EMOJI.search(typed):
+            turns_ = self.context.turns
+            after_joke = bool(turns_) and turns_[-1][1] in ("joke", "laugh", "riddle", "teasing")
+            if LAUGH_EMOJI.search(typed) or (after_joke and SAD_EMOJI.search(typed)):      # (😭 after a joke = crying laughing)
                 return self._run_intent("laugh", "haha", 1.0)
+            if SAD_EMOJI.search(typed):
+                return self._run_intent("mood_bad", "im sad", 1.0)
             if HEART_EMOJI.search(typed):
                 return said("heart_back", "friendship")
+            if WAVE_EMOJI.search(typed):
+                return self._run_intent("greeting", "hi", 1.0)
+            if PRAY_EMOJI.search(typed):
+                return self._run_intent("thanks", "thanks", 1.0)
+            if FIRE_EMOJI.search(typed):
+                return said("slang_love", "compliment")
+            if ROBOT_EMOJI.search(typed):
+                return said("robot_emoji", "who_are_you")
         printed = PRINT_CODE.search(typed)
         if printed:
             return said("ran_print", "how_i_work", output=printed.group(1))
@@ -1030,6 +1049,34 @@ class Brain:
             current = mentions.get("life_talk")
             if current and "life_" + current[0] + "_think" in self.lines:
                 return Reply(self.say_line("life_" + current[0] + "_think"), "life_talk", 1.0, "understanding")
+        if WHO_MADE_YOU.match(text):
+            return self._run_intent("creator", "who made you", 1.0)
+        if ROBOT_PRAISE.match(text):
+            return self._run_intent("compliment", "you are awesome", 1.0)
+        if HER_SKILLS.search(text):
+            return self._run_intent("help", "what can you do", 1.0)
+        if HER_SIZE.search(text):
+            return said("her_parameters", "how_i_work")
+        if INSHALLAH.match(self.said_raw):
+            return said("inshallah_line", "motivation")
+        one = ASK_FOR_ONE.search(text)
+        if one:
+            tag = {"fact": "fun_fact", "fun fact": "fun_fact"}.get(one.group(1).lower(), one.group(1).lower())
+            return self._run_intent(tag, f"tell me a {one.group(1)}", 1.0)
+        if HEADS_OR_TAILS.match(text):
+            return self._run_intent("coin_flip", "flip a coin", 1.0)
+        if JUST_WHAT_DO.match(text):
+            return self._run_intent("help", "what can you do", 1.0)
+        equals = EQUALS_WHAT.match(text)
+        if equals and skills.is_math_question(equals.group(1)):
+            return self._run_intent("math", equals.group(1), 1.0)
+        if HER_GENDER.search(text):
+            self.pending = pending
+            return self._decide("are you a boy or a girl")
+        if HER_LANGUAGE.search(text):
+            return said("her_language", "how_i_work")
+        if HER_HOME.match(text):
+            return said("her_home", "where_live")
         if GOTTA_GO.match(text):
             return self._run_intent("goodbye", "bye", 1.0)
         failing = FAILING.match(text)
@@ -3149,8 +3196,8 @@ class Brain:
         return self._pick("intent:" + tag, self.intents[tag]["replies"], mood=mood)
 
     def _handle_favorite(self, text, tag):
-        match = FAVORITE_PATTERN.search(text)
-        if not match:
+        match = FAVORITE_PATTERN.search(self.typed or text) or FAVORITE_PATTERN.search(text)   # as typed:
+        if not match:                                  # the spell-fixer once turned "falafel" into "flamel"
             return self.say_line("favorite_missing")
         thing = match.group(1).lower().replace("colour", "color")
         value = clean(match.group(2))
@@ -3159,7 +3206,7 @@ class Brain:
         return self._pick("intent:favorite", self.intents[tag]["replies"], thing=thing, value=value)
 
     def _handle_hobby(self, text, tag):
-        match = HOBBY_PATTERN.search(text)
+        match = HOBBY_PATTERN.search(self.typed or text) or HOBBY_PATTERN.search(text)
         if not match:
             return self.say_line("hobby_missing")
         value = clean(match.group(1))

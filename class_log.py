@@ -125,10 +125,13 @@ class ClassLog:
         if not (self.ready and self.file):
             return
         with self._lock:
-            self.file.unlink(missing_ok=True)
-            shutil.rmtree(self.folder / "photos" / self.visitor, ignore_errors=True)
-            faulty = self.folder / "faulty.txt"
-            if faulty.exists():
-                keep = [l for l in faulty.read_text(encoding="utf-8").splitlines(True) if not l.startswith(self.visitor + " |")]
-                faulty.write_text("".join(keep), encoding="utf-8")
+            try:
+                self.file.unlink(missing_ok=True)
+                shutil.rmtree(self.folder / "photos" / self.visitor, ignore_errors=True)
+                faulty = self.folder / "faulty.txt"
+                if faulty.exists():
+                    keep = [l for l in faulty.read_text(encoding="utf-8").splitlines(True) if not l.startswith(self.visitor + " |")]
+                    faulty.write_text("".join(keep), encoding="utf-8")
+            except OSError as error:
+                print(f"[class log] {error}")
             self.file, self.last = None, None

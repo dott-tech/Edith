@@ -24,7 +24,10 @@ class Memory:
         self.people = load_json(path, {})
 
     def save(self):
-        save_json(self.path, self.people)
+        try:
+            save_json(self.path, self.people)
+        except OSError as error:             # a full disk never stops her talking
+            print(f"[memory] couldn't save: {error}")
 
     def knows(self, name):
         return name.lower() in self.people

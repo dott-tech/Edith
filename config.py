@@ -15,6 +15,7 @@ MODELS_DIR = BASE_DIR / "models"
 
 INTENTS_FILE = DATA_DIR / "intents.json"          # training data (you edit this)
 MEMORY_FILE = DATA_DIR / "memory.json"            # what Eidith remembers about people
+ERRORS_FILE = DATA_DIR / "errors.txt"             # bugs she survived (safe_respond in main.py)
 UNKNOWN_LOG = DATA_DIR / "unknown.txt"            # sentences Eidith didn't understand
 # Every conversation, one text file per person, so real chats can become tests (private:
 # never committed, "forget me" deletes it). False = no chat log at all.

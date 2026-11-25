@@ -703,6 +703,7 @@ def chat_with(brain, name, question=None):
             return False
         face.you_said(text)
         face.set_thinking()           # eyes look up while the brain works
+        brain.by_voice = _spoken                # misheard speech: she asks again instead of guessing
         reply = safe_respond(brain, text)
         notebook.exchange(text, reply, _spoken)
         if brain.just_learned:
@@ -715,6 +716,17 @@ def chat_with(brain, name, question=None):
             say(reply.text, reply)
         text = None
         answered += 1
+        if reply.intent == "face_request" and camera.ready:     # "remember my face": the offer, right now
+            text = offer_guest_face(brain, name) if config.EVENT_MODE else offer_to_remember_face(brain, name)
+            guest_offer = False
+            if text is True:
+                brain.end_session()
+                print()
+                return True
+            if text is not None and wants_to_quit(text):
+                return False
+            text = text or None
+            continue
         if reply.intent == "forget_me" and reply.end_conversation:
             camera.forget(name)       # "forget me" deletes her face photos too
             notebook.forget()         # (class test: their chat and photos too)
@@ -827,6 +839,8 @@ def run():
     brain.can_hear = ears.ready              # so "can you hear me?" gets the true answer
     face.can_talk = ears.ready
     face.on_flag = notebook.flag
+    notebook.note(f"microphone: {getattr(ears, 'mic_name', 'none')} ({getattr(ears, 'channels', '?')} channels, "
+                  f"{getattr(ears, 'rate', '?')} Hz), Whisper on the {getattr(ears, 'device_name', '?')}")
     if camera.start():
         face.look = camera.look              # her eyes follow your face
         if config.EVENT_MODE:
@@ -847,6 +861,7 @@ def run():
         print(f"[camera on] camera {config.CAMERA_INDEX}. Faces she knows: {known}")
     else:
         print(f"[camera off] {camera.problem}")
+        notebook.note(f"camera off: {camera.problem}")
     print(f"--- {config.ROBOT_NAME} is online. {how}. Type 'quit' to exit. ---\n")
 
     woke = None

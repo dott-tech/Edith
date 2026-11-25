@@ -98,8 +98,13 @@ class Ears:
             self.model, self.device_name = load_whisper(WhisperModel, model_dir)
             # Some mics can't record at 16 kHz (Windows WASAPI): then record at the
             # mic's own rate and convert afterwards, instead of crashing
+            # A plug-in mic often sends the voice on ONE side of a stereo signal (and the laptop's
+            # array has 4 channels): record up to 2 and keep the loudest, never just "channel 1"
+            info = sd.query_devices(self.device if self.device is not None else sd.default.device[0])
+            self.mic_name = info["name"]
+            self.channels = max(1, min(2, int(info["max_input_channels"])))
             try:
-                sd.check_input_settings(device=self.device, samplerate=RATE, channels=1)
+                sd.check_input_settings(device=self.device, samplerate=RATE, channels=self.channels)
                 self.rate = RATE
             except Exception:
                 self.rate = int(sd.query_devices(self.device if self.device is not None
@@ -118,8 +123,9 @@ class Ears:
 
     def _stream(self, blocks):
         def callback(data, frames, timing, status):
-            blocks.put(data[:, 0].copy())
-        return self._sd.InputStream(samplerate=self.rate, blocksize=self.block, channels=1, dtype="float32",
+            loudest = int(np.argmax(np.abs(data).max(axis=0))) if data.shape[1] > 1 else 0
+            blocks.put(data[:, loudest].copy())
+        return self._sd.InputStream(samplerate=self.rate, blocksize=self.block, channels=getattr(self, "channels", 1), dtype="float32",
                                     device=self.device, callback=callback)
 
     def calibrate(self, seconds=0.6):

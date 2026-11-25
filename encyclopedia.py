@@ -420,7 +420,10 @@ ALIASES.update({"plane": "airplane", "planes": "airplane", "aeroplane": "airplan
            # the everyday word for a subject ("what about math" found "New Math", a real chat)
            "math": "mathematics", "maths": "mathematics", "soccer": "association football",
            "football": "association football", "horses": "horse", "video games": "video game",
-           "volcanoes": "volcano"})
+           "volcanoes": "volcano",
+           # Iraqi cities, as Whisper sometimes writes them ("Kerbera", "Najif")
+           "kerbera": "karbala", "kerbela": "karbala", "kerbala": "karbala", "karbalaa": "karbala", "najif": "najaf", "nadjaf": "najaf",
+           "basrah": "basra", "mosel": "mosul", "arbil": "erbil", "hilla": "hillah"})
 
 
 class Shelf:

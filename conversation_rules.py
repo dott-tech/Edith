@@ -32,7 +32,7 @@ NAME_PATTERN = re.compile(
     re.IGNORECASE)
 
 # Words that are never a name (so "I'm tired" doesn't make you "Tired")
-NOT_NAMES = {
+NOT_NAMES = {"an", "a", "the", "outside", "dutch", 
     "hi", "hello", "hey", "yes", "no", "ok", "okay", "fine", "good", "great", "bad", "tired",
     "sad", "happy", "not", "just", "here", "back", "so", "very", "the", "a", "me", "you", "it",
     "called", "sorry", "really", "doing", "feeling", "bored", "sick", "thanks", "well", "hungry", "actually",
@@ -847,6 +847,21 @@ WAVE_EMOJI = re.compile("[\U0001F44B]")
 FIRE_EMOJI = re.compile("[\U0001F525\U0001F4AF\U0001F44F]")
 PRAY_EMOJI = re.compile("[\U0001F64F]")
 ROBOT_EMOJI = re.compile("[\U0001F916]")
+# ---------- From the class test (November 24) ----------
+SALAM_LONG = re.compile(r"^\W*(?:as+|al )?\W*sala+m+u?\W+(?:a|o)?la[iy]?kum\b", re.IGNORECASE)
+FACE_REQUEST = re.compile(r"(?<!do you )(?<!did you )(?<!do u )(?<!you still )\bremember (?:me|my face)\b(?!\?)|\b(?:take|get) (?:a |my )?(?:photo|picture|pic|selfie)s?\b|\b(?:learn|scan|save|recogni[sz]e) my face\b|"
+                          r"\bremember what i look like\b", re.IGNORECASE)
+WHAT_SHE_SEES = re.compile(r"\bwhat (?:do|can) (?:you|u) see\b|\bwhat'?s (?:on|from|in) (?:the|your) camera\b|\bwhat does (?:the|your) camera see\b", re.IGNORECASE)
+YOU_KNOW_ABOUT = re.compile(r"^\W*(?:do )?(?:you|u) know (?:about|of|anything about) (.{3,40}?)\W*$", re.IGNORECASE)
+ABOUT_IN_PLACE = re.compile(r"^\W*(?:tell me about|what is|whats|what's|who is|where is) (.{3,30}?) in (?:iraq|the world|baghdad)\W*$", re.IGNORECASE)
+OPINION_PLACE = re.compile(r"\bwhat do (?:you|u) think (?:about|of) (iraq|baghdad|kufa|najaf|karbala|basra|mosul|erbil|babylon|my country|our country)\b", re.IGNORECASE)
+WELCOME_HER = re.compile(r"^\W*welcome(?: to| back)?(?: eidith| edith)?\W*!?\W*$|^\W*welcome to eidith\W*$", re.IGNORECASE)
+WHAT_DID_YOU = re.compile(r"^\W*what (?:did|do|can) (?:you|u) do(?: exactly| here| for me)?\W*$", re.IGNORECASE)
+CREATOR_NAME_ASK = re.compile(r"\b(?:what'?s|what is|whats|tell me) (?:the )?name of (?:your|ur) creator\b|\b(?:your|ur) creator'?s name\b|\bwho is (?:your|ur) creator\b", re.IGNORECASE)
+CREATOR_INSULT = re.compile(r"\bcreators?\b.{0,30}\b(?:ugly|dumb|stupid|bad|weird|lazy|cringe|trash)\b|\b(?:ugly|dumb|stupid)\b.{0,20}\bcreators?\b", re.IGNORECASE)
+CITY_SPELLING = {"kerbera": "karbala", "karbalaa": "karbala", "karbalah": "karbala", "kerbela": "karbala", "kerbala": "karbala", "najif": "najaf", "nadjaf": "najaf", "basrah": "basra", "mosel": "mosul", "arbil": "erbil"}
+MY_NAME_INSIDE = re.compile(r"\bmy name(?:'?s| is)\s+([A-Za-z]{2,15})\W*$", re.IGNORECASE)
+CUT_OFF = re.compile(r"-\W*$|\b(\w)-\1-\1", re.IGNORECASE)
 FAILING = re.compile(r"^\W*(?:i'?m|im|i am) (?:literally |lowkey |kinda |so )?(?:failing|flunking|bombing) ([a-z ]{2,20}?)\W*$", re.IGNORECASE)
 GOTTA_GO = re.compile(r"^\W*(?:ok(?:ay)?\W+|alright\W+|aight\W+)?(?:i\s+)?(?:gotta|got to|have to|need to|gtg)\s+(?:go|leave|bounce|run|dip|head out)\b"
                       r"(?!.*\b(?:tomorrow|tmrw|later|next|tonight|soon|but)\b)", re.IGNORECASE)
@@ -892,6 +907,7 @@ SLANG_MEANS = {
     "tislam": "thanks", "tislamin": "thanks", "yislamo": "thanks", "شكرا": "thanks", "ma3a salama": "bye", "maa salama": "bye", "ma salama": "bye", "ma3 salama": "bye", "maasalama": "bye",
     "fi aman allah": "bye", "fi amanillah": "bye", "allah wiyak": "bye", "allah wiyach": "bye", "yalla bye": "bye", "مع السلامة": "bye",
     "zain": "im good", "zen": "im good", "zein": "im good", "zain alhamdulillah": "im good", "alhamdulillah": "im good", "tamam": "im good", "الحمد لله": "im good", "la": "no", "laa": "no", "لا": "no",
+    "bey": "bye", "bai": "bye", "byee": "bye", "bye bye": "bye",
 }
 CAN_BE_NAME = {"zain", "zein", "hala", "salam", "ahlan"}          # also real names: "Zain" at hello is a person
 SLANG_YES = {"ee", "aywa", "naam", "ey", "اي", "نعم", "aight bet", "ok bet", "okay bet", "yw", "np", "bet", "yessir", "yuh", "aight", "ight", "oki", "okie", "yeah", "say less", "word", "yep yep", "fasho", "fs", "for sure", "ofc", "bet bet"}
@@ -958,7 +974,7 @@ ASKS_MYSELF = re.compile(r"\b(?:should|do|can|would|could) i\b", re.IGNORECASE)
 OFFER_TAIL = re.compile(r"\s*(?:(?:Want|Should|Another|Do you want|Wanna|How about you|How are you|Tell me about|Ask me|What's a|What's something|How was)\b[^.!?]*\?|"
                         r"(?:Tell me about your hobbies|Ask me [^.!?]*)[.!])\s*$")
 SLANG_LAUGH_OR_SAD = {"dead", "crying", "im weak", "im crying", "im deceased", "deceased", "im screaming", "screaming"}
-SLANG_FILLER = re.compile(r"^\W*(?:(?:wallah|walla|habibi|yalla|anyway|anyways|btw|bruh|bro|yo|ayo|aye|ay|um|uh|ngl|tbh|fr|lowkey|highkey|deadass|honestly|nah fr|no cap|on god|ong|istg|imo|like|real quick|"
+SLANG_FILLER = re.compile(r"^\W*(?:(?:(?:hey|hi|hello|ok|okay|yo) (?:eidith|edith)|eidith|edith|wallah|walla|habibi|yalla|anyway|anyways|btw|bruh|bro|yo|ayo|aye|ay|um|uh|ngl|tbh|fr|lowkey|highkey|deadass|honestly|nah fr|no cap|on god|ong|istg|imo|like|real quick|"
                           r"quick question|okay so|ok so|pls|please)\W+)+(?=\w)", re.IGNORECASE)
 SLANG_ION = re.compile(r"^\W*ion\s+(know|care|want|like|think|get|wanna|even)\b", re.IGNORECASE)
 SLANG_END = re.compile(r"\W+(?:habibi|wallah|please|btw|bro|bruh|fam|tho|though|fr|fr fr|ngl|tbh|no cap|rn|af|lol|lmao|ong|on god|deadass|pls|plz)(?=\W*$)", re.IGNORECASE)

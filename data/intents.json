@@ -8737,6 +8737,36 @@
     "inshallah_line": [
       "Inshallah! You've got this, and I believe in you.",
       "Inshallah! Study a little, rest well, and you'll do great."
+    ],
+    "didnt_catch": [
+      "Sorry, I didn't quite catch that. Can you say it again?",
+      "Hmm, I think I misheard. Say that one more time?"
+    ],
+    "face_request_ok": [
+      "Sure, let's do it!"
+    ],
+    "face_request_no_camera": [
+      "My camera isn't on right now, so I can't see you. Sorry!"
+    ],
+    "i_see_you": [
+      "I see you! A face, right in front of me. My eyes are following you right now.",
+      "I see a face! That's you. Watch my eyes follow you."
+    ],
+    "i_see_nobody": [
+      "Right now? Nobody in front of my camera. Come closer!"
+    ],
+    "iraq_love": [
+      "{place}? I love it! I was born in Iraq, the land where writing and the wheel began. Ask me anything about it!"
+    ],
+    "welcome_thanks": [
+      "Thank you! I'm so happy to be here!",
+      "Aw, thanks! Happy to be here."
+    ],
+    "creator_name_ask": [
+      "My creator is a student at the University of Kufa. They're probably right next to me, so ask them!"
+    ],
+    "creator_defend": [
+      "Hey! My creator is awesome. And I'm not just saying that because they made me. Okay, maybe a little."
     ]
   }
 }

@@ -302,6 +302,7 @@ class Brain:
             trimmed = SLANG_ION.sub(lambda m: "i don't " + m.group(1), HEY_THEN.sub("", text))
             trimmed = SLANG_END.sub("", SLANG_FILLER.sub("", trimmed)).strip()
             trimmed = re.sub(r"([a-zA-Z])\1{2,}", r"\1", trimmed)      # "robotttt" -> "robot"
+            trimmed = re.sub(r"\b(your|ur|my) crat(?:er|or)s?\b", r"\1 creator", trimmed, flags=re.IGNORECASE)   # Whisper: "your crater"
             trimmed = POLITE_START.sub("", trimmed) or trimmed         # "could you kindly tell me who made you"
             text = trimmed or text
             if self.is_slang(text):            # "ngl bet", "bro facts"
@@ -335,6 +336,11 @@ class Brain:
             if reply.source == "intent" and reply.intent in COMPOSE_INTENTS and not self.pending:
                 reply.text = self.composer.build(reply.text, reply.intent, text, self.user,
                                                  self.context.mentions, self.say_line)
+        # Heard through the microphone and not understood: Whisper may have misheard, so she asks
+        # again instead of repeating the garbled words back ("Your joy the h-? Ugh, that's not fun")
+        if getattr(self, "by_voice", False) and reply.source != "safety" and (
+                CUT_OFF.search(original) or (reply.source in ("reaction", "fallback") and reply.confidence < 0.45 and not self._sad_moment())):
+            reply.text, reply.source = self.say_line("didnt_catch"), "fallback"
         # She never swears out loud: not by echoing you, reading a definition, or saying a rude name
         if PROFANE.search(reply.text) and (reply.source not in ("encyclopedia", "knowledge") or PROFANE.search(full[:4000])):
             reply.text = self.say_line("clean_vent" if re.search(r"\bmy\b", original, re.IGNORECASE) else "clean_reply")
@@ -450,6 +456,11 @@ class Brain:
                 self.memory.save()
             return Reply(self.say_line("topic_muted", topic=topic), "change_topic", 1.0, "understanding")
 
+        # She asked for a name and got a bare word: that's the name
+        if pending and pending.get("type") == "name":
+            name = self.extract_name(text) or (self.extract_name(text, allow_bare=True) if len(text.split()) <= 2 and not self.is_slang(text) else None)
+            if name and not PROFANE.search(name):
+                return self._run_intent("name", f"my name is {name}", 1.0)
         # In a game, and they just moved on ("what time is it" is not a guess for the riddle)
         if pending and pending.get("type") in ("riddle", "quiz", "would_you_rather") and self._left_the_game(text, pending):
             return self._leave_offer(pending, text)
@@ -1001,6 +1012,33 @@ class Brain:
         capital = self._capital(text)
         if capital:
             return capital
+        if SALAM_LONG.match(self.said_raw):
+            return said("salam_back", "greeting")
+        if FACE_REQUEST.search(text) and not re.search(r"\b(?:don'?t|do not|never|stop|delete|forget)\b", text, re.IGNORECASE):
+            return said("face_request_ok" if self.can_see else "face_request_no_camera", "face_request")
+        if WHAT_SHE_SEES.search(text):
+            sees = self.can_see and self.sees_face()
+            return said("i_see_you" if sees else "i_see_nobody" if self.can_see else "face_request_no_camera", "senses")
+        if OPINION_PLACE.search(text):
+            return said("iraq_love", "feelings_robot", place=OPINION_PLACE.search(text).group(1).title())
+        if WELCOME_HER.match(text):
+            return said("welcome_thanks", "thanks")
+        if WHAT_DID_YOU.match(text):
+            return self._run_intent("help", "what can you do", 1.0)
+        if CREATOR_NAME_ASK.search(text):
+            return said("creator_name_ask", "creator")
+        if CREATOR_INSULT.search(text):
+            return said("creator_defend", "teasing")
+        about = YOU_KNOW_ABOUT.match(typed) or ABOUT_IN_PLACE.match(typed) or YOU_KNOW_ABOUT.match(text) or ABOUT_IN_PLACE.match(text)   # (as typed: before the spell-fixer)
+        if about and not re.match(r"^(?:me|him|her|it|that|this|them|what|anything)\b", about.group(1), re.IGNORECASE):
+            subject = CITY_SPELLING.get(about.group(1).strip().lower(), about.group(1))     # Whisper: "Kerbera"
+            found = self._look_up(f"tell me about {subject}", "trivia", 1.0, False)
+            if found and found.source not in ("fallback", "asking"):
+                return found
+        inside = MY_NAME_INSIDE.search(text)                  # "hello everyone, welcome to our channel. my name is amir"
+        if inside and len(text.split()) > 4 and self.user and inside.group(1).lower() != self.user["name"].lower() \
+                and self.extract_name(f"my name is {inside.group(1)}"):
+            return self._run_intent("name", f"my name is {inside.group(1)}", 1.0)
         piece = mentions.pop("fragment", None)         # "who" ... "made you": one thought, two messages
         if piece and piece[1] == self.turn - 1 and len(text.split()) <= 4 and not NEW_REQUEST.match(text):
             self.pending = pending
@@ -3169,6 +3207,7 @@ class Brain:
     def _handle_name(self, text, tag):
         name = self.extract_name(text)
         if name is None:
+            self.pending = {"type": "name"}           # the next word is probably the name ("hseen")
             return self.say_line("name_missing")
         if self.user and name.lower() == self.user["name"].lower():
             return self.say_line("name_same")
@@ -3517,6 +3556,8 @@ class Brain:
 
     def _pick(self, key, options, **extra):
         """Pick a random reply, but never the same one twice in a row."""
+        if key == "line:didnt_catch" and not self.lines.get("didnt_catch"):
+            options = ["Sorry, I didn't quite catch that. Can you say it again?"]
         if config.EVENT_MODE:                 # guests are forgotten: her honest version of this line,
             name = key.split(":", 1)[-1]      # or else only the options that promise no memory
             test_line = self.lines.get("class_" + name.removeprefix("event_")) if config.CLASS_TEST else None   # (it IS logged)

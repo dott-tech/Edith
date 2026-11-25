@@ -56,6 +56,11 @@ class ClassLog:
         except OSError as error:
             print(f"[class log] {error}")
 
+    def note(self, text):
+        """How she started (which mic, is the camera on): the first thing to check when she misheard."""
+        if self.ready:
+            self._write(self.folder / "session.txt", f"{time.strftime('%H:%M:%S')} {text}\n")
+
     def before_name(self, text):
         """What they said before she knew who they are."""
         if self.ready and text:

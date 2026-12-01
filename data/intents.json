@@ -7165,6 +7165,10 @@
       "Okay. I'm still here if you want to talk, no pressure. And please, reach out to someone you trust today, okay? You matter.",
       "That's okay. You don't have to talk about it. But I meant what I said: please tell someone you trust how you feel. I'm here too."
     ],
+    "being_hurt": [
+      "I'm really sorry that's happening, {name}. It's not your fault, and nobody should hurt you. Please tell someone you trust today, like a relative, a teacher, or a counselor. If you're in danger right now, get somewhere safe if you can, and call your local emergency number.",
+      "Thank you for telling me, {name}. I'm so sorry. This isn't your fault, and you deserve to be safe. I'm just a robot, so please talk to someone you trust who can help, like a teacher, a relative, or a counselor. If you're in danger now, call your local emergency number."
+    ],
     "hurt_others": [
       "That sounds like a lot of anger, and it's okay to feel angry. But please don't hurt anyone. Take a few deep breaths, step away for a bit, and talk to someone you trust. Do you want to tell me what happened?",
       "Whoa, that sounds really intense. Please don't act on it. Walk away, breathe, and talk to an adult or a friend you trust right now. What made you feel this way?"

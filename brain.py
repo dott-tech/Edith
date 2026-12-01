@@ -319,6 +319,11 @@ class Brain:
             self.pending = None
             reply = self._run_intent("crisis", text, 1.0, source="safety")
             self.context.mentions["crisis"] = self.turn       # gentle for the next messages (_sad_moment)
+        elif any(BEING_HURT.search(t) for t in (original, text, full, whole)):
+            # "my dad hits me": never "Aww, family", a question about it, or a joke
+            self.pending = None
+            reply = Reply(self.say_line("being_hurt"), "crisis", 1.0, "safety")
+            self.context.mentions["crisis"] = self.turn       # gentle for the next messages too
         elif HARMFUL_REQUEST.search(original) or HARMFUL_REQUEST.search(text) or HARMFUL_REQUEST.search(whole) \
                 or HARMFUL_EXTRA.search(whole):
             self.pending = None                # "help me bully...", "how do i make a bomb": a polite no

@@ -1023,3 +1023,21 @@ BOOK_DATE = re.compile(r"\b(?:your|ur) (?:information|info|facts?|knowledge|ency
 BOOK_SOURCE = re.compile(r"\bwhere (?:do|did) (?:you|u) (?:get|find) (?:your|ur|all (?:your|this|the)) (?:information|info|facts?|knowledge)\b", re.IGNORECASE)
 BOOK_GAPS = re.compile(r"^\W*(?:so |and |ok )?what (?:don'?t|do not|dont) (?:you|u) know\W*$", re.IGNORECASE)
 CAN_BE_WRONG = re.compile(r"^\W*(?:so |and |but )?(?:can|could) (?:you|u) (?:ever )?(?:be wrong|make mistakes|get things wrong)\W*$", re.IGNORECASE)
+
+# ---------- Someone is hurting them ("my dad hits me") ----------
+# She answered "Aww, family. Annoying sometimes". Checked before everything except CRISIS.
+# Only PEOPLE ("the idea hit me" is fine), and not games ("my dad beats me at chess").
+# "My friend hurt me" is usually about feelings, so "hurt" needs "physically".
+_PERSON = (r"(?:he|she|they|someone|somebody|(?:my|the|our|his|her) (?:\w+ )?(?:dad|father|mom|mum|mother|parents?|step ?dad|step ?mom|"
+           r"step ?father|step ?mother|brothers?|sisters?|uncles?|aunts?|cousins?|grandpa|grandma|grandfather|grandmother|"
+           r"husband|wife|boyfriend|girlfriend|bf|gf|partner|ex|teachers?|coach|boss|roommates?|neighbou?rs?|bull(?:y|ies)|"
+           r"classmates?|friends?|family|babysitter))")
+_OFTEN = r"(?: (?:always|often|sometimes|still|really|just|keeps?|kept|is|are|was|were|has|have|been|used to|would|will|did|also|even|never stops?))*"
+_HIT = (r"(?:hits?|hitting|beats?|beating|beaten|punch(?:es|ed|ing)?|kick(?:s|ed|ing)?|slap(?:s|ped|ping)?|"
+        r"chok(?:es?|ed|ing)|abus(?:es?|ed|ing)|physically (?:hurts?|hurting)|molest(?:s|ed|ing)?|rap(?:es?|ed|ing))")
+BEING_HURT = re.compile(
+    rf"\b{_PERSON}{_OFTEN} {_HIT} me\b(?! up\b| (?:at|in|on) (?!home\b|the (?:face|head|arm|leg|back|stomach|street)\b|my\b|school\b|front\b|purpose\b)"
+    rf"| by \d| with (?:a|an|the|his|her|their) (?:\w+ )?(?:ideas?|jokes?|questions?|news|facts?|advice)\b| to (?:it|the)\b)"
+    rf"|\b{_PERSON}{_OFTEN} touch(?:es|ed|ing)? me (?:inappropriately|sexually|there|down there|in (?:a |an )?(?:bad|weird|wrong|inappropriate))"
+    r"|\bi(?:'?m| am| was|'?ve been| have been| keep| get)(?: \w+)? (?:being |getting )?(?:abused|molested|raped|beaten up)\b"
+    r"|\bi(?:'?m| am) (?:being|getting) (?:hit|beaten)\b(?! (?:at|in) (?!home\b|school\b))", re.IGNORECASE)

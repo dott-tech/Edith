@@ -40,7 +40,7 @@ ENCYCLOPEDIA_FILE = MODELS_DIR / "encyclopedia.db"               # made by tools
 # Big files that shouldn't sync to OneDrive live outside the project folder.
 # On the Raspberry Pi, set the EIDITH_DATA environment variable or change this line.
 BIG_DATA_DIR = Path(os.environ.get("EIDITH_DATA", Path.home() / "eidith_data"))
-FULL_WIKIPEDIA_FILE = BIG_DATA_DIR / "wikipedia_en.db"       # made by tools/build_full_wikipedia.py (~2 GB)
+FULL_WIKIPEDIA_FILE = BIG_DATA_DIR / "wikipedia_en.db"       # made by tools/build_full_wikipedia.py (2.9 GB)
 LEARNED_FILE = DATA_DIR / "learned.json"          # sentences learned while talking
 TAUGHT_KNOWLEDGE_FILE = DATA_DIR / "taught_knowledge.json"   # trivia people taught her
 MODEL_FILE = MODELS_DIR / "intent_model.joblib"   # created by train.py

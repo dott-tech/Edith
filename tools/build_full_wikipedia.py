@@ -4,7 +4,7 @@ build_full_wikipedia.py - the FULL English Wikipedia for Edith's encyclopedia.
     python tools/build_full_wikipedia.py
 
 Simple English Wikipedia (tools/build_encyclopedia.py) has 241,000 articles.
-The full English Wikipedia has ~6.4 million. Edith checks Simple Wikipedia
+The full English Wikipedia has ~6.4 million (5.9 million are kept: no lists or tiny pages). Edith checks Simple Wikipedia
 first (easier English, good for speaking) and uses this one when Simple
 Wikipedia doesn't know the subject.
 
@@ -14,7 +14,7 @@ deleted, then the next one. Never more than ~0.5 GB of temporary space.
 If it stops (internet, laptop sleep...), run it again: it continues where
 it left off.
 
-Output: config.FULL_WIKIPEDIA_FILE (outside OneDrive, ~2 GB), same layout as
+Output: config.FULL_WIKIPEDIA_FILE (outside OneDrive, 2.9 GB), same layout as
 models/encyclopedia.db, so encyclopedia.py reads both the same way.
 
 Data: Wikipedia (1 November 2023 dump), cleaned plain text by the Wikimedia

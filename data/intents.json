@@ -4438,7 +4438,7 @@
             "For small talk, I have over half a million real replies from seven conversation datasets, like DailyDialog, PersonaChat and Topical-Chat. They're filtered, so I never pretend to have a wife or a job.",
             "To read your mood, I trained on 40,000 sentences from EmpatheticDialogues, sorted into happy, sad and neutral.",
             "For word meanings, I read 30 million words, Wikipedia text plus real chats, and learned which words mean similar things.",
-            "For facts, I have Simple English Wikipedia, 241,000 easy articles, and the WordNet dictionary.",
+            "For facts, I have Simple English Wikipedia, 241,000 easy articles, plus the openings of almost 6 million articles from the full English Wikipedia, and the WordNet dictionary.",
             "And my GPT read over a million conversation lines, about six times over, to learn how sentences flow."
           ]
         },
@@ -4473,7 +4473,7 @@
             "knowledge"
           ],
           "sentences": [
-            "My facts come from Simple English Wikipedia, stored right here with no internet. It has 241,000 easy articles.",
+            "My facts come from Wikipedia, stored right here with no internet: first Simple English Wikipedia (241,000 easy articles), then the openings of almost 6 million articles from the full English Wikipedia if the easy one doesn't have it.",
             "When you ask something, I find the article, then the sentence that best matches your question. I read it, I never make facts up.",
             "For what words mean, I use WordNet, a dictionary of 146,000 English words."
           ]

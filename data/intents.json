@@ -8731,6 +8731,37 @@
       "That's me! Your friendly neighborhood robot.",
       "Hey, that's my cousin! I'm Edith."
     ],
+    "wiki_who_unknown": [
+      "I found {title}, but my encyclopedia doesn't say who {verb} it. Sorry!",
+      "Hmm, my article about {title} doesn't name who {verb} it."
+    ],
+    "wiki_opinion": [
+      "I only know {title} from my encyclopedia, so I don't have a real opinion. What do you think?"
+    ],
+    "wiki_age_died": [
+      "{title} was {age} years old. I worked it out from the dates in my encyclopedia."
+    ],
+    "wiki_compare": [
+      "Let me read you both, so you can compare. {first}: {fact1} And {second}: {fact2}"
+    ],
+    "wiki_compare_unknown": [
+      "I can't compare {first} and {second} fairly, because I don't have a number for both. Sorry!"
+    ],
+    "book_size": [
+      "I have two encyclopedias! Simple English Wikipedia, with about 241,000 articles, and the openings of about 5.9 million articles from the full English Wikipedia. Some well-known articles are missing from the big one."
+    ],
+    "book_date": [
+      "My Wikipedia is from November 2023, so I don't know about anything newer. I have no internet to check."
+    ],
+    "book_source": [
+      "From Wikipedia, saved right here with no internet, plus some facts I was given. I find the article, then read you the sentence that fits best."
+    ],
+    "book_gaps": [
+      "Lots! I don't know news after November 2023, some details, or even some famous articles. And sometimes I pick the wrong sentence."
+    ],
+    "can_be_wrong": [
+      "Yes! Sometimes I misunderstand you or pick the wrong sentence. If it's important, check it somewhere else."
+    ],
     "her_parameters": [
       "My big GPT has about 20 million parameters, all trained on my creator's previous laptop."
     ],

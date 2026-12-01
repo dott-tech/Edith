@@ -4208,6 +4208,316 @@
      ]
     }
    ]
+  },
+  {
+   "name": "one subject for a long time: marie curie (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "tell me about marie curie",
+     "has": [
+      "physicist"
+     ]
+    },
+    {
+     "say": "when was she born",
+     "has": [
+      "1867"
+     ]
+    },
+    {
+     "say": "where",
+     "has": [
+      "Warsaw"
+     ],
+     "not": [
+      "laptop"
+     ]
+    },
+    {
+     "say": "wow"
+    },
+    {
+     "say": "what did she win",
+     "has": [
+      "Nobel"
+     ],
+     "not": [
+      "Teach me",
+      "are you (?:talking|asking|telling)",
+      "went over my head",
+      "Learned something new"
+     ]
+    },
+    {
+     "say": "did she have kids",
+     "not": [
+      "Teach me",
+      "are you (?:talking|asking|telling)",
+      "went over my head",
+      "Learned something new",
+      "fifth child"
+     ]
+    },
+    {
+     "say": "how did she die",
+     "has": [
+      "radiation"
+     ],
+     "not": [
+      "Teach me",
+      "are you (?:talking|asking|telling)",
+      "went over my head",
+      "Learned something new"
+     ]
+    },
+    {
+     "say": "who was her husband",
+     "has": [
+      "Pierre"
+     ],
+     "not": [
+      "husband is a married man"
+     ]
+    },
+    {
+     "say": "what do you think about her",
+     "has": [
+      "encyclopedia"
+     ],
+     "not": [
+      "crush"
+     ]
+    },
+    {
+     "say": "how old was she when she died",
+     "has": [
+      "\\b66\\b"
+     ],
+     "not": [
+      "sorry for your loss"
+     ]
+    },
+    {
+     "say": "ok what about einstein",
+     "has": [
+      "Einstein"
+     ]
+    },
+    {
+     "say": "when was he born",
+     "has": [
+      "1879"
+     ]
+    },
+    {
+     "say": "where",
+     "has": [
+      "Ulm"
+     ]
+    },
+    {
+     "say": "did he win a prize",
+     "has": [
+      "Nobel"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "he is my brother, not einstein (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "tell me about albert einstein",
+     "has": [
+      "Einstein"
+     ]
+    },
+    {
+     "say": "when was he born",
+     "has": [
+      "1879"
+     ]
+    },
+    {
+     "say": "my brother is annoying me"
+    },
+    {
+     "say": "he keeps taking my stuff",
+     "not": [
+      "Einstein"
+     ]
+    },
+    {
+     "say": "why is he like that",
+     "not": [
+      "Einstein",
+      "encyclopedia"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "history is not grief, but my family is (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "how old was einstein when he died",
+     "has": [
+      "\\b76\\b"
+     ],
+     "not": [
+      "sorry for your loss"
+     ]
+    },
+    {
+     "say": "how old was my grandpa when he died",
+     "has": [
+      "sorry"
+     ],
+     "not": [
+      "encyclopedia"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "comparing only with real measurements (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "tell me about saturn",
+     "has": [
+      "planet"
+     ]
+    },
+    {
+     "say": "no"
+    },
+    {
+     "say": "how many moons does it have",
+     "has": [
+      "moons"
+     ]
+    },
+    {
+     "say": "and jupiter",
+     "has": [
+      "Jupiter"
+     ]
+    },
+    {
+     "say": "which one is bigger",
+     "has": [
+      "Saturn.*Jupiter"
+     ],
+     "not": [
+      "Teach me",
+      "are you (?:talking|asking|telling)",
+      "went over my head",
+      "Learned something new"
+     ]
+    },
+    {
+     "say": "what's bigger, the sun or the moon",
+     "has": [
+      "Sun.*Moon"
+     ],
+     "not": [
+      "29\\.53",
+      "Biggers"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "who did it, or an honest no (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "who discovered penicillin",
+     "has": [
+      "Fleming"
+     ]
+    },
+    {
+     "say": "who invented mouthwash",
+     "has": [
+      "doesn't"
+     ],
+     "not": [
+      "liquid"
+     ]
+    },
+    {
+     "say": "who made you",
+     "has": [
+      "Kufa|creator|student|homework"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a question is never the answer she asked for (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "who is zorblax"
+    },
+    {
+     "say": "did she have kids",
+     "not": [
+      "Learned something new",
+      "Learning it now"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "her own encyclopedia (2026-12-02)",
+   "turns": [
+    {
+     "say": "sam"
+    },
+    {
+     "say": "how big is your encyclopedia",
+     "has": [
+      "241,000",
+      "million"
+     ]
+    },
+    {
+     "say": "is your information up to date",
+     "has": [
+      "2023"
+     ]
+    },
+    {
+     "say": "what don't you know",
+     "has": [
+      "2023|details"
+     ]
+    },
+    {
+     "say": "can you be wrong",
+     "has": [
+      "Yes"
+     ]
+    }
+   ]
   }
  ]
 }

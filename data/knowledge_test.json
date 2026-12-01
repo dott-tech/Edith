@@ -1,0 +1,33 @@
+{
+  "note": "Questions about the world, for tools/knowledge_test.py. Each is asked in a fresh chat. 'dev' is for improving her; 'holdout' is only for measuring: never look at its failures while fixing things, or the score stops being fair.",
+  "dev": [
+    ["who invented the telephone", "bell"], ["who invented the light bulb", "edison|swan"], ["who discovered penicillin", "fleming"],
+    ["how tall is mount everest", "8,?84"], ["how deep is the mariana trench", "1[01],?\\d{3}|36,?\\d{3}|\\b11 k"], ["when did world war 2 end", "1945"],
+    ["who painted the mona lisa", "leonardo|vinci"], ["who founded microsoft", "gates|allen"], ["what do koalas eat", "eucalyptus"],
+    ["how long do cats live", "\\b1[0-9]\\b|\\b20\\b"], ["how fast can a cheetah run", "1[012]\\d|\\b[67]\\d\\b"], ["what causes earthquakes", "plate|fault|crust"],
+    ["what language do they speak in brazil", "portuguese"], ["what currency does japan use", "yen"], ["when did the titanic sink", "1912"],
+    ["is a tomato a fruit", "fruit|berry"], ["can penguins fly", "cannot|can't|flightless|not fly|unable"], ["how old was einstein when he died", "\\b76\\b|1955"],
+    ["what is the chemical symbol for gold", "\\bau\\b"], ["what did marie curie discover", "radium|polonium"], ["what is bitumen used for", "road|asphalt|pav"],
+    ["who wrote the odyssey", "homer"], ["what is the population of baghdad", "million"], ["who was the first president of the united states", "washington"],
+    ["where was napoleon born", "corsica|ajaccio"], ["what is the capital of mongolia", "ulaan|ulan"], ["when was the eiffel tower built", "188[79]"],
+    ["who composed the four seasons", "vivaldi"], ["what is the largest desert in the world", "antarctic|sahara"], ["who directed titanic", "cameron"],
+    ["what do pandas eat", "bamboo"], ["when was saddam hussein born", "1937"], ["what is the tallest building in the world", "burj"],
+    ["how many moons does mars have", "\\b2\\b|\\btwo\\b"], ["what is an atom made of", "proton|electron|nucleus"], ["who was the first woman in space", "tereshkova"],
+    ["what is the boiling point of water", "100"], ["who wrote war and peace", "tolstoy"], ["when did the berlin wall fall", "1989"], ["what is the national animal of australia", "kangaroo|emu"]
+  ],
+  "holdout": [
+    ["who invented the radio", "marconi|tesla|hertz"], ["who invented the airplane", "wright"], ["who discovered gravity", "newton"],
+    ["how tall is the eiffel tower", "3[0-3]\\d|1,?0\\d\\d"], ["how long is the nile river", "6,?[0-9]{3}|4,?[01]\\d\\d"], ["when did world war 1 start", "1914"],
+    ["who painted the starry night", "gogh"], ["who founded apple", "jobs|wozniak"], ["what do giraffes eat", "lea(?:f|ves)|acacia|trees|plants"],
+    ["how long do elephants live", "\\b[5-8]0\\b"], ["how much does a blue whale weigh", "1\\d\\d|\\b2\\d\\d\\b|ton"], ["what causes rain", "cloud|water vapou?r|condens"],
+    ["what language do they speak in argentina", "spanish"], ["what currency does india use", "rupee"], ["when did the french revolution start", "1789"],
+    ["is a whale a fish", "mammal"], ["can ostriches fly", "cannot|can't|flightless|not fly|unable"], ["how old was mozart when he died", "\\b35\\b|1791"],
+    ["what is the chemical symbol for iron", "\\bfe\\b"], ["what did isaac newton discover", "gravit|motion|calculus"], ["what is copper used for", "wire|electric|pipe|coin"],
+    ["who wrote pride and prejudice", "austen"], ["what is the population of mosul", "\\d"], ["who was the first emperor of rome", "augustus"],
+    ["where was muhammad ali born", "louisville|kentucky"], ["what is the capital of kazakhstan", "astana|nur"], ["when was the great wall of china built", "bc|century|dynasty"],
+    ["who composed the moonlight sonata", "beethoven"], ["what is the largest island in the world", "greenland"], ["who directed jurassic park", "spielberg"],
+    ["what do wolves eat", "meat|deer|elk|animals|prey|ungulates"], ["when was barack obama born", "1961"], ["what is the deepest lake in the world", "baikal"],
+    ["how many legs does a spider have", "\\b8\\b|eight"], ["what is bronze made of", "copper|tin"], ["who was the first man in space", "gagarin"],
+    ["what is the freezing point of water", "\\b0\\b|zero|32"], ["who wrote the little prince", "exup"], ["when did the soviet union collapse", "1991"], ["what is the national bird of the united states", "eagle"]
+  ]
+}

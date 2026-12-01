@@ -1001,3 +1001,25 @@ DAY_ASK = re.compile(r"\bwhat (?:day|date) (?:is|was|will it be|will be) (tomorr
 REQUEST_START = re.compile(r"^\W*(?:ok(?:ay)?\s+|please\s+|pls\s+)?(?:tell me|can you|could you|will you|show me|give me|let'?s|"
                            r"play|sing|teach me|quiz me|explain|help me|what is|what'?s|whats|who is|how do)\b", re.IGNORECASE)
 
+# ---------- Staying on a subject from her encyclopedia (brain.py: _about_subject) ----------
+# "where?" right after "when was she born?" = "where was she born?"
+BARE_WH = re.compile(r"^\W*(?:and |ok |okay |so )?(when|where|how|who)\W*$", re.IGNORECASE)
+HE_OR_SHE = re.compile(r"\b(?:(he|him|his)|(she|her|hers))\b", re.IGNORECASE)
+THINK_OF = re.compile(r"\bwhat do (?:you|u) think (?:about|of) (?:he|him|she|her)\W*$", re.IGNORECASE)
+AGE_DIED = re.compile(r"^\W*(?:and |so |ok |okay )?how old was (.{2,40}?) when (?:he|she|they) (?:died|passed away)\W*$", re.IGNORECASE)
+# "which one is bigger?", "what's bigger, the sun or the moon?"
+COMPARE = re.compile(r"^\W*(?:(?:and|so|ok|okay|then)\W+)*(?:which|what|who)(?:'?s| is)?(?: one| of them| planet)?(?:'?s| is)? "
+                     r"(bigger|larger|smaller|taller|older|heavier|faster|hotter|colder)\b\W*(.*?)\W*$", re.IGNORECASE)
+COMPARE_ASKS = {"bigger": "big", "larger": "big", "smaller": "big", "taller": "tall", "older": "old",
+                "heavier": "heavy", "faster": "fast", "hotter": "hot", "colder": "cold"}
+# "did she have kids" is the next question, never the answer she asked to be taught
+ASKS_NOT_TEACHES = re.compile(r"^\W*(?:and |so |but )?(?:did|does|do|is|are|was|were|has|have|had|can|could|will|would|should) "
+                              r"(?:he|she|it|they|we|there)\b", re.IGNORECASE)
+# Questions about her own encyclopedia
+BOOK_SIZE = re.compile(r"\bhow (?:big|large|long) is (?:your|ur) (?:encyclopedia|wikipedia|knowledge)\b|"
+                       r"\bhow many (?:wikipedia |encyclopedia )?articles (?:do (?:you|u) (?:have|know)|are (?:there )?in your)\b", re.IGNORECASE)
+BOOK_DATE = re.compile(r"\b(?:your|ur) (?:information|info|facts?|knowledge|encyclopedia|wikipedia) (?:up to date|updated|recent|new|old)\b|"
+                       r"\bhow (?:old|new|recent) (?:is|are) (?:your|ur) (?:information|info|facts?|knowledge|encyclopedia|wikipedia)\b", re.IGNORECASE)
+BOOK_SOURCE = re.compile(r"\bwhere (?:do|did) (?:you|u) (?:get|find) (?:your|ur|all (?:your|this|the)) (?:information|info|facts?|knowledge)\b", re.IGNORECASE)
+BOOK_GAPS = re.compile(r"^\W*(?:so |and |ok )?what (?:don'?t|do not|dont) (?:you|u) know\W*$", re.IGNORECASE)
+CAN_BE_WRONG = re.compile(r"^\W*(?:so |and |but )?(?:can|could) (?:you|u) (?:ever )?(?:be wrong|make mistakes|get things wrong)\W*$", re.IGNORECASE)

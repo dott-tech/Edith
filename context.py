@@ -39,6 +39,8 @@ class Conversation:
     topic: str = None                               # current topic (an intent name)
     mentions: dict = field(default_factory=dict)    # e.g. {"event": "physics exam", "mood": "tired"}
     subject: object = None                          # encyclopedia Article we're talking about
+    other_subject: object = None                    # the article before that ("which one is bigger?")
+    newest_subject: object = None                   # (to notice when the subject changes)
     subject_age: int = 0                            # messages since we last talked about it
     last_question: str = None                       # "how big is it?" -> reused for "what about mars?"
     life: Life = field(default_factory=Life)        # people, events, things in YOUR life (threads.py)
@@ -47,6 +49,8 @@ class Conversation:
     def add(self, text, intent, reply):
         """Remember one exchange, and update the topic and mentions."""
         self.turns = (self.turns + [(text, intent, reply)])[-10:]   # keep the last 10
+        if self.subject is not None and (self.newest_subject is None or self.subject.title != self.newest_subject.title):
+            self.other_subject, self.newest_subject = self.newest_subject, self.subject
         main_intent = intent.split(" + ")[-1]
         if main_intent not in NOT_A_TOPIC and main_intent not in ("fallback", "asking"):
             self.topic = main_intent
@@ -57,6 +61,7 @@ class Conversation:
             self.subject_age += 1
             if self.subject_age > config.SUBJECT_TURNS:     # we've moved on
                 self.subject, self.last_question = None, None
+                self.other_subject = self.newest_subject = None
 
     def _notice(self, text, intent):
         """Pick up things worth remembering for later in the conversation."""

@@ -49,7 +49,8 @@ from context import Conversation
 from discussion import Discussions
 from user_profile import Profile
 from threads import CELEBRATIONS, EVENTS, SOON, Life
-from encyclopedia import ABOUT, DEFINE, PERSONAL, REFERS_BACK, TALKS_TO_HER, WHAT_ABOUT, Article, Encyclopedia, Shelf, speakable
+from encyclopedia import ABOUT, DEFINE, PERSONAL, REFERS_BACK, TALKS_TO_HER, WHAT_ABOUT, WHO_DID, Article, Encyclopedia, Shelf, \
+    age_at_death, measured, speakable
 from knowledge import KnowledgeBase
 from learner import Learner
 from gpt import Eidith_GPT
@@ -559,7 +560,11 @@ class Brain:
 
         # 1. (b) Replies that need the WHOLE conversation, not just this message:
         #    grief, "let's talk about X", how an event went ("my exam didn't go well")
-        reply = self._conversation_moves(text, intent, confidence, sure)
+        reply = self._age_at_death(text) or self._conversation_moves(text, intent, confidence, sure)
+        if reply:
+            return reply
+        # 1z. The next question about the subject you're already talking about
+        reply = self._about_subject(text)
         if reply:
             return reply
 
@@ -1095,6 +1100,10 @@ class Brain:
             return self._run_intent("compliment", "you are awesome", 1.0)
         if HER_SKILLS.search(text):
             return self._run_intent("help", "what can you do", 1.0)
+        for pattern, key in ((BOOK_SIZE, "book_size"), (BOOK_DATE, "book_date"), (BOOK_SOURCE, "book_source"),
+                             (BOOK_GAPS, "book_gaps"), (CAN_BE_WRONG, "can_be_wrong")):
+            if pattern.search(text):
+                return said(key, "how_i_work")
         if HER_SIZE.search(text):
             return said("her_parameters", "how_i_work")
         if INSHALLAH.match(self.said_raw):
@@ -1354,12 +1363,119 @@ class Brain:
             return self._run_intent("fun_fact", text, 1.0)
         if JUST_WHATS_UP.match(text) and last_intent == "greeting":
             return self._run_intent("how_are_you", "how are you", 1.0)
-        wrote = WHO_WROTE.match(text)
-        if wrote:
-            found = self._look_up(f"tell me about {wrote.group(1)}", "trivia", 1.0, False)
-            if found and found.source == "encyclopedia":
-                return found
-        return None
+        return self._who_did(text)
+
+    def _who_did(self, text):
+        """'who invented the telephone': a sentence that says WHO (it used to describe telephones)."""
+        match = WHO_DID.match(text)
+        books = self.encyclopedia
+        if not match or not (books and books.ready):
+            return None
+        answer, score, teacher, _ = self._search_trivia(text)
+        if score >= config.KNOWLEDGE_STRONG_MATCH:
+            return self._trivia_reply(answer, score, teacher)
+        verb, thing = match.group(1).lower(), match.group(2)
+        found = books.about(thing, hint="movie film" if verb == "directed" else "")
+        if not isinstance(found, Article):
+            return None
+        sentence = books.who_did(found, verb)
+        self.context.subject = found
+        if sentence:
+            return self._fact_reply(sentence, 2.0, found)
+        return Reply(self.say_line("wiki_who_unknown", title=self._option_name(found.title), verb=verb),
+                     "encyclopedia", 1.0, "encyclopedia")
+
+    # ---------- Staying on a subject (a long chat about one thing) ----------
+
+    @staticmethod
+    def _is_about(article, he):
+        """Is this article about a man (he=True) or a woman? Counted from its own sentences."""
+        text = " ".join(article.sentences[:25])
+        men, women = len(re.findall(r"\b(?:He|he|his|him)\b", text)), len(re.findall(r"\b(?:She|she|her)\b", text))
+        mine, other = (men, women) if he else (women, men)
+        return mine >= 2 and mine > 2 * other
+
+    def _about_subject(self, text):
+        """The next question about what you're ALREADY talking about, even when it only makes
+        sense with the earlier messages: "where?", "did she have kids?", "which one is bigger?".
+        Returns None if it isn't one (people in your own life were already found by threads.py)."""
+        books, subject = self.encyclopedia, self.context.subject
+        if not (books and books.ready):
+            return None
+        match = COMPARE.match(text)
+        if match:
+            return self._compare(match.group(1).lower(), match.group(2))
+        if not isinstance(subject, Article) or self.context.subject_age > 2 or ABOUT_ME.search(text):
+            return None
+        not_found = lambda: Reply(self.say_line("wiki_not_found", title=self._option_name(subject.title)),
+                                  "encyclopedia", 1.0, "encyclopedia")
+        bare = BARE_WH.match(text)
+        if bare:
+            last = self.context.last_question
+            if not last or self.context.subject_age or self.context.topic != "encyclopedia" \
+                    or not WH_QUESTION.match(last):
+                return None
+            question = re.sub(r"^\W*[a-z']+", bare.group(1).lower(), last.strip(), count=1, flags=re.IGNORECASE)
+        else:
+            who = HE_OR_SHE.search(text)
+            if not who or not self._is_about(subject, he=bool(who.group(1))):
+                return None
+            if THINK_OF.search(text):
+                return Reply(self.say_line("wiki_opinion", title=self._option_name(subject.title)),
+                             "encyclopedia", 1.0, "encyclopedia")
+            if not looks_like_question(text) or TALKS_TO_HER.search(text):
+                return None
+            question = text
+        sentence, score = books.answer(subject, question)
+        if score < config.ENCYCLOPEDIA_ANSWER_MIN:
+            return not_found()
+        self.context.last_question = self._without_subject(question, subject)
+        return self._fact_reply(sentence, score, subject)
+
+    def _age_at_death(self, text):
+        """'how old was einstein when he died' is about history, not your grief
+        ("how old was my grandpa when he died" still is)."""
+        match = AGE_DIED.match(text)
+        if not match or ABOUT_ME.search(text) or not (self.encyclopedia and self.encyclopedia.ready):
+            return None
+        name = match.group(1).strip()
+        if re.match(r"^(?:he|she|they)$", name, re.IGNORECASE):
+            found = self.context.subject if self.context.topic == "encyclopedia" else None
+        else:
+            found = None if self.memory.knows(name) or PERSONAL.search(name) else self.encyclopedia.about(name)
+        if not isinstance(found, Article):
+            return None
+        age = next((a for a in map(age_at_death, self.encyclopedia.same_article(found)) if a), None)
+        self.context.subject = found
+        if age:
+            return Reply(self.say_line("wiki_age_died", title=self._option_name(found.title), age=age),
+                         "encyclopedia", 1.0, "encyclopedia")
+        return Reply(self.say_line("wiki_not_found", title=self._option_name(found.title)),
+                     "encyclopedia", 1.0, "encyclopedia")
+
+    def _compare(self, word, names):
+        """'which one is bigger?' / 'what's bigger, the sun or the moon?'. She doesn't do the
+        comparing: she reads the fact about each one, and only if both have a number."""
+        pair = re.match(r"(.+?)\s+or\s+(.+)$", names, re.IGNORECASE)
+        if pair:
+            articles = [self.encyclopedia.about(pair.group(i)) for i in (1, 2)]
+        elif not names and self.context.subject is not None:
+            articles = [self.context.other_subject, self.context.subject]
+        else:
+            return None
+        if not all(isinstance(a, Article) for a in articles):
+            return None
+        facts = []
+        for article in articles:
+            facts.append(next((s for a in self.encyclopedia.same_article(article)
+                               if (s := measured(a, COMPARE_ASKS[word]))), None))
+        self.context.subject = articles[1]
+        first, second = (self._option_name(a.title) for a in articles)
+        if None in facts:
+            return Reply(self.say_line("wiki_compare_unknown", first=first, second=second),
+                         "encyclopedia", 1.0, "encyclopedia")
+        return Reply(self.say_line("wiki_compare", first=first, second=second, fact1=facts[0], fact2=facts[1]),
+                     "encyclopedia", 1.0, "encyclopedia")
 
     def _riddle_why(self, text):
         """Why that riddle's answer works: the riddle they name ("a needle doesnt have an eye"),
@@ -2761,7 +2877,7 @@ class Brain:
             # A new "what/who/how..." question is never an answer ("what is the meaning of zorblax"),
             # and neither is "and japan" / "what about egypt" (the next question) or "prove it"
             if moved_on or (WH_QUESTION.match(answer) and looks_like_question(answer)) \
-                    or WHAT_ABOUT.match(answer) or NOT_AN_ANSWER.match(answer) or WILL_TRY.match(answer) \
+                    or WHAT_ABOUT.match(answer) or ASKS_NOT_TEACHES.match(answer) or NOT_AN_ANSWER.match(answer) or WILL_TRY.match(answer) \
                     or re.match(r"^\W*(?:ok(?:ay)?\s+)?(?:i'?ll|ill|i will) (?:work on|think about|try|do|look into)\b", answer, re.IGNORECASE):
                 return None
             if config.EVENT_MODE:

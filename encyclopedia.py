@@ -84,14 +84,27 @@ CLUES = [
      r"\b(?:invent\w*|discover\w*|found\w*|creat\w*|made|wr[io]te\w*|built|paint\w*|design\w*|by)\b"),
     (r"\bwhat (?:does|do) (?:it|they|he|she) eat\b|\beat\b|\bfood\b", r"\b(?:eats?|food|feeds?|diet|hunts?)\b"),
     (r"\bwhy\b", r"\b(?:because|so that|since|reason|causes?|due to)\b"),
+    # people: "did she have kids?", "who was her husband?", "what did she win?"
+    (r"\b(?:kids?|children|child|sons?|daughters?)\b", r"\b(?:children|sons|daughters?|(?:a|one|his|her) son)\b"),
+    (r"\b(?:husband|wife|married|marry)\b", r"\b(?:married|husband|wife)\b"),
+    (r"\b(?:win|won|awards?|prizes?)\b", r"\b(?:won|win|[Pp]rizes?|awards?|awarded)\b"),
+    # "what language do they speak in brazil", "what currency does japan use"
+    (r"\blanguages?\b", r"\b(?:official|main|national) languages?\b"),
+    (r"\b(?:currency|money)\b", r"\bcurrency\b"),
+    (r"\bhow long (?:do|does|can) .+ live\b", r"\b(?:lifespan|life expectancy|live (?:for|up to|to|about|around)|years old)\b"),
+    (r"\bwhat causes?\b", r"\bcaus(?:e|es|ed|ing)\b|\bbecause\b"),
+    (r"\bused for\b", r"\bused (?:for|to|in|as)\b"),
+    (r"\bhow deep\b", r"\b(?:deep|depth|deepest)\b"),
+    # "can penguins fly?"
+    (r"^\W*can (?!you\b|i\b|we\b|u\b)", r"\b(?:can|cannot|can't|able to|unable to|flightless)\b"),
     (r"\bwhat (?:is|are) (?:it|they) made of\b|\bmade of\b", r"\b(?:made|consists?|composed)\b"),
 ]
 CLUES = [(re.compile(q, re.IGNORECASE), re.compile(a, re.IGNORECASE)) for q, a in CLUES]
 # For sizes, a number is a bonus, but only together with a size word ("1,800 km/h" isn't a size)
-MEASURE = re.compile(r"\bhow (?:big|large|small|wide|far|tall|high|old|heavy|fast|long|hot|cold)\b", re.IGNORECASE)
+MEASURE = re.compile(r"\bhow (?:big|large|small|wide|deep|far|tall|high|old|heavy|fast|long|hot|cold)\b", re.IGNORECASE)
 QUESTION_FILLER = set("""what whats who whos where when why how which is are was were do does did can could will would
 tell me about know please much many big far old tall long kind thing things one ones get got really
-good bad nice cool fun interesting cute real true
+good bad nice cool fun interesting cute real true used
 """.split()) | set(ENGLISH_STOP_WORDS)
 # Some names people say differently from the article title
 ALIASES = {"ww2": "world war ii", "wwii": "world war ii", "world war 2": "world war ii", "ww1": "world war i",
@@ -108,6 +121,75 @@ MEDIA = re.compile(r"\((?:\d{4} )?(?:movie|film|album|song|band|tv series|televi
 ASKS_FOR_MEDIA = re.compile(r"\b(?:movie|film|song|album|band|music|game|book|novel|show|series|musical)\b",
                             re.IGNORECASE)
 ABBREVIATION = re.compile(r"\b(?:[A-Z]|Mr|Mrs|Ms|Dr|St|Jr|Sr|No|vs|etc|e\.g|i\.e|U\.S|U\.K|c|ca|approx|Mt)\.$")
+
+
+# "when ...?" needs a date. A sentence without one can't be the answer.
+ASKS_WHEN = re.compile(r"^\W*(?:(?:and|so|ok|okay)\W+)*(?:when\b|what year\b)", re.IGNORECASE)
+HAS_DATE = re.compile(YEAR + r"|\b\d+(?:st|nd|rd|th) century\b|\b(?:January|February|March|April|June|July|August|"
+                      r"September|October|November|December) \d|\b(?:years|centuries) ago\b|\b\d{1,4}s\b")
+# "what CURRENCY does japan use": the subject is Japan, not the article "Currency"
+ASKED_THINGS = {"currency", "language", "capital", "population", "animal", "national animal", "color", "colour", "food",
+                "president", "symbol", "chemical symbol", "temperature", "name", "age", "size", "height", "weight", "year"}
+# "when did it SINK" -> the article says "sank"
+IRREGULAR = {"sink": "sank sunk", "begin": "began begun", "fall": "fell fallen", "win": "won", "build": "built",
+             "die": "died death", "write": "wrote written", "fight": "fought", "lose": "lost", "become": "became",
+             "grow": "grew grown", "make": "made", "leave": "left", "teach": "taught", "break": "broke broken"}
+
+# "who invented the telephone": the answer must say WHO, not only be about telephones
+WHO_DID = re.compile(r"^\W*(?:(?:so|and|ok|okay|do you know|tell me)\W+)*who (?:was it that |first )?"
+                     r"(wrote|painted|invented|composed|directed|discovered|founded|designed|built|created) "
+                     r"(?!you\b|u\b|me\b|this\b|that\b|your\b|my\b)([a-z0-9' .-]{2,40}?)\W*$", re.IGNORECASE)
+DID_WORDS = {"wrote": r"wrote|written", "painted": r"painted", "invented": r"invented|patent(?:ed)?",
+             "composed": r"composed|written", "directed": r"directed", "discovered": r"discovered",
+             "founded": r"(?:co-?)?founded|established", "designed": r"designed", "built": r"built",
+             "created": r"created|invented"}
+# A name: "Alexander Graham Bell", "Leonardo da Vinci", "Homer"
+A_NAME = r"[A-Z][\w.'\u2019-]+(?:,? (?:(?:and|da|de|van|von|der|al|Sir) )?[A-Z][\w.'\u2019-]+)*"
+NOT_A_NAME = re.compile(r"^(?:The|A|An|It|Its|They|This|These|That|In|On|At|By|He|She|His|Her|When|While|After|Before|"
+                        r"Most|Many|Some|People|Scientists|There|One|Modern|Early|Although|However)\b")
+DATE = r"(?:(\d{1,2}) ([A-Z][a-z]+)|([A-Z][a-z]+) (\d{1,2})),? (\d{4})"
+LIVED = re.compile(DATE + r"[^\d()]{1,12}?" + DATE)
+MONTHS = ("January February March April May June July August September October November December").split()
+
+
+# To compare two things, the sentence must really measure THAT: the right word AND the right unit
+# ("29.53 days" isn't how big the Moon is, and "162 stories" can't be compared with meters)
+NUM = r"\d[\d,.]*\s*(?:million |billion )?"
+MEASURES = {
+    "big": (r"\b(?:diameter|radius)\b", NUM + r"(?:km|kilomet(?:er|re)s?)\b"),
+    "tall": (r"\b(?:tall|height|high)\b", NUM + r"(?:m|met(?:er|re)s?)\b"),
+    "heavy": (r"\b(?:weigh\w*|mass)\b", NUM + r"(?:kg|kilograms?|tons?|tonnes?)\b"),
+    "fast": (r"\b(?:speed|fast|run|fly)\b", NUM + r"(?:km/h|kilomet(?:er|re)s (?:per|an) hour)"),
+    "hot": (r"\b(?:temperature|hot|cold)\b", NUM + r"(?:°\s?C|degrees Celsius)"),
+    "old": (r"\b(?:born|founded|built|formed|completed|opened)\b", YEAR),
+}
+
+
+def measured(article, kind):
+    """The first sentence that gives this measurement as a number, or None."""
+    word, unit = MEASURES[kind]
+    for sentence in article.sentences:
+        if re.search(word, sentence) and re.search(unit, sentence) and not name_first(sentence, article.title):
+            return speakable(sentence, keep_brackets=True)
+    return None
+
+
+def age_at_death(article):
+    """The dates in the first sentences, "(14 March 1879 - 18 April 1955)" -> 76, or None."""
+    for sentence in article.sentences[:2]:
+        match = LIVED.search(sentence)
+        if not match:
+            continue
+        dates = []
+        for d1, m1, m2, d2, year in (match.groups()[:5], match.groups()[5:]):
+            month = m1 or m2
+            if month not in MONTHS:
+                return None
+            dates.append((int(year), MONTHS.index(month), int(d1 or d2)))
+        (by, bm, bd), (dy, dm, dd) = dates
+        age = dy - by - ((dm, dd) < (bm, bd))
+        return age if 0 < age < 125 else None
+    return None
 
 
 @dataclass
@@ -159,6 +241,16 @@ def speakable(sentence, keep_brackets=False):
     sentence = re.sub(r"\s*\(([^()]*)\)", bracket, sentence)
     sentence = re.sub(r"\s+([,.;:!?])", r"\1", sentence)
     return re.sub(r"\s{2,}", " ", sentence).strip()
+
+
+def shorter(sentence, most=35):
+    """Too long to listen to? Stop at the end of a part ("..., which ...", "...; ...").
+    Only for descriptions: in an answer, the cut part could be the answer."""
+    if len(sentence.split()) <= most:
+        return sentence
+    ends = [m.start() for m in re.finditer(r"; |, (?:where|which|while|whereas|although|and (?:may|is|was|has|can)) ?\b", sentence)
+            if 10 <= len(sentence[:m.start()].split()) <= most]
+    return sentence[:ends[-1]].rstrip(" ,;") + "." if ends else sentence
 
 
 def name_first(sentence, title):
@@ -299,7 +391,9 @@ class Encyclopedia:
                 rows = self._rows("SELECT a.id, a.title FROM titles JOIN articles a ON a.id = titles.rowid "
                                   "WHERE titles MATCH ? AND a.disambiguation=0 ORDER BY a.length DESC LIMIT 5",
                                   f'"{word}"')
-                rows = [r for r in rows if len(re.findall(r"\w+", re.sub(r"\(.*\)", "", r[1]))) <= 2]
+                # (the search compares word stems: "used" found the game "Among Us")
+                rows = [r for r in rows if len(re.findall(r"\w+", re.sub(r"\(.*\)", "", r[1]))) <= 2
+                        and any(w.startswith(word[:4]) for w in re.findall(r"\w+", r[1].lower()))]
                 if rows:
                     found.append((rows[0][0], 1))
         articles = []
@@ -317,7 +411,9 @@ class Encyclopedia:
         # about something she doesn't know: the "Machine" article doesn't answer it
         from language import VOCAB
         unknown = [w for w in content_words(question) if w.isalpha() and w not in VOCAB]
-        for article in self.find_in_question(question):
+        articles = self.find_in_question(question)
+        named = [a for a in articles if a.title.lower() not in ASKED_THINGS]
+        for article in named or articles:
             if any(w not in article.title.lower() for w in unknown):
                 continue
             only_title = not content_words(re.sub(re.escape(article.title.lower()), " ", question.lower()))
@@ -336,9 +432,33 @@ class Encyclopedia:
 
     # ---------- Reading the article ----------
 
+    @staticmethod
+    def who_did(article, verb):
+        """A sentence that says WHO invented / wrote / founded... this, or None.
+        It must name the thing (or start with "It"), and a person must be the one who did it:
+        "... was discovered by Alexander Fleming" / "Alexander Graham Bell was the first to patent..."
+        """
+        did = DID_WORDS[verb.lower()]
+        squash = lambda text: re.sub(r"[^a-z0-9]", "", text.lower())
+        thing = squash(re.sub(r"\(.*\)|^(?:The|A|An) ", "", article.title))
+        for sentence in article.sentences[:60]:
+            if thing not in squash(sentence) and not re.match(r"It\b", sentence):
+                continue
+            by = re.search(rf"\b(?:{did})\b[^.;]{{0,60}}?\bby (?:(?:the )?(?:[a-z-]+|[A-Z][a-z]+(?:ish|an|ese|ch)) ){{0,4}}({A_NAME})", sentence)
+            doer = re.match(rf"({A_NAME})(?:,[^,]{{0,60}},)?[^.;]{{0,60}}?\b(?:{did})\b(?! (?:by|in|on|at)\b)", sentence)
+            if by and not NOT_A_NAME.match(by.group(1)) and squash(by.group(1)) != thing:
+                return speakable(sentence)
+            if doer and not NOT_A_NAME.match(doer.group(1)) and thing not in squash(doer.group(1)) \
+                    and not re.search(rf"\b(?:was|were|is|are) (?:{did})\b", doer.group(0)):
+                return speakable(sentence)
+        return None
+
     def answer(self, article, question, remember=True):
         """The sentence that best answers the question, and its score (0 = nothing fits)."""
         asked = stems(content_words(question)) - stems(content_words(article.title))
+        for word, forms in IRREGULAR.items():
+            if word in content_words(question):
+                asked |= stems(forms.split())
         clues = [want for kind, want in CLUES if kind.search(question)]
         measure = MEASURE.search(question)
         follow_up = REFERS_BACK.search(question)    # "where was HE born?": prefer sentences about him
@@ -353,6 +473,12 @@ class Encyclopedia:
             plain = re.sub(r"\w+-(?=born|died)", "", sentence)        # "German-born" isn't a birth date
             hits = sum(bool(want.search(plain)) for want in clues)
             score = len(asked & words) + 0.8 * hits
+            if ASKS_WHEN.search(question):
+                if not HAS_DATE.search(plain):
+                    continue
+                if re.search(r"\bborn\b", question, re.I) and not re.search(r"\bborn\b", plain) \
+                        and not (index < 2 and (LIVED.search(sentence) or re.search(r"\(born ", sentence))):
+                    continue                        # any date isn't a birthday
             if measure:
                 if re.search(r"\d", re.sub(YEAR, "", plain)):       # (a year isn't a size)
                     score += 0.4 if hits else 0     # a size is a number ("1,800 km/h" alone isn't)
@@ -389,7 +515,7 @@ class Encyclopedia:
             if index in article.used:
                 continue
             article.used.add(index)
-            parts.append(speakable(article.sentences[index]))
+            parts.append(shorter(speakable(article.sentences[index])))
             if sum(len(p) for p in parts) > 260:        # short enough to listen to
                 break
         return " ".join(p for p in parts if p) or None
@@ -465,8 +591,28 @@ class Shelf:
                 break                          # good enough: no need for the big one
         return best
 
+    def same_article(self, article):
+        """The articles with exactly this title in all the encyclopedias, this one first."""
+        found = [article]
+        for book in self.books:
+            rows = book._rows("SELECT id FROM articles WHERE key=? AND disambiguation=0", article.title.lower())
+            other = book._article(rows[0][0]) if rows else None
+            if other and other.sentences[:1] != article.sentences[:1]:
+                found.append(other)
+        return found
+
     def answer(self, article, question, remember=True):
-        return self.books[0].answer(article, question, remember)
+        """This article's answer. If it has none, the other encyclopedia's article with the same title."""
+        sentence, score = self.books[0].answer(article, question, remember)
+        if score < config.ENCYCLOPEDIA_ANSWER_MIN:
+            for other in self.same_article(article)[1:]:
+                found = self.books[0].answer(other, question, False)
+                if found[1] >= config.ENCYCLOPEDIA_ANSWER_MIN:
+                    return found
+        return sentence, score
+
+    def who_did(self, article, verb):
+        return next((s for a in self.same_article(article) if (s := Encyclopedia.who_did(a, verb))), None)
 
     def define(self, word):
         for book in self.books:

@@ -58,6 +58,11 @@ def main():
         audio = ears.record()
         stop[0] = True
         print()
+        # the loudest moment, from 0 (nothing) to 1 (as loud as the mic can record)
+        print(f"  Loudest moment: {ears.last_peak:.3f}" + (
+            "  (nothing at all: muted, off or unplugged?)" if ears.last_peak < 0.001 else
+            "  (very quiet: turn the mic up or move closer)" if ears.last_peak < 0.05 else
+            "  (too loud, it distorts: turn the mic down)" if ears.last_peak > 0.98 else ""))
         if audio is None:
             print("  Heard nothing louder than the room. Is the mic muted, or too far away?")
             continue

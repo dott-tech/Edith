@@ -313,6 +313,27 @@ def event_face_check():
     return None
 
 
+def event_who_is_talking(brain):
+    """Someone TALKS to her at the event. She also greets faces that arrive, but after a chat ends
+    the same person may stay there and just talk again: she asked their name and called them
+    "Friend" (a real test). So she looks again, every time. Never the LAST visitor's name: it can
+    be somebody else now, and the limits are the same as for a face that arrives.
+    Returns (name or None, what they said instead of yes or no, or None)."""
+    global _event_face
+    if not (camera.ready and camera.sees_face()):
+        return None, None
+    answer = event_face_check()
+    face.set_attract(False)                       # (the check can put the "Come say hi!" screen back)
+    known, _event_face = _event_face, None
+    if known or not answer:
+        return known, None
+    if wants_to_quit(answer):
+        return None, answer
+    rest = NO.sub("", answer).strip(" ,.!?")      # "no im Ali" -> "im Ali"
+    name = brain.extract_name(rest) if rest else None
+    return (guest_name(name) if name else None), (None if name or not rest else rest)
+
+
 def presenter_check():
     """Ctrl+Shift+P: the presenter is in front of her and the crowd is watching. A real check
     with the camera (a bit more forgiving, since you asked), never a fake one."""
@@ -524,9 +545,14 @@ def about_the_offer(answer):
     return len(answer.split()) <= 4 or bool(re.search(r"\b(?:it|that|this|photos?|pictures?|face|them|my)\b", answer, re.IGNORECASE))
 
 
+NOT_NAMES = re.compile(r"^\W*(?:what|who|why|how|when|where|which|huh|me|you|nothing|nobody|no one)\W*$", re.IGNORECASE)
+
+
 def not_a_bare_name(brain, text):
     """'whats up', 'hello there', 'good morning': clearly something else, so not a name."""
     words = text.split()
+    if NOT_NAMES.match(text):                # "what?" was saved as a person called "What"
+        return True
     if brain.is_slang(text) and text.strip().lower() not in CAN_BE_NAME:    # "bruh", "wsg", "bet": nobody's name
         return True
     if len(words) > 2:
@@ -563,8 +589,16 @@ def identify_user(brain, first=None):
         if worth_answering(brain, first):
             question = first                 # "hey eidith whats 2+2": answered right after hello
     global _event_face
+    looked = False                           # event mode: has she checked the face of whoever is talking?
     if config.EVENT_MODE:                    # (a face she greeted on the "Come say hi!" screen)
         known, _event_face = _event_face, None
+        if not known and first:
+            looked = camera.ready and camera.sees_face()
+            known, instead = event_who_is_talking(brain)
+            if instead and wants_to_quit(instead):
+                return None, None
+            if instead and worth_answering(brain, instead):
+                question = instead
     else:
         known = recognize(brain)
     if known:
@@ -579,6 +613,13 @@ def identify_user(brain, first=None):
             if config.EVENT_MODE and _event_face:
                 known, _event_face = _event_face, None
                 return known, None
+            if config.EVENT_MODE:            # someone talks after the break: maybe somebody else now
+                looked = camera.ready and camera.sees_face()
+                known, instead = event_who_is_talking(brain)
+                if instead and wants_to_quit(instead):
+                    return None, None
+                if known:
+                    return known, text if worth_answering(brain, text) else None
             say(brain.say_line("ask_name") if config.EVENT_MODE else brain.say_line("wake_up") + " " + brain.say_line("ask_name"))
             if not still_to_answer(text) and not brain.extract_name(text):
                 continue
@@ -601,6 +642,12 @@ def identify_user(brain, first=None):
         if worth_answering(brain, text):
             question = text                  # answer it once we know who's asking
         if config.EVENT_MODE:                # asked once: nobody at an event wants a form to fill in
+            if not looked:                   # nobody was in view before: look once before "Friend"
+                known, instead = event_who_is_talking(brain)
+                if instead and wants_to_quit(instead):
+                    return None, None
+                if known:
+                    return known, question
             return "Friend", question
         tag, confidence = brain.classify(text)
         if tag == "greeting" and confidence >= 0.7:

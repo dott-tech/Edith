@@ -21,6 +21,7 @@ Data: Wikipedia (1 November 2023 dump), cleaned plain text by the Wikimedia
 Foundation on Hugging Face. CC BY-SA 3.0 / GFDL.
 """
 import re
+import socket
 import sqlite3
 import sys
 import time
@@ -98,8 +99,26 @@ def download(url, path):
     raise SystemExit("Download keeps failing: check the internet and run this again (it resumes).")
 
 
+def build_index(db):
+    """The search indexes. All or nothing: encyclopedia.py treats a file with a "titles"
+    table as complete, so stopping halfway must not leave an empty one behind."""
+    db.commit()
+    db.execute("BEGIN")
+    try:
+        db.execute("CREATE INDEX IF NOT EXISTS by_key ON articles(key)")
+        db.execute("CREATE INDEX IF NOT EXISTS by_base ON articles(base)")
+        if not db.execute("SELECT name FROM sqlite_master WHERE name='titles'").fetchone():
+            db.execute("CREATE VIRTUAL TABLE titles USING fts5(title, tokenize='porter unicode61')")
+            db.execute("INSERT INTO titles (rowid, title) SELECT id, title FROM articles")
+        db.commit()
+    except BaseException:                               # (Ctrl+C too)
+        db.rollback()
+        raise
+
+
 def main():
     start = time.time()
+    socket.setdefaulttimeout(60)                        # a dead connection is an error (retried), not a freeze
     downloads = config.BIG_DATA_DIR / "downloads"
     downloads.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(config.FULL_WIKIPEDIA_FILE)
@@ -120,12 +139,7 @@ def main():
         print(f"   kept {kept:,} articles ({total:,} so far, {(time.time() - start) / 60:.0f} min)", flush=True)
 
     print("Building the search indexes...", flush=True)
-    db.execute("CREATE INDEX IF NOT EXISTS by_key ON articles(key)")
-    db.execute("CREATE INDEX IF NOT EXISTS by_base ON articles(base)")
-    if not db.execute("SELECT name FROM sqlite_master WHERE name='titles'").fetchone():
-        db.execute("CREATE VIRTUAL TABLE titles USING fts5(title, tokenize='porter unicode61')")
-        db.execute("INSERT INTO titles (rowid, title) SELECT id, title FROM articles")
-    db.commit()
+    build_index(db)
     db.close()
     size = config.FULL_WIKIPEDIA_FILE.stat().st_size / 1e9
     print(f"Done: {config.FULL_WIKIPEDIA_FILE} ({size:.1f} GB) in {(time.time() - start) / 60:.0f} min")

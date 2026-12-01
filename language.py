@@ -40,6 +40,31 @@ def _known_words():
 
 
 KNOWN = _known_words()
+
+# Her training sentences spell her name "eidith", but people write "Edith". The brain reads
+# the training spelling. Other people ("Edith Piaf", "my friend Edith") stay as typed.
+TRAINED_NAME = "eidith"
+OTHER_EDITH = re.compile(
+    r"\b(?:sister|brother|friend|mom|mother|aunt|cousin|grandma|grandmother|daughter|wife|girlfriend|classmate|"
+    r"roommate|teacher|professor|doctor|boss|cat|dog)(?:'?s)?(?:\s+name)?(?:'s|\s+is|\s+was)?(?:\s+(?:named|called))?\s+$",
+    re.IGNORECASE)
+
+
+def to_trained_name(text):
+    """'bye Edith' -> 'bye eidith', but 'who was Edith Piaf' stays the same."""
+    def fix(match):
+        before, after = text[:match.start()], text[match.end():]
+        following = re.match(r"\s+([A-Za-z]+)", after)
+        surname = following and (following.group(1).lower() not in KNOWN or (
+            following.group(1)[0].isupper() and re.search(r"\b(?:who|about|by|was|is|did)\s+$", before, re.IGNORECASE)))
+        return match.group(0) if surname or OTHER_EDITH.search(before) else TRAINED_NAME
+    return re.sub(r"\bedith\b", fix, text, flags=re.IGNORECASE)
+
+
+def to_shown_name(text):
+    """Her replies always show her real name, even when they repeat your words."""
+    return re.sub(rf"\b{TRAINED_NAME}\b", config.ROBOT_NAME, text, flags=re.IGNORECASE)
+
 STRETCHED = re.compile(r"([a-z])\1{2,}")
 
 
@@ -91,7 +116,7 @@ for _word in _BY_FREQUENCY:
 KEEP_WORDS = set("""github gitignore gpu cpu rtx gtx backend frontend config auth api apis npm python javascript
 typescript html css sql postgres json repo repos deploy deploys deployed navbar popup retrain retrained retry fallback
 fallbacks dataset datasets chatbot chatbots ai ml llm llms gpt tensorflow pytorch numpy pandas linux ubuntu wifi app apps
-laptop smartphone youtube tiktok instagram discord minecraft fortnite roblox eidith kufa najaf whisper piper
+laptop smartphone youtube tiktok instagram discord minecraft fortnite roblox eidith edith kufa najaf whisper piper
 hono netlify vercel cloudflare mockup mockups ui uis ux login signup chatgpt gemini
 shitty shittier bullshit dumbass pissed fucking fuckin fucked asshole sucky lowkey highkey""".split())   # how people talk
 _RANK = {w: i for i, w in enumerate(_BY_FREQUENCY)}

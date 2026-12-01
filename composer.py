@@ -1,7 +1,7 @@
 """
-composer.py - Eidith builds her own sentences from parts.
+composer.py - Edith builds her own sentences from parts.
 
-Instead of only picking a finished reply, Eidith can assemble one:
+Instead of only picking a finished reply, Edith can assemble one:
 
     [opener]  +  [the answer]  +  [callback]  +  [follow-up question]
     "Aw."        "Family stuff     "Is your exam    "Do you have any

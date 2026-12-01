@@ -1,5 +1,5 @@
 """
-skills.py - things Eidith can DO, not just say: math, dice, coins, random numbers.
+skills.py - things Edith can DO, not just say: math, dice, coins, random numbers.
 
 Math is solved safely: the sentence is turned into a formula ("12 times 7"
 -> "12*7"), and Python's ast module checks that it only contains numbers

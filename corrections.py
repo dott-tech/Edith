@@ -1,5 +1,5 @@
 """
-corrections.py - understanding when you CORRECT Eidith.
+corrections.py - understanding when you CORRECT Edith.
 
 When she gets something wrong, people don't repeat themselves word for word.
 They say "no, I meant...", "that's not what I asked", "I was joking", or

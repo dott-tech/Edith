@@ -1,5 +1,5 @@
 """
-voice_audition.py - listen to candidate voices for Eidith and pick one.
+voice_audition.py - listen to candidate voices for Edith and pick one.
 
     python tools/voice_audition.py            play all candidates, one by one
     python tools/voice_audition.py 7          play only candidate 7

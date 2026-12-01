@@ -1,5 +1,5 @@
 """
-conversation_rules.py - WHAT Eidith recognizes in a message: the patterns and word lists.
+conversation_rules.py - WHAT Edith recognizes in a message: the patterns and word lists.
 
 brain.py decides what to DO (the steps, in order); this file only says what things LOOK
 like. Each pattern is a regular expression, written from a real message she got wrong
@@ -68,7 +68,7 @@ ANSWER_PREFIX = re.compile(r"^(?:it's|it is|its|the answer is|answer is|i think 
                            re.IGNORECASE)
 SKIP_WORDS = {"skip", "i don't know", "i dont know", "idk", "no idea", "dunno", "not sure",
               "never mind", "nevermind", "pass", "no"}
-# Intents Eidith never asks "did you mean...?" about
+# Intents Edith never asks "did you mean...?" about
 # (for trivia she offers to learn the answer instead)
 NEVER_CONFIRM = {"yes", "no", "acknowledge", "what_about_you", "trivia", "out_of_scope"}
 
@@ -118,7 +118,7 @@ WH_QUESTION = re.compile(r"^\W*(?:what|whats|who|whos|whom|whose|where|wheres|wh
 LIFE_TOPICS = {"family", "school_life", "sports", "movies_tv", "video_games", "tech", "travel", "pets", "work",
                "study", "mood_bad", "mood_good", "good_news", "hobby", "favorite", "food", "weather", "bored",
                "health", "love_life", "lonely", "dreams_future", "books", "cars", "money_shopping", "cooking", "art"}
-# Topics where Eidith gave her own opinion (so "why?" / "me too" are about her)
+# Topics where Edith gave her own opinion (so "why?" / "me too" are about her)
 ROBOT_OPINIONS = {"robot_favorites", "likes_question", "robot_hobbies", "feelings_robot", "would_you_rather",
                   "music", "age", "body", "languages", "where_live"}
 SAFE_TO_GUESS = {"out_of_scope", "politics_religion", "inappropriate"}
@@ -126,7 +126,7 @@ SAFE_TO_GUESS = {"out_of_scope", "politics_religion", "inappropriate"}
 COMPOSE_INTENTS = LIFE_TOPICS | {"music"}
 # These end the conversation, so they need extra confidence (config.ENDING_CONFIDENCE)
 ENDS_CONVERSATION = {"goodbye", "good_night", "new_person"}
-# "I ...", "my ...", "we ...": telling Eidith about your life
+# "I ...", "my ...", "we ...": telling Edith about your life
 PERSONAL_STATEMENT = re.compile(r"^(?:i|i'm|im|i've|ive|i'd|i was|my|we|we're|we've|our|today|yesterday)\b",
                                 re.IGNORECASE)
 # Intents whose handlers save to memory or have special replies: always keep them

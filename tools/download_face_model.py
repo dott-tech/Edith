@@ -20,6 +20,6 @@ if config.FACE_DETECTOR_FILE.exists():
     print(f"Already there: {config.FACE_DETECTOR_FILE}")
 else:
     config.FACE_DETECTOR_FILE.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading YuNet (230 KB) from the OpenCV model zoo...")
+    print("Downloading YuNet (230 KB) from the OpenCV model zoo...")
     urllib.request.urlretrieve(URL, config.FACE_DETECTOR_FILE)
     print(f"Saved: {config.FACE_DETECTOR_FILE} ({config.FACE_DETECTOR_FILE.stat().st_size:,} bytes)")

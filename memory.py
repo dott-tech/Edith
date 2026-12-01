@@ -1,5 +1,5 @@
 """
-memory.py - Eidith's long-term memory about each person.
+memory.py - Edith's long-term memory about each person.
 
 Everything is stored in data/memory.json, one entry per person, e.g.:
     "ali": {

@@ -1,5 +1,5 @@
 """
-gpt.py - Eidith's own tiny language model (a small GPT), trained by you.
+gpt.py - Edith's own tiny language model (a small GPT), trained by you.
 
 What it is: a "Generative Pre-trained Transformer", the same KIND of model as
 ChatGPT, but about 100,000 times smaller (~1.6 million numbers instead of
@@ -10,13 +10,13 @@ hundreds of billions). Trained on your laptop by tools/train_gpt.py on
 
 It learns one thing: given the words so far, how likely is each next word?
 
-Eidith uses that in two ways:
+Edith uses that in two ways:
 1. JUDGE: how natural is this reply to this message? We compare
    P(reply | message) with P(reply | no message). If the message makes the
    reply much MORE likely, the reply fits ("relevance"). Generic replies
    ("that's nice") fit anything, so they don't get a high relevance score.
 2. CREATIVE MODE: write a brand-new reply, one word at a time, by sampling
-   likely next words. At this size the results are often odd, so Eidith
+   likely next words. At this size the results are often odd, so Edith
    only says them when a quality filter passes them.
 
 How the model works (one "block", repeated 4 times):
@@ -35,7 +35,7 @@ try:
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
-except ImportError:          # PyTorch is optional: without it Eidith simply skips the GPT parts
+except ImportError:          # PyTorch is optional: without it Edith simply skips the GPT parts
     torch = None
 
 PAD, UNK, MSG, REP, END, CTX = 0, 1, 2, 3, 4, 5

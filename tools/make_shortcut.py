@@ -1,5 +1,5 @@
 """
-make_shortcut.py - puts an "Eidith" icon on the Windows desktop.
+make_shortcut.py - puts an "Edith" icon on the Windows desktop.
 
 Double-click it and she starts: her window opens full screen, plus a terminal
 window with her log (what she hears, the intent she picked, how sure she was,
@@ -15,8 +15,8 @@ How it works:
    opens NO terminal; main.py then writes its messages to data/last_run.log.
 
 Run it with the Python you want her to use (the GPU one):
-    C:\\Users\\alawy\\venvs\\eidith-gpu\\Scripts\\python.exe tools\\make_shortcut.py           (with the log)
-    C:\\Users\\alawy\\venvs\\eidith-gpu\\Scripts\\python.exe tools\\make_shortcut.py --no-log  (no terminal)
+    C:\\Users\\<you>\\venvs\\eidith-gpu\\Scripts\\python.exe tools\\make_shortcut.py           (with the log)
+    C:\\Users\\<you>\\venvs\\eidith-gpu\\Scripts\\python.exe tools\\make_shortcut.py --no-log  (no terminal)
 """
 import io
 import os

@@ -1,10 +1,10 @@
 """
-knowledge.py - Eidith's trivia knowledge, like a tiny search engine.
+knowledge.py - Edith's trivia knowledge, like a tiny search engine.
 
 Two sources of facts:
 - data/knowledge.json: built-in facts you wrote
-- data/taught_knowledge.json: facts people taught Eidith while talking
-  (each one remembers who taught it, because Eidith can't check if it's true)
+- data/taught_knowledge.json: facts people taught Edith while talking
+  (each one remembers who taught it, because Edith can't check if it's true)
 
 When you ask something, we find the stored question that looks most like
 yours and return its answer, but only if it's similar enough.
@@ -58,7 +58,7 @@ class KnowledgeBase:
         Returns (answer, score, taught_by, new_words):
         - taught_by is None for built-in facts
         - new_words lists words that appear in NO stored question. If there are
-          any, the question is probably about something Eidith doesn't know
+          any, the question is probably about something Edith doesn't know
           ("tallest building" looks a lot like "tallest animal"!), so the
           brain only trusts a near-exact match."""
         word_scores = cosine_similarity(self.words.transform([text]), self.word_vectors)[0]

@@ -1,5 +1,5 @@
 {
-  "about": "Eidith's opinions, for real discussions (discussion.py). Each topic: words that name it, her position (balanced, kind, never political or religious), reasons she gives one at a time ('why?'), answers to common arguments (matched by words in your message), and what she says when you agree or disagree. Add your own topics!",
+  "about": "Edith's opinions, for real discussions (discussion.py). Each topic: words that name it, her position (balanced, kind, never political or religious), reasons she gives one at a time ('why?'), answers to common arguments (matched by words in your message), and what she says when you agree or disagree. Add your own topics!",
   "topics": [
     {
       "name": "AI",

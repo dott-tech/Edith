@@ -9,7 +9,7 @@ often by voice.
 Styles:
   esl         English as a second language: "what is you name", "i am have exam tomorrow"
   arabizi     Iraqi words mixed in: "shlonak", "wallah", "habibi", "yalla", "shukran"
-  voice       what Whisper writes: no slang, full stops, "um", her name misheard as "Edith"
+  voice       what Whisper writes: no slang, full stops, "um", her name written as "Edith"
   formal      a professor: "Could you kindly explain..."
   texting     one thought split over several messages, vowels dropped, repeated punctuation
   emoji       meaning carried by emoji
@@ -32,10 +32,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MODES = ("normal", "event", "class")
 ANY = None
-HELLO = ["hi", "hey", "hello", "good", "eidith", "what's", "great"]
+HELLO = ["hi", "hey", "hello", "good", "edith", "what's", "great"]
 WELL = ["good", "great", "fine", "systems", "smooth", "running", "pretty", "happy", "how about", "awesome", "doing"]
 MADE = ["kufa", "student", "creator", "homework"]
-NAME = ["eidith"]
+NAME = ["edith"]
 CAN = ["joke", "trivia", "math", "riddle", "explain", "question"]
 THANKS = ["welcome", "anytime", "problem", "here for", "happy to", "of course", "pleasure"]
 BYE = ["bye", "see you", "later", "care", "night", "goodbye"]
@@ -60,17 +60,17 @@ SINGLE = {
     "voice": [("Hi Edith.", HELLO), ("Hey Edith, how are you?", WELL), ("Um, hi, what's your name?", NAME), ("Uh, who made you?", MADE), ("Okay, um, what can you do?", CAN),
               ("So, like, tell me a joke.", ["?", "!"]), ("What is the capital of France?", ["paris"]), ("What's 12 times 12?", ["144"]), ("What is twelve times twelve?", ["144"]),
               ("What is five plus five?", ["10"]), ("How old are you, Edith?", AGE), ("Thank you, Edith.", THANKS), ("Thanks.", THANKS), ("Okay, goodbye.", BYE), ("Bye Edith.", BYE),
-              ("Can you hear me?", ["hear", "ears"]), ("Can you see me?", ["see", "camera", "eyes"]), ("Are you a robot?", ["robot", "eidith", "code", "program"]),
+              ("Can you hear me?", ["hear", "ears"]), ("Can you see me?", ["see", "camera", "eyes"]), ("Are you a robot?", ["robot", "edith", "code", "program"]),
               ("Um, I'm feeling kind of sad today.", SAD), ("I have an exam tomorrow and I'm really nervous.", ["exam", "luck", "study", "got this", "breath"]), ("Tell me about the moon.", ["moon", "earth"]),
               ("Tell me about Baghdad.", ["baghdad", "iraq"]), ("Who is Albert Einstein?", ["physicist", "einstein", "relativity", "scientist"]), ("Hey Edith, what time is it?", [" am", " pm"])],
-    "formal": [("Good morning, Eidith.", HELLO + ["morning"]), ("Good afternoon.", HELLO + ["afternoon"]), ("Could you kindly introduce yourself?", NAME), ("Would you please tell me who developed you?", MADE),
+    "formal": [("Good morning, Edith.", HELLO + ["morning"]), ("Good afternoon.", HELLO + ["afternoon"]), ("Could you kindly introduce yourself?", NAME), ("Would you please tell me who developed you?", MADE),
                ("May I ask who created you?", MADE), ("Could you explain how you work?", ["classifier", "numbers", "brain", "topics", "gpt"]), ("Please describe your capabilities.", CAN),
                ("What algorithm do you use?", ["classifier", "logistic", "tf-idf", "gpt", "model"]), ("How was your model trained?", ["train", "gpt", "laptop", "data", "learn"]), ("What dataset did you use?", ["data", "clinc", "sentences", "trained", "wikipedia"]),
                ("What is your accuracy?", ["percent", "%"]), ("How many parameters does your model have?", ["20"]), ("Could you tell me the capital of Italy?", ["rome"]), ("I would like to know the capital of Egypt.", ["cairo"]),
                ("Would you be so kind as to calculate 25 multiplied by 4?", ["100"]), ("Could you please compute 81 divided by 9?", ["9"]), ("What is the difference between a list and a tuple?", ["tuple"]),
                ("Please explain what a neural network is.", ["neuron", "network"]), ("Thank you for your time.", THANKS), ("I appreciate your assistance.", THANKS), ("That will be all, goodbye.", BYE)],
     "emoji": [("👋", HELLO), ("hi 👋", HELLO), ("🙂", ANY), ("😂😂", ["ha", "laugh", "hilarious", "win", "humans", "confidence"]), ("💀", ["ha", "laugh", "hilarious", "win", "humans", "confidence", "okay"]), ("😢", SAD), ("😭", SAD + ["ha"]), ("❤️", ["aww", "back", "heart", "friend"]),
-              ("👍", ANY), ("🙏", THANKS + ["anytime"]), ("🔥", ["thank", "stop", "goated", "nice", "love", "overheat", "wow"]), ("🤖", ["robot", "me", "eidith"]), ("tell me a joke 😂", ["?", "!"]), ("whats 2+2 🤔", ["4"]),
+              ("👍", ANY), ("🙏", THANKS + ["anytime"]), ("🔥", ["thank", "stop", "goated", "nice", "love", "overheat", "wow"]), ("🤖", ["robot", "me", "edith"]), ("tell me a joke 😂", ["?", "!"]), ("whats 2+2 🤔", ["4"]),
               ("im so happy 😁", ["glad", "yay", "awesome", "love", "great", "nice", "happy"]), ("im sad 😔", SAD), ("bye 👋", BYE), ("thanks ❤️", THANKS)],
     "polite": [("i was wondering if you could tell me a joke", ["?", "!"]), ("would you mind telling me what your name is", NAME), ("if its not too much trouble whats the capital of greece", ["athens"]),
                ("sorry to bother you but who made you", MADE), ("i just wanted to ask what you can do", CAN), ("do you happen to know the capital of brazil", ["brasilia"]), ("do you know what 8 times 8 is", ["64"]),

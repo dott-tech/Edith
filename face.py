@@ -1,5 +1,5 @@
 """
-face.py - Eidith's face (phase 4): two glowing eyes and a mouth, drawn with pygame.
+face.py - Edith's face (phase 4): two glowing eyes and a mouth, drawn with pygame.
 
 Everything is drawn from simple shapes (rounded rectangles, ellipses, lines),
 30 times a second. No image files.
@@ -15,7 +15,7 @@ How it moves:
 It runs in its own thread, so the conversation loop in main.py doesn't change:
 main.py only tells it "she's saying this", "she's listening", "she's thinking".
 If pygame is missing or there's no screen, `ready` is False and every method
-does nothing: Eidith works exactly as before, just without a face.
+does nothing: Edith works exactly as before, just without a face.
 
 The window is also the chat (FACE_CHAT): the conversation in bubbles under the face,
 and a text box. Type and press Enter to send; Space or Enter in an empty box = talk
@@ -74,7 +74,7 @@ HAPPY_INTENTS = {"laugh", "thanks", "greeting", "mood_good", "friendship", "me_t
 EXCITED_INTENTS = {"good_news", "occasions"}
 WINK_INTENTS = {"joke", "teasing"}
 SAD_INTENTS = {"mood_bad", "crisis", "my_fault", "health", "lonely"}
-LOVE = re.compile(r"\b(?:love|luv)\s+(?:you|u)\b|\bi\s+love\s+eidith\b", re.IGNORECASE)
+LOVE = re.compile(r"\b(?:love|luv)\s+(?:you|u)\b|\bi\s+love\s+(?:edith|eidith)\b", re.IGNORECASE)
 THINKING_INTENTS = {"math", "riddle", "quiz", "why_question", "how_i_work", "confused"}
 FACT_SOURCES = {"encyclopedia", "knowledge"}
 SURPRISE = re.compile(r"^\W*(?:whoa|woah|wow|oh wow|no way|really\?|what\?!|ooh)\b", re.IGNORECASE)

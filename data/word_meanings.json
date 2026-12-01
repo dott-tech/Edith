@@ -1,5 +1,5 @@
 {
-  "about": "Hand-written word knowledge. 'synonyms': train.py makes extra training sentences by swapping a word for others in its group ('you're smart' -> 'you're clever'). 'positive'/'negative': features.py counts these words, so Eidith can tell 'you're broken' is negative even if 'broken' never appeared in training.",
+  "about": "Hand-written word knowledge. 'synonyms': train.py makes extra training sentences by swapping a word for others in its group ('you're smart' -> 'you're clever'). 'positive'/'negative': features.py counts these words, so Edith can tell 'you're broken' is negative even if 'broken' never appeared in training.",
   "synonyms": [
     [
       "smart",

@@ -1,9 +1,9 @@
 """
-train_reader.py - fine-tune Eidith's GPT into the READER (reader.py).
+train_reader.py - fine-tune Edith's GPT into the READER (reader.py).
 
 Starts from the trained GPT (config.GPT_FILE), adds a small layer that scores
 intents, and trains on the SAME example sentences as train.py (plus their typo
-and synonym versions). Half the time, a line Eidith could have said just
+and synonym versions). Half the time, a line Edith could have said just
 before is put in front, so the reader learns to use what she said, and also
 to read a message alone.
 
@@ -32,7 +32,7 @@ from reader import IntentReader, encode
 
 
 def context_pools(data):
-    """For each intent: lines Eidith says that it often FOLLOWS (intents whose
+    """For each intent: lines Edith says that it often FOLLOWS (intents whose
     expect_next lists it), so the made-up 'before' lines are realistic."""
     replies = {i["tag"]: [r for r in i.get("replies", []) if "{" not in r] for i in data["intents"]}
     anything = [r for rs in replies.values() for r in rs]
@@ -180,7 +180,7 @@ def main():
     model, vocab, settings, index = fine_tune(aug_x, aug_y, classes, data, args, dev=(dev_x, dev_y))
     save(model, vocab, settings, classes, config.READER_FILE.with_name("reader_test.pt"))
 
-    print(f"\nThe classifier (train.py's best settings), trained on the same 80%...")
+    print("\nThe classifier (train.py's best settings), trained on the same 80%...")
     all_aug_x, all_aug_y, _ = train.augment(train_x, train_y)
     classifier = train.build_model(*train.load_best_settings()).fit(all_aug_x, all_aug_y)
     lr = classifier.predict_proba(test_x)

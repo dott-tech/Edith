@@ -1,5 +1,5 @@
 """
-train_gpt.py - train Eidith's tiny GPT on your laptop (CPU).
+train_gpt.py - train Edith's tiny GPT on your laptop (CPU).
 
     python tools/train_gpt.py                 # default: up to 75 minutes
     python tools/train_gpt.py --minutes 20    # shorter
@@ -9,8 +9,8 @@ train_gpt.py - train Eidith's tiny GPT on your laptop (CPU).
 
 Training text: ~300,000 real conversation turns (DailyDialog, PersonaChat,
 EmpatheticDialogues; ALL of them, not only the robot-safe ones, because
-here the model learns how language flows, and Eidith never says these
-sentences directly) + Eidith's own sentences paired with her replies, so it
+here the model learns how language flows, and Edith never says these
+sentences directly) + Edith's own sentences paired with her replies, so it
 also learns her style.
 
 How training works:
@@ -58,7 +58,7 @@ def load_pairs():
     for source in (pairs_dailydialog, pairs_personachat, pairs_empathetic):
         for message, reply, _ in source():
             pairs.append((tidy(message), tidy(reply)))
-    # Eidith's own style: each training sentence paired with replies of its intent
+    # Edith's own style: each training sentence paired with replies of its intent
     data = json.loads(config.INTENTS_FILE.read_text(encoding="utf-8"))
     rng = random.Random(config.RANDOM_SEED)
     own = 0
@@ -68,7 +68,7 @@ def load_pairs():
             for reply in rng.sample(replies, min(2, len(replies))):
                 pairs.append((pattern, reply))
                 own += 1
-    print(f"{len(pairs):,} pairs ({own:,} from Eidith's own intents)")
+    print(f"{len(pairs):,} pairs ({own:,} from Edith's own intents)")
     return pairs
 
 
@@ -77,7 +77,7 @@ def load_triples(context_drop=0.0, own_repeat=1):
     so the GPT learns what fits the whole exchange, not just the last message.
     context_drop: share of examples whose earlier line is left out, so the model
     also works when it only sees one message.
-    own_repeat: Eidith's own sentences are used this many times, so her style
+    own_repeat: Edith's own sentences are used this many times, so her style
     isn't drowned out by a million other people's."""
     rng = random.Random(config.RANDOM_SEED)
     triples = []
@@ -91,7 +91,7 @@ def load_triples(context_drop=0.0, own_repeat=1):
     if context_drop:
         triples = [("" if rng.random() < context_drop else b, m, r) for b, m, r in triples]
     own = [("", message, reply) for message, reply in own_style_pairs()] * own_repeat
-    print(f"{len(triples) + len(own):,} examples ({soda:,} from SODA, {len(own):,} from Eidith's own intents"
+    print(f"{len(triples) + len(own):,} examples ({soda:,} from SODA, {len(own):,} from Edith's own intents"
           f"{f' = {own_repeat} copies' if own_repeat > 1 else ''})")
     return triples + own
 
@@ -157,7 +157,7 @@ def main():
     parser.add_argument("--context", action="store_true", help="train on 'earlier line <ctx> message -> reply'")
     parser.add_argument("--context-drop", type=float, default=0.0,
                         help="--context: share of examples trained WITHOUT the earlier line (e.g. 0.5)")
-    parser.add_argument("--own-repeat", type=int, default=1, help="--context: copies of Eidith's own sentences")
+    parser.add_argument("--own-repeat", type=int, default=1, help="--context: copies of Edith's own sentences")
     parser.add_argument("--vocab", type=int, default=VOCAB_SIZE, help="words the model knows (more = fewer <unk>)")
     parser.add_argument("--device", default="auto", help="auto (graphics card if PyTorch sees one), cuda or cpu")
     args = parser.parse_args()

@@ -1,5 +1,5 @@
 """
-threads.py - the things in YOUR life that Eidith keeps track of during a conversation.
+threads.py - the things in YOUR life that Edith keeps track of during a conversation.
 
 A "thread" is one thing you told her about:
     your sister        (a person: "she", "her")
@@ -134,7 +134,7 @@ class Life:
         """Find people / events / things in a message. Returns the threads it touched."""
         touched = []
         lower = text.lower()
-        # "you're my girlfriend now" / "be my best friend": about Eidith, not someone in your life
+        # "you're my girlfriend now" / "be my best friend": about Edith, not someone in your life
         lower = re.sub(r"\b(?:you'?re|youre|ur|you are|u r|be|will you be|you'?ll be) (?:like )?my \w+(?: \w+)?", " ", lower)
         for person in sorted(PEOPLE, key=len, reverse=True):
             if re.search(rf"\bmy {person}\b", lower) or re.search(rf"\b(?:with|to|and) my {person}\b", lower):

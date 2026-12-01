@@ -1,5 +1,5 @@
 """
-sounds.py - Eidith's little sound effects (phase 5).
+sounds.py - Edith's little sound effects (phase 5).
 
 No sound files: every sound is made here with numpy, from sine waves. A note
 is just  sin(2 * pi * frequency * time),  shaped by an "envelope" (a quick

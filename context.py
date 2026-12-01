@@ -1,8 +1,8 @@
 """
-context.py - Eidith's memory of the CURRENT conversation ("dialogue state").
+context.py - Edith's memory of the CURRENT conversation ("dialogue state").
 
 memory.py remembers people across visits (name, favorites...). This file
-tracks what's happening right now, so Eidith can follow the path of the
+tracks what's happening right now, so Edith can follow the path of the
 conversation:
 
 - turns:    the last few messages and replies
@@ -14,7 +14,7 @@ conversation:
             messages about other things (config.SUBJECT_TURNS).
 
 That's how "tell me more" knows WHAT to tell more about, how "wish me luck"
-becomes "Good luck on your exam!", and how Eidith can say goodbye with
+becomes "Good luck on your exam!", and how Edith can say goodbye with
 "Good luck on your exam!" or ask on your next visit "How did your exam go?".
 """
 import re
@@ -35,7 +35,7 @@ NOT_A_SUBJECT = {"big", "an", "a", "the", "my", "next", "this", "that", "importa
 
 @dataclass
 class Conversation:
-    turns: list = field(default_factory=list)      # (what you said, intent, what Eidith said)
+    turns: list = field(default_factory=list)      # (what you said, intent, what Edith said)
     topic: str = None                               # current topic (an intent name)
     mentions: dict = field(default_factory=dict)    # e.g. {"event": "physics exam", "mood": "tired"}
     subject: object = None                          # encyclopedia Article we're talking about

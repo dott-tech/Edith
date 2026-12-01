@@ -1,8 +1,8 @@
 """
-reader.py - the READER: Eidith's own GPT, fine-tuned to understand what you mean.
+reader.py - the READER: Edith's own GPT, fine-tuned to understand what you mean.
 
 The intent classifier (train.py) reads a message as a bag of words and
-character chunks. It never sees word ORDER or what Eidith said just before.
+character chunks. It never sees word ORDER or what Edith said just before.
 The reader starts from her big GPT (gpt.py, 20 million numbers that already
 learned how conversations go, from millions of sentences) and adds ONE small
 layer on top: from the GPT's understanding of
@@ -27,7 +27,7 @@ try:
     import torch
     import torch.nn as nn
     from gpt import TinyGPT, pick_device
-except ImportError:              # no PyTorch: Eidith works without the reader
+except ImportError:              # no PyTorch: Edith works without the reader
     torch = None
 
 if torch is not None:

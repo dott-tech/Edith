@@ -1,5 +1,5 @@
 """
-config.py - every setting and file path for Eidith, in one place.
+config.py - every setting and file path for Edith, in one place.
 
 To move the robot to a Raspberry Pi, you should only ever need to change
 values in this file. All paths are built relative to this file's folder,
@@ -14,9 +14,9 @@ DATA_DIR = BASE_DIR / "data"
 MODELS_DIR = BASE_DIR / "models"
 
 INTENTS_FILE = DATA_DIR / "intents.json"          # training data (you edit this)
-MEMORY_FILE = DATA_DIR / "memory.json"            # what Eidith remembers about people
+MEMORY_FILE = DATA_DIR / "memory.json"            # what Edith remembers about people
 ERRORS_FILE = DATA_DIR / "errors.txt"             # bugs she survived (safe_respond in main.py)
-UNKNOWN_LOG = DATA_DIR / "unknown.txt"            # sentences Eidith didn't understand
+UNKNOWN_LOG = DATA_DIR / "unknown.txt"            # sentences Edith didn't understand
 # Every conversation, one text file per person, so real chats can become tests (private:
 # never committed, "forget me" deletes it). False = no chat log at all.
 CHAT_LOG_DIR = DATA_DIR / "chat_logs"
@@ -48,12 +48,12 @@ BEST_SETTINGS_FILE = MODELS_DIR / "best_settings.json"       # found by train.py
 REPORTS_DIR = BASE_DIR / "reports"                # train.py saves its report + chart here
 
 # ---------- Personality ----------
-ROBOT_NAME = "Eidith"
+ROBOT_NAME = "Edith"
 LANGUAGE = "en"   # only English for now; Arabic would need its own intents file
 
 # ---------- Brain ----------
 # If the classifier's best guess is less sure than this (0.0 to 1.0),
-# Eidith says a fallback line instead of guessing.
+# Edith says a fallback line instead of guessing.
 # Tested with 40 intents: real sentences mostly score 0.7-0.99,
 # off-topic ones up to ~0.6. A polite "I didn't get that" beats a wrong answer.
 CONFIDENCE_THRESHOLD = 0.60
@@ -65,7 +65,7 @@ CONFIDENCE_THRESHOLD = 0.60
 # messages as 0.55 (only 8% slip through) but answers 7% more real ones.
 TRUST_CONFIDENCE = 0.90
 MIN_CLOSENESS = 0.45
-# Context: after Eidith asks "How about you?", mood answers are more likely.
+# Context: after Edith asks "How about you?", mood answers are more likely.
 # The intents listed in "expect_next" get their probability multiplied by this.
 CONTEXT_BOOST = 1.5
 # Messages with two parts ("im good, what should we talk about") get two
@@ -103,8 +103,8 @@ ENDING_CONFIDENCE = 0.85
 # wrong topic replies were 0.61-0.85 sure, right ones mostly 0.93+)
 PERSONAL_TOPIC_CONFIDENCE = 0.90
 
-# ---------- Eidith's tiny GPT (gpt.py) ----------
-USE_GPT = True              # needs PyTorch + tools/train_gpt.py; Eidith works without it
+# ---------- Edith's tiny GPT (gpt.py) ----------
+USE_GPT = True              # needs PyTorch + tools/train_gpt.py; Edith works without it
 # Where her GPT and reader run: "auto" = the graphics card if PyTorch can use one
 # (the eidith-gpu venv), otherwise the CPU. "cpu" or "cuda" to force one.
 # On the GPU the CPU stays free for her voice and face, so they don't stutter.
@@ -121,7 +121,7 @@ GPT_FIT_MIN = 0.3
 GPT_CREATIVE_TRIES = 8      # creative mode: sentences written, the best one that passes the filter is said
 
 # ---------- Encyclopedia (encyclopedia.py: Simple English Wikipedia + WordNet) ----------
-USE_ENCYCLOPEDIA = True     # needs tools/build_encyclopedia.py; Eidith works without it
+USE_ENCYCLOPEDIA = True     # needs tools/build_encyclopedia.py; Edith works without it
 ENCYCLOPEDIA_SENTENCES = 2  # sentences she says at a time ("tell me more" gives the next ones)
 ENCYCLOPEDIA_ANSWER_MIN = 1.0   # how well a sentence must match a question to be the answer
 SUBJECT_TURNS = 5           # "how big is it?" means the last subject for this many messages
@@ -131,11 +131,11 @@ LEARNING_ENABLED = True
 # A sentence someone taught her counts this many times in training (one lesson among
 # 8,000 examples would barely change anything). An exact repeat of a lesson is used directly.
 LESSON_WEIGHT = 3
-# Who may teach Eidith. Empty list = anyone she talks to.
+# Who may teach Edith. Empty list = anyone she talks to.
 # Example: TEACHERS = ["ali"]  -> only Ali's lessons are saved.
 TEACHERS = []
 # If the classifier's confidence is between ASK_THRESHOLD and
-# CONFIDENCE_THRESHOLD, Eidith asks "did you mean...?" instead of giving up.
+# CONFIDENCE_THRESHOLD, Edith asks "did you mean...?" instead of giving up.
 ASK_THRESHOLD = 0.30
 # After asking "did you mean...?", wait at least this many messages before asking again
 ASK_COOLDOWN = 3
@@ -172,7 +172,7 @@ VOICE_THREADS = 6            # CPU threads for Kokoro (None = half the cores); t
 
 KOKORO_MODEL = VOICES_DIR / "kokoro-v1.0.int8.onnx"
 KOKORO_VOICES = VOICES_DIR / "voices-v1.0.bin"
-KOKORO_BLEND = ("af_heart", "af_bella")   # Eidith's voice is a mix of these two
+KOKORO_BLEND = ("af_heart", "af_bella")   # Edith's voice is a mix of these two
 KOKORO_MIX = 0.5                          # share of the first voice
 
 PIPER_MODEL = VOICES_DIR / "en_US-hfc_female-medium.onnx"
@@ -180,7 +180,7 @@ PIPER_SPEED = 1.05
 PIPER_NOISE = 0.6            # expressiveness: higher = livelier, lower = smoother
 
 # Words the voice says wrong: write how they should sound
-PRONUNCIATIONS = {"Eidith": "Ee-dith"}
+PRONUNCIATIONS = {"Edith": "Ee-dith", "Eidith": "Ee-dith"}   # (the second one is her old spelling)
 
 # ---------- Listening (phase 3: ears.py) ----------
 LISTENING_ENABLED = True     # False = typing only
@@ -197,11 +197,11 @@ SILENCE_SECONDS = 2.0        # this much quiet after you speak = you're done (1.
 MAX_LISTEN_SECONDS = 15      # longest she records at once
 NO_SPEECH_SECONDS = 6        # push mode: if you say nothing for this long, she stops listening
 # Words Whisper might hear instead of her name
-HEARD_AS_NAME = ["edith", "idith", "eadith", "e dith", "ee dith", "edith's"]   # not "edit": that's a real word
+HEARD_AS_NAME = ["edith", "eidith", "idith", "eadith", "e dith", "ee dith", "edith's"]   # not "edit": that's a real word
 
 # ---------- Chat ----------
 DEBUG = True                        # show [intent, confidence] after each reply
-# If the person says nothing for this long, Eidith assumes they left,
+# If the person says nothing for this long, Edith assumes they left,
 # says bye and falls asleep until someone wakes her (phase 5).
 IDLE_TIMEOUT_SECONDS = 120
 
@@ -214,7 +214,7 @@ SOUNDS = True            # little chimes (sounds.py): listening, learned somethi
 SOUND_VOLUME = 0.25      # 0..1, compared to her voice
 
 # ---------- Camera (phase 6: camera.py) ----------
-CAMERA_ENABLED = True    # needs opencv-contrib-python and a camera; Eidith works without it
+CAMERA_ENABLED = True    # needs opencv-contrib-python and a camera; Edith works without it
 CAMERA_INDEX = 0         # which camera (this laptop: 0 = the integrated webcam; 1 and 2 are dark)
 CAMERA_DSHOW = True      # Windows: open it with DirectShow (opens fast); ignored elsewhere
 CAMERA_MIRROR = False    # True if her eyes look AWAY from you instead of at you
@@ -238,7 +238,7 @@ ASK_TO_REMEMBER_FACE = True   # ask "want me to remember your face?" (she never 
 QUIT_WORDS = ["quit", "exit"]       # typing one of these closes the program
 
 # ---------- Face (phase 4: face.py) ----------
-FACE_ENABLED = True                 # needs pygame-ce and a screen; Eidith works without it
+FACE_ENABLED = True                 # needs pygame-ce and a screen; Edith works without it
 FACE_FULLSCREEN = True              # fill the whole screen (her window is the whole app); F11 = window
 FACE_SIZE = (900, 640)              # window size (the chat panel needs room under the face)
 FACE_CHAT = True                    # the window is also the chat: bubbles + a text box (no terminal needed)
@@ -259,13 +259,13 @@ GPT_SODA_EVERY = 16           # tools/train_gpt.py --context: use every 16th SOD
 
 
 # ---------- Event mode: strangers walk up and talk to her ----------
-# Start her with:  python main.py --event   (or the "Eidith Event" desktop icon)
+# Start her with:  python main.py --event   (or the "Edith Event" desktop icon)
 # Every path below points to an empty temporary folder, so her real memory, lessons, chat
 # logs and face photos are never even opened, and nothing a visitor says is kept.
 import sys
 import tempfile
 
-# A class test (python main.py --classtest, the "Eidith Class Test" icon) is event mode, except it
+# A class test (python main.py --classtest, the "Edith Class Test" icon) is event mode, except it
 # KEEPS every chat, and the face photos of people who say yes, to fix her afterwards (class_log.py)
 CLASS_TEST = "--classtest" in sys.argv or os.environ.get("EIDITH_CLASS") == "1"
 CLASS_TEST_DIR = Path(os.environ.get("EIDITH_CLASS_DIR") or BIG_DATA_DIR / "class_test" / __import__("time").strftime("%Y-%m-%d_%H%M"))

@@ -4,7 +4,7 @@ replies.py - "learned replies": small talk from 100,000 real human conversations
 Built by tools/build_replies.py (which also filters out anything a robot
 couldn't honestly say, like "my wife" or "I work at a bank").
 
-When you tell Eidith something she has no intent for ("my car broke down"),
+When you tell Edith something she has no intent for ("my car broke down"),
 she looks for the most similar things people said in real conversations,
 and picks the best human reply ("Oh no! What happened to it?").
 
@@ -19,7 +19,7 @@ How the best reply is chosen:
      find it?", "Oh no! Not again.").
      We tested smarter checks (meaning similarity, the classifier's topic):
      they couldn't reliably tell good from bad, so we chose the strict,
-     reliable rule. Eidith's own GPT (gpt.py) relaxes it: a reply with a new subject
+     reliable rule. Edith's own GPT (gpt.py) relaxes it: a reply with a new subject
      is allowed if the GPT judge says it really fits (config.GPT_FIT_MIN).
    - NO MADE-UP DETAILS: replies naming things you didn't mention
      ("Wow, Brazil?") are dropped.
@@ -63,24 +63,24 @@ ROLE_PLAY = re.compile(r"\b(?:sir|madam|ma'am|mr|mrs|miss|ms|room|hotel|brochure
 
 
 def robot_safe(reply):
-    """Can Eidith say this without lying about having a life, or being inappropriate?"""
+    """Can Edith say this without lying about having a life, or being inappropriate?"""
     words = reply.split()
     if not 3 <= len(words) <= 25 or re.search(r"\d", reply) or BLOCKED.search(reply) or ROLE_PLAY.search(reply):
         return False
     if ANSWERS_A_QUESTION.match(reply):
-        return False      # Eidith uses these replies for statements, so "Yes, ..." answers nobody
+        return False      # Edith uses these replies for statements, so "Yes, ..." answers nobody
     without_safe = SAFE_FIRST_PERSON.sub(" ", reply)
     return not CLAIMS.search(without_safe)
 
 
-# Things Eidith may say about HERSELF (in creative mode): her mood, being a robot, likes
+# Things Edith may say about HERSELF (in creative mode): her mood, being a robot, likes
 ROBOT_OK = re.compile(r"\bi'?m (?:a robot|so happy|good|great|fine|okay|ok|happy|excited|ready|doing (?:good|great|well|fine))\b"
                       r"|\bi am (?:a robot|good|great|fine|okay|happy|excited|doing \w+)\b|\bi (?:love|like) (?:to )?\w+",
                       re.IGNORECASE)
 
 
 def creative_safe(sentence):
-    """The filter for sentences Eidith's GPT wrote itself: same safety rules as
+    """The filter for sentences Edith's GPT wrote itself: same safety rules as
     robot_safe (no blocked topics, no made-up life details), but she may talk
     about her own mood and likes ("I'm good, how about you?")."""
     if not 3 <= len(sentence.split()) <= 20 or re.search(r"\d", sentence):
@@ -121,7 +121,7 @@ class LearnedReplies:
     def __init__(self):
         self.ready = config.LEARNED_REPLIES_FILE.exists()
         if not self.ready:
-            return                       # optional: Eidith works without them
+            return                       # optional: Edith works without them
         with open(config.LEARNED_REPLIES_FILE, "rb") as f:
             data = pickle.load(f)
         self.vectorizer, self.matrix = data["vectorizer"], data["matrix"]
@@ -134,10 +134,10 @@ class LearnedReplies:
 
     def find(self, text, judge=None, before=None):
         """Return (reply, score) for the best human reply to `text`, or (None, 0).
-        judge(message, reply) -> fit: Eidith's own tiny GPT (gpt.py). With it, a reply
+        judge(message, reply) -> fit: Edith's own tiny GPT (gpt.py). With it, a reply
         that adds a new subject ("Did you go shopping?" for the market) can still be
         used if the GPT says it really fits the message.
-        before: what Eidith said just before `text`. Replies whose conversation also
+        before: what Edith said just before `text`. Replies whose conversation also
         had something similar before get a small bonus: the reply fits the WHOLE
         exchange, not just the last message."""
         if not self.ready:

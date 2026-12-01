@@ -1,17 +1,17 @@
 """
-build_replies.py - build Eidith's "learned replies" from real human conversations.
+build_replies.py - build Edith's "learned replies" from real human conversations.
 
     python tools/build_replies.py
 
 Idea: in ~300,000 real conversation turns, when someone said X, what did the
-other person answer? When Eidith hears something she has no intent for
+other person answer? When Edith hears something she has no intent for
 ("i went to the market today"), she finds the most similar message people
 actually said, and uses the reply a human gave to it ("That sounds fun! What
 did you buy?"). This is a "retrieval-based" chatbot: the replies are real
-human sentences, so they're grammatical, and Eidith picks them herself.
+human sentences, so they're grammatical, and Edith picks them herself.
 
 THE FILTER (the most important part): real people say things like "my mom
-is a nurse" or "I have three kids". If Eidith said those, she'd be lying
+is a nurse" or "I have three kids". If Edith said those, she'd be lying
 about having a life. So only replies that make NO claims about the speaker
 are kept: no "my", "I have", "I work", "we"... except a short list of
 things a robot can honestly say ("I'm sorry", "I hope", "I think", "I'm
@@ -95,7 +95,7 @@ def pairs_empathetic():
 
 
 # ---------- The bigger datasets (2026-11-17, in BIG_DATA_DIR/downloads, not in git) ----------
-# Each gives (what was said before, message, reply): "before" lets Eidith prefer replies
+# Each gives (what was said before, message, reply): "before" lets Edith prefer replies
 # whose conversation looked like hers (the line she said before your message).
 
 DOWNLOADS = config.BIG_DATA_DIR / "downloads"

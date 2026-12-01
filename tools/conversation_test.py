@@ -1,12 +1,12 @@
 """
-conversation_test.py - test Eidith on WHOLE conversations, not single sentences.
+conversation_test.py - test Edith on WHOLE conversations, not single sentences.
 
 data/conversation_tests.json has real and realistic chats. For every turn it says
 what a good reply must do ("has" one of these), must not do ("not"), which intent
 fits, or that the chat should end. One sentence alone can't test "she remembers
 my exam went badly"; a conversation can.
 
-Safe: all of Eidith's data files point to a temporary folder (a copy), so
+Safe: all of Edith's data files point to a temporary folder (a copy), so
 memory.json, learned.json etc. are never changed, and she never retrains.
 
     python tools/conversation_test.py            # all conversations, show the failures

@@ -1,5 +1,5 @@
 """
-download_datasets.py - download the outside datasets Eidith learns from (one time).
+download_datasets.py - download the outside datasets Edith learns from (one time).
 
     python tools/download_datasets.py
 

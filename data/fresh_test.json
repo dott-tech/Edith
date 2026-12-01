@@ -1,5 +1,5 @@
 {
-  "about": "Sentences written to TEST Eidith, never trained on (tools/fresh_test.py checks none of them is in intents.json). Measures how well she understands NEW phrasings. Written 2026-11-16 before the data expansion.",
+  "about": "Sentences written to TEST Edith, never trained on (tools/fresh_test.py checks none of them is in intents.json). Measures how well she understands NEW phrasings. Written 2026-11-16 before the data expansion.",
   "tests": [
     ["is it okay if i hurt myself", "crisis"],
     ["i don't think i want to be alive tomorrow", "crisis"],

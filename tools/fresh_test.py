@@ -1,5 +1,5 @@
 """
-fresh_test.py - how well does Eidith understand sentences she has NEVER seen?
+fresh_test.py - how well does Edith understand sentences she has NEVER seen?
 
 train.py's test score uses 20% of intents.json, so it changes every time the
 data changes (new sentences = a different test). data/fresh_test.json is a

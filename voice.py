@@ -1,12 +1,12 @@
 """
-voice.py - Eidith's voice (text-to-speech), fully offline.
+voice.py - Edith's voice (text-to-speech), fully offline.
 
 Two engines, both run locally on the CPU:
-- Kokoro: natural, expressive intonation. Eidith's main voice: a 50/50 blend
+- Kokoro: natural, expressive intonation. Edith's main voice: a 50/50 blend
   of two Kokoro voices (af_heart + af_bella). Slower to generate.
 - Piper: less expressive but very fast. Used as a backup, e.g. if Kokoro is
   missing or too slow on the Raspberry Pi.
-If neither works (no speaker, missing files...), Eidith just keeps chatting
+If neither works (no speaker, missing files...), Edith just keeps chatting
 in text. The voice must never crash the robot.
 
 Speed: on the laptop's CPU, Kokoro makes speech at about 0.6x real time
@@ -147,7 +147,7 @@ class Voice:
         return (audio / peak * 0.9 if peak > 0 else audio).astype(np.float32), rate
 
     def level(self):
-        """How loud Eidith is right now, 0.0 to 1.0 (for the mouth animation)."""
+        """How loud Edith is right now, 0.0 to 1.0 (for the mouth animation)."""
         if not self.is_speaking:
             return 0.0
         frame = int((time.monotonic() - self._started) * LEVEL_FPS)

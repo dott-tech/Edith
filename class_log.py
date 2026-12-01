@@ -87,12 +87,12 @@ class ClassLog:
         with self._lock:
             self.last = (said, reply.text, tag)
             self._write(self.file, f"{time.strftime('%H:%M:%S')} YOU ({how}): {said}\n"
-                                   f"         EIDITH: {reply.text}\n         {tag}{'  <-- ' + weak if weak else ''}\n")
+                                   f"         EDITH: {reply.text}\n         {tag}{'  <-- ' + weak if weak else ''}\n")
             if weak:
                 self._fault(weak, said, reply.text, tag)
 
     def _fault(self, why, said, answer, tag):
-        self._write(self.folder / "faulty.txt", f"{self.visitor} | {why} | YOU: {said} | EIDITH: {answer} | {tag}\n")
+        self._write(self.folder / "faulty.txt", f"{self.visitor} | {why} | YOU: {said} | EDITH: {answer} | {tag}\n")
 
     def flag(self):
         """Ctrl+Shift+F: the presenter saw a bad reply. Returns True if there was one to mark."""

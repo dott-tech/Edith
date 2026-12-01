@@ -1,8 +1,8 @@
 """
-brain.py - Eidith's brain.
+brain.py - Edith's brain.
 
-How Eidith decides what to say (in this order):
-1. Pending question: if Eidith just asked something ("Want another
+How Edith decides what to say (in this order):
+1. Pending question: if Edith just asked something ("Want another
    joke?", "Did you mean...?", "What's the answer?"), handle your answer.
 2. Trivia: if your sentence almost exactly matches a known trivia
    question, answer it.
@@ -20,10 +20,10 @@ Two helpers make the classifier smarter:
   sentences unlike anything it was trained on. So we also measure how
   similar the message is to the closest training example ("closeness").
   A not-so-sure guess is only trusted if the message is also close.
-- Context: after Eidith asks "How about you?", a mood answer is likely, so
+- Context: after Edith asks "How about you?", a mood answer is likely, so
   those intents get a small boost ("expect_next" in intents.json).
 
-All the words Eidith says live in data/intents.json and data/knowledge.json.
+All the words Edith says live in data/intents.json and data/knowledge.json.
 """
 import json
 import random
@@ -60,7 +60,7 @@ from conversation_rules import *   # noqa: F401,F403  (the patterns: conversatio
 
 @dataclass
 class Reply:
-    text: str              # what Eidith says
+    text: str              # what Edith says
     intent: str            # the intent used (or the classifier's best guess)
     confidence: float      # how sure it was (0.0 to 1.0)
     source: str = "intent"   # intent, follow-up, knowledge, learning, asking or fallback
@@ -95,9 +95,9 @@ class Brain:
         self.memory = memory
         self.user = None          # profile of the person we're talking to
         self.last_said = {}       # last reply used per intent, to avoid repeats
-        self.pending = None       # question Eidith just asked and is waiting on, if any
+        self.pending = None       # question Edith just asked and is waiting on, if any
         self.turn = 0             # how many messages so far
-        self.last_asked_turn = -100   # when Eidith last asked "did you mean...?"
+        self.last_asked_turn = -100   # when Edith last asked "did you mean...?"
         self.expected = set()     # intents likely to come next (context)
 
         # Intents that need extra code (memory, extracting words) instead of a plain reply
@@ -212,7 +212,7 @@ class Brain:
         return cache[text]
 
     def trusts(self, confidence, text):
-        """Should Eidith act on the classifier's guess? Very sure: yes. Fairly
+        """Should Edith act on the classifier's guess? Very sure: yes. Fairly
         sure: only if the message is also close to something she was trained on."""
         if confidence >= config.TRUST_CONFIDENCE:
             return True
@@ -296,6 +296,7 @@ class Brain:
         text = text[:300]                      # a 5,000-letter message is read like its first 300 (never slow)
         self.just_learned = False              # True when this message taught her something (main.py: a sparkle)
         original = text
+        text = language.to_trained_name(text)  # "bye Edith" -> "bye eidith", as in her training sentences
         self.said_raw = text                   # exactly as typed, for whole-message slang ("bet", "L")
         # "bruh whats 2+2", "ngl im tired", "im tired bro": the slang around a message isn't its meaning
         if not self.is_slang(text):
@@ -379,7 +380,8 @@ class Brain:
             reply.text = no_memory_promises(reply.text)
         elif config.EVENT_MODE and reply.intent == "how_i_work":   # (how she works is true, "I learn from you" isn't today)
             reply.text = no_memory_promises(reply.text, LEARNS_FROM_YOU)
-        self._log_chat(f"you: {original}\n    eidith: {reply.text}   [{reply.intent} {reply.source}]")
+        reply.text = language.to_shown_name(reply.text)
+        self._log_chat(f"you: {original}\n    edith: {reply.text}   [{reply.intent} {reply.source}]")
         # Context for the next message: which intents does this reply make likely?
         last_intent = reply.intent.split(" + ")[-1]
         self.expected = set(self.intents.get(last_intent, {}).get("expect_next", []))
@@ -415,7 +417,7 @@ class Brain:
         if intent in ENDS_CONVERSATION and confidence < config.ENDING_CONFIDENCE:
             sure = False
 
-        # 1. Eidith asked something last turn: is this the answer?
+        # 1. Edith asked something last turn: is this the answer?
         #    (A question only waits for one answer, then it's forgotten.)
         pending, self.pending = self.pending, None
 
@@ -521,7 +523,7 @@ class Brain:
         if understanding.frustrated(text) and not re.search(r"\bhow (?:do|can|should) i\b", text, re.IGNORECASE):
             return self._repair(text)
 
-        # 1. Eidith asked something last turn: is this the answer?
+        # 1. Edith asked something last turn: is this the answer?
         #    (A question only waits for one answer, then it's forgotten.)
         if pending:
             reply = self._answer_pending(pending, text, intent, confidence, sure)
@@ -2592,7 +2594,7 @@ class Brain:
                      sleep=reply1.sleep or reply2.sleep)
 
     def _answer_pending(self, pending, text, intent, confidence, sure):
-        """Handle the answer to a question Eidith asked. Returns None if the
+        """Handle the answer to a question Edith asked. Returns None if the
         person just moved on to something else."""
         answer = yes_or_no(text, intent, sure)
         if pending["type"] in ("riddle", "quiz") and understanding.talk_about(text):
@@ -2951,7 +2953,7 @@ class Brain:
 
     def _learn_from_correction(self, original, correction):
         """
-        Eidith guessed wrong, and the person corrected her in the same breath:
+        Edith guessed wrong, and the person corrected her in the same breath:
             "i like the vibe" -> "did you mean your hobby?" -> "no, i'm saying i like your vibe"
         1. Understand the correction like a normal message, and answer it.
         2. If the correction is a REWORDING of the original (similar words) and
@@ -3147,7 +3149,7 @@ class Brain:
 
     def _trivia_reply(self, answer, score, teacher):
         """Answer a trivia question. Facts people taught get credited, since
-        Eidith can't check whether they're true. A REPLY someone taught her
+        Edith can't check whether they're true. A REPLY someone taught her
         ("when I say whats up, say not much") she just says."""
         if teacher is None or self.knowledge.is_reply(answer):
             text = answer
@@ -3278,7 +3280,7 @@ class Brain:
         return " ".join(parts)
 
     def _handle_robot_favorites(self, text, tag):
-        """'What's your favorite color?' -> look up Eidith's own favorite."""
+        """'What's your favorite color?' -> look up Edith's own favorite."""
         favorites = self.intents[tag]["favorites"]
         match = ROBOT_FAVORITE_PATTERN.search(text.replace("colour", "color"))
         if not match:
@@ -3453,7 +3455,7 @@ class Brain:
         return self._pick("intent:" + tag, self.intents[tag]["replies"])
 
     def _gpt_judge(self, message, reply):
-        """How well a human reply fits the message, says Eidith's own GPT (None = no GPT).
+        """How well a human reply fits the message, says Edith's own GPT (None = no GPT).
         No 'before' line here: measured 2026-11-19 on the large GPT, a before line raised
         EVERY score (wrong replies passing went 6/132 -> 36/132), so the pass/fail gate
         judges the message alone. Context still helps when she writes (creative mode)."""
@@ -3589,7 +3591,7 @@ class Brain:
         return values
 
     def _log_unknown(self, text, guess, confidence):
-        """Save sentences Eidith didn't understand, so you can add them to intents.json."""
+        """Save sentences Edith didn't understand, so you can add them to intents.json."""
         config.UNKNOWN_LOG.parent.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
         with open(config.UNKNOWN_LOG, "a", encoding="utf-8") as f:

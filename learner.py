@@ -1,10 +1,10 @@
 """
-learner.py - lets Eidith learn new sentences while she's talking.
+learner.py - lets Edith learn new sentences while she's talking.
 
 When someone confirms what they meant ("I'm heading home" -> yes, I'm
 saying goodbye), the sentence is:
 1. saved right away to data/learned.json (so it survives a restart), then
-2. used to retrain the model in a BACKGROUND THREAD, so Eidith can keep
+2. used to retrain the model in a BACKGROUND THREAD, so Edith can keep
    talking while she learns. When training finishes, the brain switches
    to the new model.
 

@@ -1,5 +1,5 @@
 """
-build_encyclopedia.py - build Eidith's encyclopedia (one time, ~2 minutes).
+build_encyclopedia.py - build Edith's encyclopedia (one time, ~2 minutes).
 
     python tools/build_encyclopedia.py
 
@@ -13,7 +13,7 @@ Output: models/encyclopedia.db, one SQLite database file:
             "Albert Einstein")
 - words:    WordNet definitions ("curious" -> "eager to investigate and learn")
 
-SQLite is built into Python, so Eidith (and the Raspberry Pi) only need this
+SQLite is built into Python, so Edith (and the Raspberry Pi) only need this
 one file to use it: pyarrow and nltk are only needed here, to build it.
 """
 import re

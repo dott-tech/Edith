@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-os.environ["CUDA_VISIBLE_DEVICES"] = ""          # never slows down a running Eidith
+os.environ["CUDA_VISIBLE_DEVICES"] = ""          # never slows down a running Edith
 os.environ.pop("EIDITH_EVENT", None)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.stdout.reconfigure(errors="replace")

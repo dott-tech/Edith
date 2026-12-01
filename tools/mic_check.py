@@ -5,7 +5,7 @@ mic_check.py - test the microphone before a demo (phase 3).
     python tools/mic_check.py USB        # try the mic whose name contains "USB"
 
 It shows:
-1. every microphone the computer sees, and which one Eidith will use
+1. every microphone the computer sees, and which one Edith will use
 2. how loud the room is (background noise) and the level that counts as speech
 3. then you talk: a live loudness bar, and what Whisper heard + how long it took
 Run it in the demo room: a noisy room raises the "speech" level, and
@@ -45,7 +45,6 @@ def main():
         if answer.strip().lower() == "q":
             break
         print("Listening... (stops when you're quiet)")
-        start = time.monotonic()
         import threading
         stop = [False]
 

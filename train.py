@@ -1,5 +1,5 @@
 """
-train.py - teaches Eidith's brain using data/intents.json.
+train.py - teaches Edith's brain using data/intents.json.
 
 Run it again every time you edit intents.json:
     python train.py
@@ -153,7 +153,7 @@ def useful_accuracy(true_tags, guesses):
 
 
 def lesson_weights(sentences):
-    """Sentences people taught Eidith count more than one ordinary example
+    """Sentences people taught Edith count more than one ordinary example
     (config.LESSON_WEIGHT): one lesson among 8,000 examples would barely change anything."""
     lessons = {same_text(e["text"]) for e in load_json(config.LEARNED_FILE, [])}
     return [config.LESSON_WEIGHT if same_text(s) in lessons else 1.0 for s in sentences]
@@ -173,7 +173,7 @@ def get_examples(data):
     #  and our own label wins, so the same words never teach two different intents)
     already = {same_text(s) for s in sentences}
 
-    # Every trivia question Eidith can answer is also an example of the
+    # Every trivia question Edith can answer is also an example of the
     # "trivia" intent, so the classifier learns what a trivia question LOOKS
     # like ("what is the X", "who invented X") and doesn't mistake "what is
     # the moon" for "what is the time".
@@ -286,7 +286,7 @@ def load_best_settings():
 
 def train_final_model():
     """Train on ALL examples (+ augmented versions) with the best known model, and save.
-    Fast enough that Eidith can do it in the background while talking."""
+    Fast enough that Edith can do it in the background while talking."""
     sentences, tags = get_examples(load_intents())
     all_x, all_y, groups = augment(sentences, tags)
     weights = lesson_weights(sentences)
@@ -359,7 +359,7 @@ def save_confusion_chart(tags, predictions, labels):
     fig, ax = plt.subplots(figsize=(15, 15))
     ConfusionMatrixDisplay(matrix, display_labels=labels).plot(
         ax=ax, xticks_rotation=90, colorbar=False, cmap="Blues")
-    ax.set_title("Eidith: which intent was predicted for each true intent (test set)")
+    ax.set_title("Edith: which intent was predicted for each true intent (test set)")
     fig.tight_layout()
     path = config.REPORTS_DIR / "confusion_matrix.png"
     fig.savefig(path, dpi=110)
@@ -416,7 +416,7 @@ def main():
         return (conf >= config.TRUST_CONFIDENCE) | ((conf >= config.CONFIDENCE_THRESHOLD) & (close >= min_closeness))
 
     lines = [
-        "=== Eidith training report ===",
+        "=== Edith training report ===",
         f"Examples: {len(sentences)} sentences, {len(set(tags))} intents",
         "",
         "Model comparison (cross-validation accuracy, best setting of each):",

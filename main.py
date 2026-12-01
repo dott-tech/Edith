@@ -1,14 +1,14 @@
 """
-main.py - starts Eidith and runs the conversation loop.
+main.py - starts Edith and runs the conversation loop.
 
 One run of the program can talk to many people, one after another.
 A conversation ends when:
 - the person says goodbye,
 - they say someone else wants to talk ("switch person", "meet my friend"),
 - they say nothing for IDLE_TIMEOUT_SECONDS (they probably walked away).
-Then Eidith asks who's next. Typing 'quit' closes the program.
+Then Edith asks who's next. Typing 'quit' closes the program.
 
-Phase 2: Eidith answers in text AND out loud.
+Phase 2: Edith answers in text AND out loud.
 Phase 3: you can TALK to her: press Enter on an empty line, speak, and she
 stops listening when you're quiet (ears.py). Typing still works at any
 moment, so if the microphone ever fails during the demo, just type.
@@ -76,7 +76,7 @@ def typed_in_window(text):
 def _read_keyboard():
     """
     Runs in a background thread and puts every typed line into the inbox.
-    Why? Python's input() waits forever, but Eidith needs to notice when
+    Why? Python's input() waits forever, but Edith needs to notice when
     nobody has said anything for a while. With the inbox, the main loop
     can wait with a time limit. This works the same on Windows and on the Pi.
     """

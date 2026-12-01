@@ -11,7 +11,7 @@ TF-IDF only knows words it saw in training. If "broken" never appeared,
 "you're broken" looks just like "you're brilliant" (both: "you're" + unknown).
 This feature counts positive and negative words from a hand-written list
 (data/word_meanings.json), so the classifier can learn "negative words
-about Eidith = insult" even for words that weren't in its training sentences.
+about Edith = insult" even for words that weren't in its training sentences.
 
 Negation flips the meaning: "not good" counts as negative, "not bad" as positive.
 """
@@ -66,7 +66,7 @@ def tokenize(text):
 
 def ngram_hash(chunk):
     """FastText's hash for a letter chunk (FNV-1a, 32-bit), exactly like gensim's
-    ft_hash_bytes. Written here so Eidith doesn't need gensim while running."""
+    ft_hash_bytes. Written here so Edith doesn't need gensim while running."""
     h = 2166136261
     for byte in chunk:
         if byte > 127:

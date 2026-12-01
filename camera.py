@@ -1,5 +1,5 @@
 """
-camera.py - Eidith's eyes on the real world (phase 6): she sees faces and learns
+camera.py - Edith's eyes on the real world (phase 6): she sees faces and learns
 to recognize the people she talks to. Everything runs on this laptop, with OpenCV.
 
 Three jobs:
@@ -23,7 +23,7 @@ Face photos: faces/<name>/ (small 100x100 grey crops), and the trained
 recognizer: faces/faces.yml. Personal data: only on this laptop, never in git,
 and "forget me" deletes them.
 
-The camera runs in its own thread and NEVER crashes Eidith: no camera, no
+The camera runs in its own thread and NEVER crashes Edith: no camera, no
 OpenCV, a camera unplugged mid-demo -> she just doesn't see (ready = False),
 and everything else works as before.
 
@@ -39,7 +39,7 @@ import config
 try:
     import cv2
     import numpy as np
-except ImportError:          # OpenCV is optional: without it Eidith simply can't see
+except ImportError:          # OpenCV is optional: without it Edith simply can't see
     cv2 = None
 
 CROP = 100                   # face photos are 100x100 pixels, grey
@@ -429,7 +429,7 @@ if __name__ == "__main__":
                 x, y, w, h = eye.box
                 cv2.rectangle(picture, (x, y), (x + w, y + h), (255, 190, 0), 2)
                 cv2.putText(picture, label, (x, max(20, y - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 190, 0), 2)
-            cv2.imshow("What Eidith sees", picture)
+            cv2.imshow("What Edith sees", picture)
         if cv2.waitKey(30) & 0xFF == ord("q"):
             break
     eye.close()

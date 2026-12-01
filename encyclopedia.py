@@ -1,5 +1,5 @@
 """
-encyclopedia.py - Eidith looks things up: Simple English Wikipedia + WordNet.
+encyclopedia.py - Edith looks things up: Simple English Wikipedia + WordNet.
 
 Built by tools/build_encyclopedia.py into models/encyclopedia.db (SQLite,
 built into Python: works the same on the Raspberry Pi).
@@ -192,7 +192,7 @@ class Encyclopedia:
         path = path or config.ENCYCLOPEDIA_FILE
         self.ready = False
         if path.exists():
-            # read-only: Eidith never changes the encyclopedia
+            # read-only: Edith never changes the encyclopedia
             self.db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, check_same_thread=False)
             try:
                 tables = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master")}

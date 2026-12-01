@@ -1,5 +1,5 @@
 """
-storage.py - safe reading and writing of Eidith's JSON files.
+storage.py - safe reading and writing of Edith's JSON files.
 
 Used for memory.json, learned.json and taught_knowledge.json.
 - save_json writes to a temporary file first, then swaps it in, so a crash

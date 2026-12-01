@@ -1,5 +1,5 @@
 """
-download_whisper.py - one-time download of Eidith's speech recognizer (phase 3).
+download_whisper.py - one-time download of Edith's speech recognizer (phase 3).
 
     python tools/download_whisper.py            # the model in config.WHISPER_MODEL
     python tools/download_whisper.py small.en   # another size
@@ -10,7 +10,7 @@ project (Systran, on Hugging Face). Sizes, English-only versions:
     base.en   ~145 MB  good balance: the default (fine on the Raspberry Pi 5)
     small.en  ~480 MB  more accurate, ~3x slower
 
-Saved to models/whisper/<size>/, so Eidith never needs the internet to listen.
+Saved to models/whisper/<size>/, so Edith never needs the internet to listen.
 """
 import sys
 import time

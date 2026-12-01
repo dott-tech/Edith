@@ -1,5 +1,5 @@
 """
-train_emotions.py - teach Eidith to feel the MOOD of what you say.
+train_emotions.py - teach Edith to feel the MOOD of what you say.
 
     python tools/train_emotions.py
 

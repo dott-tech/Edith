@@ -1,6 +1,6 @@
-# Eidith at the event (December 2)
+# Edith at the event (December 2)
 
-Visitors walk up and talk to her themselves. Use the **Eidith Event** icon.
+Visitors walk up and talk to her themselves. Use the **Edith Event** icon.
 
 ## Event mode
 
@@ -28,10 +28,10 @@ About 6 minutes. Say the lines in **bold**. If the room is loud, type them inste
 2. Run the pre-flight check. Fix anything marked FAIL:
 
    ```powershell
-   & C:\Users\alawy\venvs\eidith-gpu\Scripts\python.exe tools\check_devices.py --sound
+   & "$HOME\venvs\eidith-gpu\Scripts\python.exe" tools\check_devices.py --sound
    ```
 
-3. Double-click the **Eidith Event** icon. Wait for **"Come say hi!"**.
+3. Double-click the **Edith Event** icon. Wait for **"Come say hi!"**.
 4. Stand in front of her and press **Ctrl+Shift+L**, so she learns your face in this light.
 5. Hold Space and say one test line to check the mic, then say **goodbye**.
 
@@ -41,7 +41,7 @@ About 6 minutes. Say the lines in **bold**. If the room is loud, type them inste
 |---|---|---|---|
 | 1 | Face recognition | Step up and press **Ctrl+Shift+P** | Recognize you as her creator |
 | 2 | Who she is | **who are you** | Introduce herself |
-| 3 | How she's built | **did you use chatgpt** | Explain she's self-trained, on this laptop |
+| 3 | How she's built | **did you use chatgpt** | Explain she's self-trained, on your previous laptop |
 | 4 | Memory | **my favorite food is dolma** | Save it |
 | 5 | Memory, recalled | **whats my favorite food** | Say dolma |
 | 6 | Math with context | **what is 12 times 12**, then **and minus 4** | 144, then 140 |
@@ -78,4 +78,4 @@ Measured on November 21, 2026.
 | Crash test | 553 strange messages, 0 crashes |
 | Hearing (Whisper small.en on the GPU) | 2.5% wrong words, 0.73 s a sentence, measured on her own voice |
 
-Whisper (ears) and Kokoro (voice) are pretrained, downloaded models. Everything that **understands and decides** is self-trained.
+Whisper (ears), Kokoro (voice, with Piper as backup) and YuNet (finds faces) are the main pretrained, downloaded models. Everything that **understands and decides** is self-trained.

@@ -1,10 +1,10 @@
 """
-build_full_wikipedia.py - the FULL English Wikipedia for Eidith's encyclopedia.
+build_full_wikipedia.py - the FULL English Wikipedia for Edith's encyclopedia.
 
     python tools/build_full_wikipedia.py
 
 Simple English Wikipedia (tools/build_encyclopedia.py) has 241,000 articles.
-The full English Wikipedia has ~6.4 million. Eidith checks Simple Wikipedia
+The full English Wikipedia has ~6.4 million. Edith checks Simple Wikipedia
 first (easier English, good for speaking) and uses this one when Simple
 Wikipedia doesn't know the subject.
 

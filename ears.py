@@ -1,5 +1,5 @@
 """
-ears.py - Eidith listens (phase 3): microphone + speech-to-text, fully offline.
+ears.py - Edith listens (phase 3): microphone + speech-to-text, fully offline.
 
 Speech recognition: Whisper (OpenAI), in its fast CPU version (faster-whisper,
 int8). It runs on this laptop / the Raspberry Pi; no audio ever leaves the
@@ -21,7 +21,7 @@ Built not to break during the demo:
   the default one instead.
 - Whisper sometimes "hears" words in silence ("Thank you.", "you"): those are
   filtered out, so a cough never turns into a sentence.
-- "Edith" (what Whisper often writes for her name) is corrected to "Eidith".
+- Other spellings Whisper may write for her name ("Idith", "Ee dith") are corrected to "Edith".
 """
 import os
 import queue
@@ -84,7 +84,7 @@ class Ears:
         sizes = [config.WHISPER_MODEL] + [m for m in ("base.en", "tiny.en") if m != config.WHISPER_MODEL]
         model_dir = next((config.WHISPER_DIR / m for m in sizes if (config.WHISPER_DIR / m / "model.bin").exists()), None)
         if model_dir is None:
-            self.problem = f"no speech model yet (run: python tools/download_whisper.py)"
+            self.problem = "no speech model yet (run: python tools/download_whisper.py)"
             return
         self.model_name = model_dir.name
         try:
@@ -220,7 +220,7 @@ class Ears:
             audio, language="en", beam_size=5, vad_filter=True,
             condition_on_previous_text=False,
             # a hint: these words will come up (her name is unusual)
-            initial_prompt="A conversation with Eidith, a friendly robot. Hi Eidith!")
+            initial_prompt="A conversation with Edith, a friendly robot. Hi Edith!")
         parts = [s.text.strip() for s in segments if s.no_speech_prob < 0.6 and s.avg_logprob > -1.2]
         text = " ".join(p for p in parts if p).strip()
         if text.lower().strip(" !?,") in HALLUCINATIONS or text.lower() in HALLUCINATIONS:
@@ -236,7 +236,7 @@ class Ears:
 
 
 def fix_name(text):
-    """'Hi Edith!' -> 'Hi Eidith!' (Whisper doesn't know her name)."""
+    """'Hi Idith!' -> 'Hi Edith!' (Whisper may spell her name another way)."""
     for heard in config.HEARD_AS_NAME:
         text = re.sub(rf"\b{re.escape(heard)}\b", config.ROBOT_NAME, text, flags=re.IGNORECASE)
     return text

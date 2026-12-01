@@ -1,5 +1,5 @@
 """
-download_voices.py - download Eidith's voice files (one time, needs internet).
+download_voices.py - download Edith's voice files (one time, needs internet).
 
     python tools/download_voices.py
 

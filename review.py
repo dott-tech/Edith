@@ -1,11 +1,11 @@
 """
-review.py - you teach Eidith, using the sentences she didn't understand.
+review.py - you teach Edith, using the sentences she didn't understand.
 
-Run it while Eidith is NOT running:
+Run it while Edith is NOT running:
     python review.py            go through data/unknown.txt
     python review.py --learned  check what people taught her (delete bad lessons)
 
-For each sentence in unknown.txt you see Eidith's top 3 guesses and pick:
+For each sentence in unknown.txt you see Edith's top 3 guesses and pick:
     1 / 2 / 3   it belongs to that intent
     i           type the intent name yourself
     t           it's a trivia question: type the answer
@@ -96,11 +96,11 @@ def review_unknown():
     if new_examples:
         print(f"\nRetraining with {new_examples} new examples...")
         train.train_final_model()
-        print("Done! Eidith knows them now.")
+        print("Done! Edith knows them now.")
 
 
 def review_learned():
-    """Go through what people taught Eidith, and delete anything bad."""
+    """Go through what people taught Edith, and delete anything bad."""
     learned = load_json(config.LEARNED_FILE, [])
     taught = load_json(config.TAUGHT_KNOWLEDGE_FILE, [])
     print("Press Enter to keep, d to delete, q to stop.\n")

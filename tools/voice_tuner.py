@@ -1,5 +1,5 @@
 """
-voice_tuner.py - tune Eidith's voice live. Change a setting, hear it right away.
+voice_tuner.py - tune Edith's voice live. Change a setting, hear it right away.
 
     python tools/voice_tuner.py            Kokoro (heart + bella blend, voice #36)
     python tools/voice_tuner.py piper      Piper (hfc_female, blend #26)
@@ -21,7 +21,6 @@ Example:  speed 1.1 / pitch 1.05 / line hey, what's going on?
 import sys
 from pathlib import Path
 
-import numpy as np
 import sounddevice as sd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

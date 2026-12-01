@@ -1,5 +1,5 @@
 """
-train_word_vectors.py - teach Eidith what words MEAN (FastText, trained by you).
+train_word_vectors.py - teach Edith what words MEAN (FastText, trained by you).
 
     python tools/train_word_vectors.py
 
@@ -16,7 +16,7 @@ Text it learns from (download with tools/download_datasets.py):
 - DailyDialog: 1.2M words of everyday conversations (casual words)
 - PersonaChat + EmpatheticDialogues: ~3M more words of real chat
   (added later: the casual words, feelings and slang people actually use)
-- CLINC150 + Eidith's own intents/knowledge (how people talk to robots)
+- CLINC150 + Edith's own intents/knowledge (how people talk to robots)
 The small conversational sets are repeated, so the casual words aren't
 drowned out by the encyclopedia.
 
@@ -59,7 +59,7 @@ def text8_sentences():
 
 
 def casual_sentences():
-    """DailyDialog + PersonaChat + EmpatheticDialogues + CLINC + Eidith's own sentences."""
+    """DailyDialog + PersonaChat + EmpatheticDialogues + CLINC + Edith's own sentences."""
     from build_replies import pairs_empathetic, pairs_personachat
     seen = set()
     for source in (pairs_personachat, pairs_empathetic):

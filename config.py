@@ -269,6 +269,9 @@ import tempfile
 # KEEPS every chat, and the face photos of people who say yes, to fix her afterwards (class_log.py)
 CLASS_TEST = "--classtest" in sys.argv or os.environ.get("EIDITH_CLASS") == "1"
 CLASS_TEST_DIR = Path(os.environ.get("EIDITH_CLASS_DIR") or BIG_DATA_DIR / "class_test" / __import__("time").strftime("%Y-%m-%d_%H%M"))
+# The EXPERIMENTAL whole-chat GPT (chat_gpt.py), only with "python main.py --newgpt": when her
+# brain is unsure what to say to a statement, the new models write and pick the reply instead
+NEW_GPT = "--newgpt" in sys.argv or os.environ.get("EIDITH_NEWGPT") == "1"
 EVENT_MODE = CLASS_TEST or "--event" in sys.argv or os.environ.get("EIDITH_EVENT") == "1"
 EVENT_IDLE_SECONDS = 60       # nobody talks for this long: she resets for the next person
 EVENT_ERRORS_FILE = DATA_DIR / "event_errors.txt"   # crashes only: never what visitors said

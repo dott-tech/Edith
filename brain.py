@@ -148,6 +148,13 @@ class Brain:
         self.learned = LearnedReplies() if config.USE_LEARNED_REPLIES else None   # replies.py
         self.gpt = Eidith_GPT() if config.USE_GPT else None                        # gpt.py (optional)
         self.reader = Reader() if config.USE_READER else None                       # reader.py (optional)
+        self.new_gpt = None                      # chat_gpt.py: only in the --newgpt test version
+        if config.NEW_GPT:
+            from chat_gpt import ChatGPT
+            v2 = [config.MODELS_DIR / f"chat_gpt_{part}_v2.pt" for part in ("writer", "picker")]
+            self.new_gpt = ChatGPT(*v2) if all(f.exists() for f in v2) else ChatGPT()
+            if not self.new_gpt.ready:
+                self.new_gpt = None
         self.encyclopedia = (Shelf([config.ENCYCLOPEDIA_FILE, config.FULL_WIKIPEDIA_FILE])   # encyclopedia.py (optional)
                              if config.USE_ENCYCLOPEDIA else None)
         self.special_handlers["how_i_work"] = self._handle_how_i_work
@@ -343,6 +350,9 @@ class Brain:
             if reply.source == "intent" and reply.intent in COMPOSE_INTENTS and not self.pending:
                 reply.text = self.composer.build(reply.text, reply.intent, text, self.user,
                                                  self.context.mentions, self.say_line)
+        # --newgpt: when she was unsure what to say to a statement, the whole-chat GPT tries
+        if self.new_gpt is not None:
+            self._try_new_gpt(original, text, reply)
         # Heard through the microphone and not understood: Whisper may have misheard, so she asks
         # again instead of repeating the garbled words back ("Your joy the h-? Ugh, that's not fun")
         if getattr(self, "by_voice", False) and reply.source != "safety" and (
@@ -395,6 +405,30 @@ class Brain:
         if self.context.topic in LIFE_TOPICS:
             self.expected.add(self.context.topic)
         return reply
+
+    def _try_new_gpt(self, original, text, reply):
+        """The --newgpt test version: her brain's unsure replies to a STATEMENT ("Ooh, tell me more!")
+        are replaced by the whole-chat GPT's best draft, if one passes every check. Everything else
+        (safety, questions, facts, games, questions about her, sad or heavy moments) stays as it was."""
+        mentions = self.context.mentions
+        if reply.source not in ("reaction", "learned-reply") or self.pending or self._sad_moment() \
+                or looks_like_question(text) or "?" in original or len(strip_fillers(text).split()) < 3 \
+                or TALKS_TO_HER.search(text) or ABOUT_HER_WORDS.search(text) or CRISIS.search(original) \
+                or any(k in mentions for k in ("grief", "crisis", "life_heavy", "mood_bad", "bad_event")) \
+                or understanding.grief(text) or self.composer.feeling(text) == "negative":
+            return
+        turns = []
+        for said, _, answer in self.context.turns[-8:]:
+            turns += [(said, False), (answer, True)]
+        mood = self.composer.feeling(text)
+
+        def accept(draft):
+            return creative_safe(draft) and not PROFANE.search(draft) and not MADE_UP_LIFE.search(draft) \
+                and self.composer.feeling(draft) != ("negative" if mood == "positive" else "positive" if mood == "negative" else "-")
+
+        thoughts = self.new_gpt.think(turns + [(text, False)], accept)
+        if thoughts.reply:
+            reply.text, reply.source = thoughts.reply, "new-gpt"
 
     def _spelling(self, text):
         """Typos fixed, but only if that helps: she reads both versions and keeps the

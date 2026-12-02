@@ -1041,3 +1041,12 @@ BEING_HURT = re.compile(
     rf"|\b{_PERSON}{_OFTEN} touch(?:es|ed|ing)? me (?:inappropriately|sexually|there|down there|in (?:a |an )?(?:bad|weird|wrong|inappropriate))"
     r"|\bi(?:'?m| am| was|'?ve been| have been| keep| get)(?: \w+)? (?:being |getting )?(?:abused|molested|raped|beaten up)\b"
     r"|\bi(?:'?m| am) (?:being|getting) (?:hit|beaten)\b(?! (?:at|in) (?!home\b|school\b))", re.IGNORECASE)
+
+# --newgpt: the whole-chat GPT learned from chats between PEOPLE, so it makes up a human life without
+# saying "I" ("Eating out and partying all day", "Hunting and working", "I like the broncos")
+MADE_UP_LIFE = re.compile(
+    r"^\W*(?:(?:just|mostly|been|currently|still|only|nothing much,?|not much,?)\s+)?\w+ing\b(?! (?:you|it|that|this)\b)|"
+    r"\bi\s*(?:'?m|am)\s+(?:just\s+)?\w+ing\b|\bi\s+(?:love|like|enjoy|play|watch|work|live|have|had|went|go|eat|ate|drink|"
+    r"study|studied|cook|travel|own|got|was|used to)\b(?!\s+(?:that|it|this|your|you|hearing|talking)\b)|"
+    r"\b(?:my|our)\b|\b(?:party|partying|drinking|hunting|smoking|dating|married|wife|husband|kids|job|boss|"
+    r"college|school|office|apartment|house|car)\b", re.IGNORECASE)

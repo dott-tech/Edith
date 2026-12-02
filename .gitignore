@@ -38,3 +38,4 @@ models/encyclopedia.db
 models/whisper/
 models/faces_model/
 data/*.backup-*.json
+models/chat_gpt_*

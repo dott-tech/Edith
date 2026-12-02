@@ -79,8 +79,34 @@ def _unstretch(word):
     return one if one in KNOWN or two not in KNOWN else two
 
 
+# How visitors really typed at the event test (December 2): English as a second language and quick
+# typing. Only these exact phrases are changed, so a real word ("jock", "dam") elsewhere stays as it is.
+ESL_PHRASES = [
+    (r"\biam\b", "i am"),
+    # "not edith iam sara": telling her their name
+    # (only "not edith" / "not dott": "not bad im good" and "not today i am busy" are NOT names)
+    (r"^\W*(?:no,?\s+)?(?:not|i'?m not|im not|i am not)\s+(?:edith|eidith|dott),?\s+(?:i am|i'm|im|it'?s|its|my name is)\s+(?!(?:happy|sad|good|fine|ok|okay|tired|bored|busy|here|back|sure|ready|human|real|right|sorry|lost|confused|angry|mad|serious|joking|kidding|done|new|not|a|an|the)\b)([a-z]+)\W*$", r"my name is \1"),
+    (r"^\W*(?:any ?think|anything)?\s*(?:what\s+)?(?:do\s+|would\s+|can\s+)?(?:you|u)\s+(?:suggest|recommend)\W*$", "what should we talk about"),
+    (r"^\W*what\s+(?:do|would|can)\s+(?:you|u)\s+(?:suggest|recommend)\W*$", "what should we talk about"),
+    (r"^\W*(?:what|wat|wut)\s+up\s+with\s+(?:you|u)\W*$", "how are you"),
+    (r"^\W*(?:what|wat|wut)\s+up\W*$", "what's up"),
+    (r"^\W*(?:what|wat)\s+(?:going|goin)\s+on\W*$", "what's going on"),
+    (r"\btell me (?:a |one )?(?:jock|jok|joek|jocke|joks|jocks|jokee)\b", "tell me a joke"),
+    (r"\b(are|r) (you|u) (?:so |very )?(?:stupet|stuped|stupit|stuipd|stupd|stubid|stoopid)\b", r"\1 \2 stupid"),
+    (r"\b(are|r) (you|u) (?:so |very )?(?:dam|dum|dumm)\b", r"\1 \2 dumb"),
+    (r"^\W*what (?:are|r) (?:you|u) know\W*$", "what do you know"),
+    (r"\bany ?think\b", "anything"),
+    (r"\b(?:segastion|sugestion|sugesstion|suggesion|segestion|sagestion)s?\b", "suggest"),
+    (r"\b(?:segast|sugest|sagest|segest)\b", "suggest"),
+]
+
+
 def normalize(text):
     """Texting -> plain words. Keeps the person's punctuation and capitals elsewhere."""
+    for _ in range(2):          # twice: "any think ... segastion" first becomes "anything ... suggest"
+        for pattern, fixed in ESL_PHRASES:
+            text = re.sub(pattern, fixed, text, flags=re.IGNORECASE)
+
     def fix(match):
         word = match.group(0)
         lower = _unstretch(word.lower())

@@ -4800,6 +4800,39 @@
      ]
     }
    ]
+  },
+  {
+   "name": "these are not names (2026-12-02)",
+   "turns": [
+    {
+     "say": "sara"
+    },
+    {
+     "say": "not bad im good",
+     "not": [
+      "Hi Good",
+      "your name"
+     ]
+    },
+    {
+     "say": "not today i am busy",
+     "not": [
+      "Hi Busy"
+     ]
+    },
+    {
+     "say": "not edith im happy",
+     "not": [
+      "Hi Happy"
+     ]
+    },
+    {
+     "say": "he was a jock in high school",
+     "not": [
+      "Why did"
+     ]
+    }
+   ]
   }
  ]
 }

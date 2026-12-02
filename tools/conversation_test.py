@@ -59,6 +59,9 @@ def main():
     verbose = "-v" in sys.argv
     only = [a for a in sys.argv[1:] if not a.startswith("-")]
     tests = json.load(open(config.DATA_DIR / "conversation_tests.json", encoding="utf-8"))["conversations"]
+    private = config.DATA_DIR / "private_conversation_tests.json"      # real chats: kept on this laptop only
+    if private.exists():
+        tests += json.load(open(private, encoding="utf-8"))["conversations"]
     random.seed(7)
     brain = Brain(Memory(config.MEMORY_FILE))
     passed = total = 0

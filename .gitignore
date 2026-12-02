@@ -17,6 +17,8 @@ data/last_run.log
 data/event_errors.txt
 data/chat_logs/
 faces/
+data/private_conversation_tests.json
+docs/DEVELOPMENT_LOG.md
 
 # Created by train.py
 reports/

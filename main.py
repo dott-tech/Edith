@@ -286,7 +286,7 @@ def event_face_check():
     if not name:
         return None
     key = name.lower()
-    known = key == config.EVENT_PRESENTER or camera.is_guest(key)
+    known = key == config.EVENT_PRESENTER or camera.is_guest(key) or camera.is_known(key)
     notebook.face(("sure" if distance <= config.EVENT_FACE_SURE else "unsure" if distance <= config.EVENT_FACE_ASK else "too far")
                   + (" (closest: a known face)" if known else ""), distance)
     if key == config.EVENT_PRESENTER:
@@ -294,8 +294,8 @@ def event_face_check():
             return None
         _event_face, _recognized = camera.display_name(key), "presenter"
         return ""
-    if not camera.is_guest(key) or distance > config.EVENT_FACE_ASK:
-        return None
+    if not (camera.is_guest(key) or camera.is_known(key)) or distance > config.EVENT_FACE_ASK:
+        return None                               # (same limits for a saved face as for a guest)
     guest = camera.display_name(key)
     if distance <= config.EVENT_FACE_SURE:
         _event_face, _recognized = guest, "sure"
@@ -695,7 +695,8 @@ def chat_with(brain, name, question=None):
     welcome = brain.start_session(name)
     notebook.start(name)
     if _recognized and config.EVENT_MODE:     # only their name: never what they talked about
-        key = "event_presenter" if _recognized == "presenter" else "event_face_back"
+        key = ("event_presenter" if _recognized == "presenter"       # (a face saved before isn't "you came back")
+               else "event_face_saved" if camera.is_known(name) else "event_face_back")
         welcome = brain.say_line(key, name=name)
         face.celebrate("sparks")
         _recognized = False
@@ -710,7 +711,7 @@ def chat_with(brain, name, question=None):
                 and not brain.user.get("face_asked"))
     text = question                   # asked before saying their name: answer it now
     guest_offer = (config.EVENT_MODE and camera.ready and name != "Friend"
-                   and name.lower() != config.EVENT_PRESENTER and not camera.is_guest(name))
+                   and name.lower() != config.EVENT_PRESENTER and not camera.is_guest(name) and not camera.is_known(name))
     answered = 0
     while True:
         # Someone who shared something heavy never gets a party trick, for the rest of this visit

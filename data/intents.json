@@ -8504,6 +8504,11 @@
       "{name}! You came back! I recognized you!",
       "Hey, I know you! That's {name}! Not bad for a homemade robot, right?"
     ],
+    "event_face_saved": [
+      "Wait, I know that face! Hi, {name}!",
+      "Hey, it's {name}! I recognized you!",
+      "{name}! I know you! What do you want to talk about?"
+    ],
     "event_presenter": [
       "Wait, I know that face! That's {name}, my creator! Everybody, this is the person who built me!",
       "Hey, it's {name}! My creator! Be nice to me in front of all these people, okay?"

@@ -35,14 +35,19 @@ main.say = lambda text, reply=None: said.append(text)
 main.listen = lambda timeout=None: answers.pop(0) if answers else main.SHUTDOWN
 
 
-def scene(sees, name=None, distance=None, guests=("Sara",), replies=()):
-    """What the camera sees, who it thinks it is, and what the person answers."""
+REAL_KNOWN = list(config.EVENT_KNOWN_PEOPLE)      # whose saved faces this laptop really loaded
+
+
+def scene(sees, name=None, distance=None, guests=("Sara",), replies=(), saved=()):
+    """What the camera sees, who it thinks it is, and what the person answers.
+    saved: people whose faces were saved before the event (they said yes then)."""
     camera = main.camera
     camera.ready = True
     camera.guests = {g.lower(): {"name": g, "at": time.monotonic()} for g in guests}
     camera.sees_face = lambda for_seconds=0.0: sees
     camera.recognize = lambda seconds=1.5: (name, distance)
-    camera.knows = lambda key: False
+    config.EVENT_KNOWN_PEOPLE[:] = [s.lower() for s in saved]
+    camera.knows = lambda key: key.lower() in config.EVENT_KNOWN_PEOPLE or key.lower() in camera.guests
     main._event_face, main._recognized = None, False
     said.clear()
     answers[:] = list(replies)
@@ -124,6 +129,32 @@ check("the face shows up after she asks: Sara, not Friend", who[0] == "Sara", wh
 check("a stranger who won't say a name is still Friend",
       (scene(True, None, None, guests=(), replies=["what is the capital of france"]),
        main.identify_user(brain, "hi"))[1][0] == "Friend")
+
+# 9. Faces saved BEFORE the event (they said yes then): she says their name too
+scene(True, "noor", SURE, guests=(), saved=["noor"])
+found = main.event_face_check()
+check("a saved face arrives: she knows it's Noor", found == "" and main._event_face == "Noor" and main._recognized == "sure", (found, main._event_face))
+scene(True, "noor", SURE, guests=(), saved=["noor"], replies=["what"])
+who = main.identify_user(brain, "hi")
+check("a saved face talks: called Noor, no name asked", who[0] == "Noor" and not ASKED(), who)
+check("...and greeted with a 'saved face' line", main.camera.is_known("Noor") and not main.camera.is_guest("Noor"))
+scene(True, "noor", UNSURE, guests=(), saved=["noor"], replies=["yes"])
+who = main.identify_user(brain, "hi")
+check("a saved face, not sure: asks 'is that you, Noor?', yes = Noor", who[0] == "Noor" and any("Noor" in s for s in said), who)
+scene(True, "noor", UNSURE, guests=(), saved=["noor"], replies=["no", "my name is Omar"])
+who = main.identify_user(brain, "hi")
+check("a saved face, not sure, 'no': asks the name", who[0] == "Omar" and ASKED(), who)
+scene(True, "noor", STRANGER, guests=(), saved=["noor"], replies=["my name is Omar"])
+who = main.identify_user(brain, "hi")
+check("looks a little like Noor: never called Noor", who[0] == "Omar" and main._recognized is False, who)
+check("a saved face never gets the 'remember your face?' offer",
+      main.camera.is_known("Noor") and (scene(True, guests=(), saved=[]), not main.camera.is_known("Noor"))[1])
+
+# 10. What was really loaded on this laptop: face photos only, in the temporary folder
+real_faces = Path(main.__file__).resolve().parent / "faces"
+expected = sorted(p.name for p in real_faces.iterdir() if p.is_dir() and p.name != config.EVENT_PRESENTER) if real_faces.is_dir() else []
+check("every saved face was loaded (copies only)", sorted(REAL_KNOWN) == expected and str(config.EVENT_DIR) in str(config.FACES_DIR), (REAL_KNOWN, expected))
+check("their memory and chats were not loaded", not any(config.EVENT_DIR.glob("*memory*")) or Path(config.MEMORY_FILE).read_text() in ("", "{}"))
 
 print(f"\n{sum(results)}/{len(results)} passed")
 import shutil                                                       # noqa: E402

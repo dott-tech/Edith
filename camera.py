@@ -208,6 +208,11 @@ class Camera:
     def is_guest(self, name):
         return name.lower() in self.guests
 
+    def is_known(self, name):
+        """Event mode: someone whose face was saved before (they said yes then), not a guest."""
+        key = name.lower()
+        return config.EVENT_MODE and key in config.EVENT_KNOWN_PEOPLE and key not in self.guests and self.knows(key)
+
     def enroll_guest(self, name):
         """A visitor said yes: learn their face for EVENT_GUEST_MINUTES. Only the newest few are kept."""
         key = name.lower()
@@ -276,7 +281,7 @@ class Camera:
         distances = sorted(d for n, d in self._recent if n == name)
         middle = distances[len(distances) // 2]
         if len(self._recent) < 3 or middle > config.EVENT_FACE_ASK or \
-                (name != config.EVENT_PRESENTER and name not in self.guests):
+                (name != config.EVENT_PRESENTER and name not in self.guests and not self.is_known(name)):
             self.live = None
             return
         percent = int(max(0, min(99, (config.EVENT_FACE_ASK + 25 - middle) / 70 * 100)))   # 40 -> 99%, 110 -> 0%

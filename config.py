@@ -275,7 +275,11 @@ NEW_GPT = "--newgpt" in sys.argv or os.environ.get("EIDITH_NEWGPT") == "1"
 EVENT_MODE = CLASS_TEST or "--event" in sys.argv or os.environ.get("EIDITH_EVENT") == "1"
 EVENT_IDLE_SECONDS = 60       # nobody talks for this long: she resets for the next person
 EVENT_ERRORS_FILE = DATA_DIR / "event_errors.txt"   # crashes only: never what visitors said
-EVENT_PRESENTER = "dott"      # whose saved face she may load at the event (only theirs, and no other data)
+EVENT_PRESENTER = "dott"      # her creator: greeted as "my creator" at the event
+# Also load the faces saved before (each person said yes then), so she can say their name.
+# Only the face photos are copied: never their memory or chats. False = the presenter only.
+EVENT_KNOWN_FACES = True
+EVENT_KNOWN_PEOPLE = []       # filled below: whose saved faces she loaded (not the presenter)
 EVENT_GUEST_MINUTES = 10      # a guest's face photos are deleted after this long
 EVENT_MAX_GUESTS = 5          # LBPH gets less reliable with many faces: only the newest few
 EVENT_FACE_SURE = 72          # LBPH distance: at or below = "I know that face!"
@@ -297,11 +301,14 @@ if EVENT_MODE:
     TAUGHT_KNOWLEDGE_FILE = EVENT_DIR / "taught_knowledge.json"
     UNKNOWN_LOG = EVENT_DIR / "unknown.txt"
     CHAT_LOG_DIR = EVENT_DIR / "chat_logs"
-    _your_photos = FACES_DIR / EVENT_PRESENTER     # the presenter's face, and nobody else's
+    _saved_faces = FACES_DIR                       # copies only: the real faces/ folder is never changed
     FACES_DIR = EVENT_DIR / "faces"
     FACES_DIR.mkdir()
-    if _your_photos.is_dir():
-        shutil.copytree(_your_photos, FACES_DIR / EVENT_PRESENTER)
+    for _person in (sorted(p for p in _saved_faces.iterdir() if p.is_dir()) if _saved_faces.is_dir() else []):
+        if _person.name == EVENT_PRESENTER or EVENT_KNOWN_FACES:
+            shutil.copytree(_person, FACES_DIR / _person.name)
+            if _person.name != EVENT_PRESENTER:
+                EVENT_KNOWN_PEOPLE.append(_person.name)
     SAVE_CHAT_LOG = False
     LEARNING_ENABLED = False      # nobody can teach her anything today
     ASK_TO_REMEMBER_FACE = False
